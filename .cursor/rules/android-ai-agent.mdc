@@ -1,0 +1,31 @@
+---
+description: Android AI coding agent rules. Android AI 编码代理规则。
+globs: **/*.kt,**/*.java,**/*.xml,**/*.gradle,**/*.gradle.kts,**/AndroidManifest.xml
+alwaysApply: true
+---
+
+# Android AI Agent Rules / Android AI 代理规则
+
+Follow `AGENTS.md` as the single source of truth for this repository.
+请遵循 `AGENTS.md`，它是本仓库 AI 协作规则的唯一事实来源。
+
+Before editing Android code, also read these files when they exist.
+修改 Android 代码前，如果存在，也请阅读这些文件。
+
+- `ai/rules/common-rules.md`
+- `ai/rules/project-rules.md`
+- `ai/references/architecture.md`
+- `ai/references/module-map.md`
+- `ai/references/conventions.md`
+- `ai/references/api-contracts.md`
+- `.agent/skills/**/SKILL.md`
+
+Key defaults / 核心默认规则：
+
+- Prefer Kotlin and existing project patterns. / 优先使用 Kotlin 和项目现有模式。
+- Use Unidirectional Data Flow: state down, events up. / 使用单向数据流：状态向下，事件向上。
+- Keep business rules out of UI code. / 业务规则不放在 UI 代码中。
+- Use lifecycle-aware coroutine and Flow APIs. / 使用生命周期感知的 coroutine 和 Flow API。
+- Reuse existing DI, navigation, design system, error mapper, analytics, and dependency management. / 复用现有 DI、导航、设计系统、错误映射、埋点和依赖管理。
+- Do not add dependencies, routes, resources, analytics events, or module ownership without evidence. / 没有依据时不要新增依赖、路由、资源、埋点事件或模块归属。
+- Add/update tests for behavior changes when practical. / 行为变化尽量新增或更新测试。
