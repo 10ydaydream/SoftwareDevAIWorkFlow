@@ -21,7 +21,7 @@ Always follow `AGENTS.md` first.
 
 ## Workflow / 工作流
 
-1. Read `AGENTS.md`, `ai/rules/`, relevant `ai/references/`, suspected source files, and nearby tests. / 阅读 `AGENTS.md`、`ai/rules/`、相关 `ai/references/`、可疑源码和附近测试。
+1. Read `AGENTS.md`, `.ai/rules/`, relevant `.ai/references/`, suspected source files, and nearby tests. / 阅读 `AGENTS.md`、`.ai/rules/`、相关 `.ai/references/`、可疑源码和附近测试。
 2. Reproduce or inspect the failure before editing when practical. / 可行时先复现或检查失败，再编辑代码。
 3. Identify root cause before choosing the fix. / 先定位 root cause，再选择修复方案。
 4. Apply the smallest fix that preserves existing architecture. / 使用保持现有架构的最小修复。

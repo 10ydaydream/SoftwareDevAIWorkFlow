@@ -13,7 +13,7 @@ Always follow `AGENTS.md` first.
 
 ## Workflow / 工作流
 
-1. Read `AGENTS.md`, `ai/rules/`, relevant `ai/references/`, target source files, and existing tests. / 阅读 `AGENTS.md`、`ai/rules/`、相关 `ai/references/`、目标源码和既有测试。
+1. Read `AGENTS.md`, `.ai/rules/`, relevant `.ai/references/`, target source files, and existing tests. / 阅读 `AGENTS.md`、`.ai/rules/`、相关 `.ai/references/`、目标源码和既有测试。
 2. Confirm target module, ownership, entry points, navigation route, existing components, and test patterns. / 确认目标模块、归属、入口、导航路由、现有组件和测试模式。
 3. Restate acceptance criteria and list unknowns. / 复述验收标准并列出未知点。
 4. Plan the smallest vertical slice that delivers usable behavior. / 规划能交付可用行为的最小垂直切片。
@@ -41,7 +41,7 @@ Always follow `AGENTS.md` first.
 - UI covers loading, empty, error, and success states when async data is involved. / 涉及异步数据时，UI 覆盖 loading、empty、error、success 状态。
 - Events are explicit and testable. / 事件明确且可测试。
 - Domain/Data models use explicit mapping when shapes differ. / Domain/Data 模型结构不一致时使用显式 mapping。
-- Module dependencies follow `ai/references/module-map.md`. / 模块依赖遵循 `ai/references/module-map.md`。
+- Module dependencies follow `.ai/references/module-map.md`. / 模块依赖遵循 `.ai/references/module-map.md`。
 - No invented API fields, routes, analytics events, resources, or module ownership. / 不编造 API 字段、路由、埋点事件、资源或模块归属。
 - Behavior changes have tests or documented verification. / 行为变化有测试或明确验证说明。
 

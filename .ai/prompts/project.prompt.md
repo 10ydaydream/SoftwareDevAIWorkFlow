@@ -43,7 +43,7 @@ Project constraints:
 
 Instructions:
 1. 修改前先阅读 AGENTS.md 和 project rules。
-2. 在 ai/references/module-map.md 中确认 module ownership 和 allowed dependencies。
+2. 在 .ai/references/module-map.md 中确认 module ownership 和 allowed dependencies。
 3. 优先复用 existing UI components、state models、repositories、test fakes。
 4. 除非已有 shared abstraction，否则改动限制在 target feature 内。
 5. 如果本任务改变项目事实，更新 references。

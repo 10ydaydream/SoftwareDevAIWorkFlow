@@ -12,12 +12,12 @@ Follow `AGENTS.md` as the single source of truth for this repository.
 Before editing Android code, also read these files when they exist.
 修改 Android 代码前，如果存在，也请阅读这些文件。
 
-- `ai/rules/common-rules.md`
-- `ai/rules/project-rules.md`
-- `ai/references/architecture.md`
-- `ai/references/module-map.md`
-- `ai/references/conventions.md`
-- `ai/references/api-contracts.md`
+- `.ai/rules/common-rules.md`
+- `.ai/rules/project-rules.md`
+- `.ai/references/architecture.md`
+- `.ai/references/module-map.md`
+- `.ai/references/conventions.md`
+- `.ai/references/api-contracts.md`
 - `.agent/skills/**/SKILL.md`
 
 Key defaults / 核心默认规则：

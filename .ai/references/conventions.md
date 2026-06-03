@@ -74,7 +74,7 @@ data class UserDto(val nickname: String, val vipLevel: Int)
 
 Good:
 
-只使用 `ai/references/api-contracts.md`、真实 API interface 或 schema 中存在的字段。
+只使用 `.ai/references/api-contracts.md`、真实 API interface 或 schema 中存在的字段。
 
 ## Documentation Rules
 

@@ -39,12 +39,12 @@ Read these files when they exist / 如果存在，优先阅读这些文件：
 - `AGENTS.md` / 主规则入口
 - `README.md` / 项目说明
 - `CONTRIBUTING.md` / 贡献规范
-- `ai/rules/common-rules.md` / 通用项目规则
-- `ai/rules/project-rules.md` / 项目特定规则
-- `ai/references/architecture.md` / 架构说明
-- `ai/references/module-map.md` / 模块边界
-- `ai/references/conventions.md` / 约定与反模式
-- `ai/references/api-contracts.md` / API 契约
+- `.ai/rules/common-rules.md` / 通用项目规则
+- `.ai/rules/project-rules.md` / 项目特定规则
+- `.ai/references/architecture.md` / 架构说明
+- `.ai/references/module-map.md` / 模块边界
+- `.ai/references/conventions.md` / 约定与反模式
+- `.ai/references/api-contracts.md` / API 契约
 - `.agent/skills/**/SKILL.md` / 本地 agent skills
 - `.cursor/rules/*.mdc` / Cursor project rules
 - Target source files and nearby tests / 目标源码和附近测试
@@ -100,7 +100,7 @@ Before acting, list relevant prohibited actions and check the plan against them.
 - Hide data source details behind repositories or project-approved abstractions. / 通过 Repository 或项目认可的抽象隐藏数据源细节。
 - Keep pure domain logic independent from framework-specific types when practical. / 纯领域逻辑尽量不依赖框架特定类型。
 - Use explicit mappers when DTO, Entity, SDK object, and Domain Model are different. / DTO、Entity、SDK 对象和领域模型不一致时使用显式 mapper。
-- Respect module dependency direction documented in `ai/references/module-map.md`. / 遵循 `ai/references/module-map.md` 中记录的模块依赖方向。
+- Respect module dependency direction documented in `.ai/references/module-map.md`. / 遵循 `.ai/references/module-map.md` 中记录的模块依赖方向。
 
 ## Android and Kotlin Defaults / Android 与 Kotlin 默认规则
 

@@ -10,7 +10,7 @@ Task:
 
 Repository context:
 - 先阅读 AGENTS.md。
-- 读取 ai/rules/ 和 ai/references/ 中与任务相关的文件。
+- 读取 .ai/rules/ 和 .ai/references/ 中与任务相关的文件。
 - 修改前先阅读 target source files 和 existing tests。
 
 Process:

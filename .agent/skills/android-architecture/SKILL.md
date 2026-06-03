@@ -16,9 +16,9 @@ Always follow `AGENTS.md` first.
 
 ## Context to Read / 需要阅读的上下文
 
-- `ai/references/architecture.md` / 架构说明
-- `ai/references/module-map.md` / 模块边界
-- `ai/rules/project-rules.md` / 项目特定规则
+- `.ai/references/architecture.md` / 架构说明
+- `.ai/references/module-map.md` / 模块边界
+- `.ai/rules/project-rules.md` / 项目特定规则
 - Target module `build.gradle(.kts)` and existing dependencies / 目标模块构建文件和现有依赖
 - Nearby source files and tests / 附近源码和测试
 
@@ -34,7 +34,7 @@ Always follow `AGENTS.md` first.
 
 ## Module Rules / 模块规则
 
-- Respect dependency direction documented in `ai/references/module-map.md`. / 遵循 `ai/references/module-map.md` 中记录的依赖方向。
+- Respect dependency direction documented in `.ai/references/module-map.md`. / 遵循 `.ai/references/module-map.md` 中记录的依赖方向。
 - Do not add a new module unless architecture, ownership, and build impact are clear. / 除非架构、归属和构建影响清晰，不新增模块。
 - Do not add cross-feature dependencies unless explicitly documented. / 除非明确记录，不新增跨 feature 依赖。
 - Move shared code only after at least two real callers exist or a platform boundary requires it. / 只有至少两个真实调用方存在，或平台边界要求时，才移动共享代码。

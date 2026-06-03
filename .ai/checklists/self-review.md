@@ -11,7 +11,7 @@ AI 生成或修改 Android 代码后，必须用本清单自查。
 
 ## Architecture
 
-- Module dependencies 是否符合 `ai/references/module-map.md`？
+- Module dependencies 是否符合 `.ai/references/module-map.md`？
 - UI 是否仍然不包含 business rules 和 direct data source calls？
 - Repository、mapper boundaries 是否保持清晰？
 - 是否避免 unrelated refactor？

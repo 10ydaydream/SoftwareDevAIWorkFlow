@@ -2,7 +2,7 @@
 
 AIWorkflow 是一套面向 Android 项目的 AI 辅助开发工作流模板。它不是某一个 AI 工具的专属配置，而是一套可以被 Gemini in Android Studio、Codex、Claude、Cursor、Qoder、Copilot Agent 或企业内部模型网关共同引用的工程资产。
 
-核心目标：把项目知识沉淀到版本化文件里，而不是散落在一次性聊天记录里。`AGENTS.md` 作为调度入口，`ai/rules/` 作为约束层，`ai/references/` 作为事实参考层，`.agent/skills/` 作为可复用任务流程层。
+核心目标：把项目知识沉淀到版本化文件里，而不是散落在一次性聊天记录里。`AGENTS.md` 作为调度入口，`.ai/rules/` 作为约束层，`.ai/references/` 作为事实参考层，`.agent/skills/` 作为可复用任务流程层。
 
 ## 目录结构
 
@@ -10,7 +10,7 @@ AIWorkflow 是一套面向 Android 项目的 AI 辅助开发工作流模板。�
 AIWorkflow/
 ├── README.md
 ├── AGENTS.md
-├── ai/
+├── .ai/
 │   ├── prompts/
 │   │   ├── common.prompt.md
 │   │   └── project.prompt.md
@@ -39,9 +39,9 @@ AIWorkflow/
 2. 上下文加载：AI 必须先阅读 `AGENTS.md`、相关 `rules`、`references` 和目标模块代码，再开始设计。
 3. 技术设计：AI 输出简短实现计划，列出预计修改文件，并说明模块边界、依赖或业务风险。
 4. 开发实现：按小步垂直切片推进，优先完成 `UI State`、`ViewModel`、`Domain/UseCase`、`Data/Repository`、测试。
-5. 自查闭环：AI 按 `ai/checklists/self-review.md` 检查生成代码。
+5. 自查闭环：AI 按 `.ai/checklists/self-review.md` 检查生成代码。
 6. 验证执行：根据改动运行单元测试、lint、assemble，涉及设备能力时补充真机或模拟器验证。
-7. PR 交付：AI 按 `ai/checklists/pr-review.md` 生成变更摘要、测试证据、风险和回滚说明。
+7. PR 交付：AI 按 `.ai/checklists/pr-review.md` 生成变更摘要、测试证据、风险和回滚说明。
 8. 知识沉淀：当实现改变项目事实时，更新 `module-map.md`、`api-contracts.md` 或 `conventions.md`。
 
 ## AI 提供商适配
@@ -52,11 +52,11 @@ AIWorkflow/
 | ------------------------ | ---------------------------------------------------------------------- |
 | Gemini in Android Studio | 保留 `AGENTS.md`；Skills 放在 `.agent/skills/`；使用 Agent Mode 时要求先读取引用文件。    |
 | Codex                    | 保留 `AGENTS.md`；Skills 可以复制到 Codex skills，也可以作为项目文件直接引用。                |
-| Claude Code              | 如团队需要，可把 `AGENTS.md` 同步到 `CLAUDE.md`；`ai/` 目录继续作为项目上下文。                |
-| Cursor                   | 可将 `ai/rules/*.md` 转换为 `.cursor/rules/*.mdc`，用于自动加载规则。                 |
+| Claude Code              | 如团队需要，可把 `AGENTS.md` 同步到 `CLAUDE.md`；`.ai/` 目录继续作为项目上下文。                |
+| Cursor                   | 可将 `.ai/rules/*.md` 转换为 `.cursor/rules/*.mdc`，用于自动加载规则。                 |
 | Qoder                    | 保留 `AGENTS.md`；按 Qoder 的命令或 Skill 机制映射 `.agent/skills/`。               |
-| Copilot Agent            | 将 `AGENTS.md` 和关键 `ai/` 文件固定到 Workspace Instructions 或 Prompt Context。 |
-| 企业内部模型网关                 | 将 `AGENTS.md` 注入为系统/开发者上下文，并按任务检索 `ai/references/`。                    |
+| Copilot Agent            | 将 `AGENTS.md` 和关键 `.ai/` 文件固定到 Workspace Instructions 或 Prompt Context。 |
+| 企业内部模型网关                 | 将 `AGENTS.md` 注入为系统/开发者上下文，并按任务检索 `.ai/references/`。                    |
 
 模型选择建议：
 
@@ -68,11 +68,11 @@ AIWorkflow/
 ## 接入步骤
 
 1. 将本目录复制到 Android 仓库，或作为共享模板按需复制文件。
-2. 在 `ai/rules/project-rules.md` 填入真实模块边界、命名规则、依赖规则和业务约束。
-3. 在 `ai/references/module-map.md` 维护每个模块的职责、允许依赖和禁止依赖。
-4. 在 `ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约。
+2. 在 `.ai/rules/project-rules.md` 填入真实模块边界、命名规则、依赖规则和业务约束。
+3. 在 `.ai/references/module-map.md` 维护每个模块的职责、允许依赖和禁止依赖。
+4. 在 `.ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约。
 5. 只有当团队工作流变化时，才更新 `.agent/skills/*/SKILL.md`。
-6. 在 PR 模板或 Code Review 清单里增加一项：如果项目事实发生变化，必须更新 `ai/references/`。
+6. 在 PR 模板或 Code Review 清单里增加一项：如果项目事实发生变化，必须更新 `.ai/references/`。
 
 ## 运行规则
 
