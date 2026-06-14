@@ -2,11 +2,13 @@
 
 本文件描述 AI 默认遵循的 Android 架构。若项目采用不同架构，请在这里覆盖，而不是只在聊天里说明。
 
-## Layers
+## Default Architecture
 
 ```text
-UI -> ViewModel/Presenter -> Domain/UseCase -> Repository -> DataSource/API/DB/SDK
+UI -> ViewModel/StateHolder -> Domain/UseCase optional -> Repository -> DataSource/API/DB/SDK
 ```
+
+默认采用 MVVM + Unidirectional Data Flow + Repository。复杂页面可局部使用 MVI-style State/Event/Effect；复杂业务或中大型项目再引入 Domain/UseCase、Clean Architecture 和模块化。
 
 ## UI Layer
 
@@ -14,6 +16,7 @@ Responsibilities:
 
 - 渲染 immutable UI State。
 - 发出 User Events。
+- 收集 observable state，并将事件上抛给 state holder。
 - 展示 loading、empty、error、success states。
 - 将 business rules 委托给 state holder 或 domain logic。
 
@@ -33,12 +36,14 @@ Responsibilities:
 - 协调 UseCase 和 Repository。
 - 暴露 observable UI State。
 - 通过 one-time effects 表示 navigation、snackbar、permission prompt、external intent。
+- 对复杂页面使用明确的 State/Event/Effect contract。
 
 Avoid:
 
 - 持有 Activity、Fragment、View 或 Composable 引用。
 - 使用难以测试的 hard-coded dispatchers。
 - 吞掉错误，不映射为用户可见状态或 telemetry。
+- 将 Retrofit、Room DAO、vendor SDK 直接暴露给 UI。
 
 ## Domain Layer
 
@@ -47,11 +52,13 @@ Responsibilities:
 - 承载 business models 和 use cases。
 - 在项目采用依赖倒置时定义 Repository interfaces。
 - 独立于 Android UI framework APIs。
+- 放置可复用业务规则，而不是简单转调。
 
 Avoid:
 
 - API shape 不稳定时直接把 Retrofit DTO 当成 domain model。
 - 在 pure business logic 中使用 Android `Context`。
+- 为简单 CRUD 页面强行创建空壳 UseCase。
 
 ## Data Layer
 
@@ -66,6 +73,66 @@ Avoid:
 
 - 向上泄露 Retrofit、Room、SDK implementation details。
 - 将 raw exceptions 直接返回给 UI。
+- DTO、DB Entity、Domain Model 混用。
+
+## Architecture Pattern Selection
+
+| Project shape | Preferred pattern |
+| --- | --- |
+| Demo / small utility | Simplified MVVM |
+| Common business app | MVVM + Repository |
+| Complex Compose screen | MVVM + MVI-style State/Event/Effect |
+| Long-lived medium/large app | MVVM/MVI + Clean Architecture + Modularization |
+| Multi-platform shared business | Clean Architecture + KMP Domain/Data |
+| Legacy View project | Incremental MVP/MVVM migration toward MVVM |
+
+## Package Defaults
+
+Single-module projects may use:
+
+```text
+feature/{name}
+data/{repository,remote,local,mapper}
+domain/{model,repository,usecase}
+core/{common,network,database,ui,util}
+di
+navigation
+```
+
+Multi-module projects should prefer:
+
+```text
+:app
+:feature:{name}
+:domain:{area}
+:data:{area}
+:core:ui
+:core:network
+:core:database
+:core:common
+:core:testing
+```
+
+Compose feature modules should usually organize screens as:
+
+```text
+{Feature}Route.kt
+{Feature}Screen.kt
+{Feature}ViewModel.kt
+{Feature}Contract.kt
+component/
+```
+
+`Route` wires navigation, DI, and state collection; `Screen` stays as pure UI rendering.
+
+## Resource Defaults
+
+- Put global design system tokens and reusable components in `core:ui` or equivalent.
+- Keep feature-private resources inside the feature module.
+- Use semantic colors, spacing, typography, and shapes; avoid hard-coded UI constants.
+- Use resource prefixes where collisions are likely, such as `home_title`.
+- Put user-facing text in string resources unless project Compose conventions explicitly centralize strings elsewhere.
+- Keep debug-only Manifest and resources in debug source sets.
 
 ## Cross-Cutting Concerns
 
@@ -73,4 +140,3 @@ Avoid:
 - Feature flags 必须走 project feature flag provider。
 - Logging 必须避免 private user data。
 - Time、randomness、dispatchers、external services 在测试需要时应可注入。
-

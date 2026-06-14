@@ -14,6 +14,17 @@ data class ExampleUiState(
 )
 ```
 
+For complex screens, prefer a sealed state when it prevents illegal boolean combinations:
+
+```kotlin
+sealed interface ExampleUiState {
+    data object Loading : ExampleUiState
+    data object Empty : ExampleUiState
+    data class Content(val items: List<ItemUiModel>) : ExampleUiState
+    data class Error(val error: UiError) : ExampleUiState
+}
+```
+
 ### User Events
 
 ```kotlin
@@ -76,9 +87,48 @@ Good:
 
 只使用 `.ai/references/api-contracts.md`、真实 API interface 或 schema 中存在的字段。
 
+### Leaking Data Models Into UI
+
+Bad:
+
+```kotlin
+data class UserDto(val id: String, val nickname: String)
+```
+
+Good:
+
+```kotlin
+data class UserUiModel(val id: String, val displayName: String)
+```
+
+Use explicit mapping when DTO, DB Entity, Domain Model, and UI Model shapes differ.
+
+### Hard-Coded UI Resources
+
+Bad:
+
+```kotlin
+Text("Logout", color = Color.Red)
+```
+
+Good:
+
+Use project string, color, typography, and design-system tokens.
+
+### Cross-Feature Dependency
+
+Bad:
+
+```kotlin
+:feature:profile -> :feature:home
+```
+
+Good:
+
+Move shared contracts or UI to an approved `:core:*` or `:domain:*` module only after ownership and callers are clear.
+
 ## Documentation Rules
 
 - Review 发现重复 AI mistake 时，新增一个 anti-pattern。
 - 示例保持短小。
 - 优先使用 project-specific examples，而不是泛泛的 Android 建议。
-
