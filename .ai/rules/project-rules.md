@@ -5,6 +5,7 @@
 ## Module Boundaries
 
 - `:app`: app assembly、DI wiring、top-level navigation。
+- `:libs:{name}`: the capability for independent reuse supports the module。
 - `:core:ui`: reusable design system components only。
 - `:core:network`: network client、interceptors、serialization、shared network error types。
 - `:core:data`: repository implementations 和 data source composition。
