@@ -1,61 +1,138 @@
-# Project-Specific Android Prompt Template
+# Project Prompt - Copy-Ready Android Project Overlay
 
-每个 Android 项目接入时填充以下占位符。业务上下文建议中文描述，技术对象保留真实英文类名、模块名、route、event name。
+本文件可以随 `.ai/` 直接复制到任意 Android 项目中使用。复制后即使尚未完成项目特化，也可以作为 AI 任务入口；未知信息必须通过读取仓库事实确认，不能凭空补全。
+
+Use this file as the project-level prompt overlay. Keep stable technical identifiers in English, and describe business context / decisions in Chinese when that is clearer for the team.
+
+## Project Overlay
+
+复制到真实项目后，优先补充本节。暂时未知的项目事实保留 `TBD`，并要求 AI 在任务开始前从仓库中确认。
+
+- Project name: `TBD`
+- Repository path: `TBD`
+- Product / business context: `TBD`
+- Main package namespace: `TBD`
+- Minimum supported API: `TBD`
+- Primary UI stack: `TBD` (`Compose` / `View` / mixed)
+- Architecture style: `TBD` (`MVVM` / `MVI` / Clean Architecture / layered)
+- Dependency management: `TBD` (`libs.versions.toml` / buildSrc / convention plugins / other)
+- Verification commands:
+  - Unit tests: `TBD`
+  - Lint: `TBD`
+  - Assemble: `TBD`
+- Important entry points:
+  - App entry: `TBD`
+  - Navigation graph / routes: `TBD`
+  - DI entry: `TBD`
+- Project-specific hard constraints:
+  - `TBD`
+
+## Context Loading Order
+
+每次开始项目任务前，AI 必须按顺序读取：
+
+1. `AGENTS.md`
+2. `.ai/rules/common-rules.md`
+3. `.ai/rules/project-rules.md`
+4. `.ai/references/module-map.md`
+5. `.ai/references/architecture.md`
+6. `.ai/references/api-contracts.md`（涉及接口、数据库、SDK、埋点、Deep Link 时）
+7. `.ai/references/conventions.md`
+8. 目标模块的 `build.gradle(.kts)`、源码、测试和相邻实现
+
+如果上述文件不存在或仍是模板状态，先根据仓库事实生成“待确认项目事实清单”，再继续实现。
+
+## Default Task Prompt
+
+将下面模板作为大多数 Android 开发任务的起点。可以删除无关字段，但不要删除验收标准和验证要求。
 
 ```md
-Project:
-{project_name}
+Task:
+{用 1-3 句话描述需求、bug、重构或测试目标}
 
 Business context:
-{business_context}
+{用户场景、业务目标、为什么要做；未知则写 TBD}
 
-Target module:
-{module_name}
-
-Entry points:
-- {entry_point_1}
-- {entry_point_2}
-
-Related files:
-- UI components: {ui_paths}
-- ViewModel / Presenter: {state_holder_paths}
-- Domain / UseCase: {domain_paths}
-- Repository / DataSource: {data_paths}
-- Navigation: {navigation_paths}
-- Analytics: {analytics_paths}
-- Error handling: {error_handling_paths}
-- Tests: {test_paths}
-
-API or SDK contracts:
-- {api_contract_paths}
+Target scope:
+- Module(s): {Gradle modules / package / feature}
+- Entry point(s): {Activity / Fragment / Composable route / public API / service}
+- Related files:
+  - UI: {paths or TBD}
+  - State holder: {ViewModel / Presenter paths or TBD}
+  - Domain / UseCase: {paths or TBD}
+  - Data / Repository / SDK: {paths or TBD}
+  - Navigation / Deep link: {paths or TBD}
+  - Tests: {paths or TBD}
 
 Acceptance criteria:
-- {acceptance_1}
-- {acceptance_2}
-- {acceptance_3}
+- {可观察行为 1}
+- {可观察行为 2}
+- {边界情况 / 错误态 / 兼容性要求}
 
-Project constraints:
-- Login route: {login_route}
-- Error mapper: {error_mapper}
-- Analytics facade: {analytics_facade}
-- Design system package: {design_system_package}
-- Minimum supported API: {min_sdk}
+Constraints:
+- Follow `common-rules.md` and `project-rules.md`.
+- Do not invent APIs, routes, analytics events, resource names, modules, or business rules.
+- Reuse existing components, helpers, state models, repositories, fakes, and test patterns first.
+- If project facts change, update `.ai/references/*`.
 
-Instructions:
-1. 修改前先阅读 AGENTS.md 和 project rules。
-2. 在 .ai/references/module-map.md 中确认 module ownership 和 allowed dependencies。
-3. 优先复用 existing UI components、state models、repositories、test fakes。
-4. 除非已有 shared abstraction，否则改动限制在 target feature 内。
-5. 如果本任务改变项目事实，更新 references。
+Verification:
+- Run or explain: {test/lint/assemble command}
+- If unable to run, explain the blocker and provide manual verification steps.
 ```
 
-## Prompt Variables
+## Feature Development Prompt
 
-- `{project_name}`: App 或仓库名。
-- `{business_context}`: 业务背景和用户如何感知该变化。
-- `{module_name}`: Gradle module 或 feature module。
-- `{entry_points}`: Activity、Fragment、Compose route、navigation destination 或 public API。
-- `{api_contract_paths}`: OpenAPI、Retrofit interface、DTO、SDK docs 或 database schema 文件。
-- `{acceptance_*}`: 可观察行为，不写成实现愿望。
-- `{project constraints}`: 真实项目对象，AI 不得凭空创造。
+```md
+Implement feature: {feature name}
+
+Before coding:
+1. Inspect module ownership in `.ai/references/module-map.md`.
+2. Locate existing UI/state/data patterns in the target feature or nearest similar feature.
+3. Propose a short plan with files to touch, dependency direction, and test strategy.
+
+Implementation preference:
+- UI renders immutable state and emits events.
+- ViewModel / Presenter coordinates state, side effects, and use cases.
+- Repository hides data source details.
+- Add or update tests for business logic, state transitions, and regressions.
+```
+
+## Bugfix Prompt
+
+```md
+Fix bug: {bug description}
+
+Required flow:
+1. Reproduce or infer the failing path from code, tests, logs, or user steps.
+2. Identify root cause before editing.
+3. Make the smallest change that fixes the observed behavior without broad refactor.
+4. Add regression test when the project has a suitable test seam.
+5. Report changed files, verification, and remaining risk.
+```
+
+## Review Prompt
+
+```md
+Review this change as an Android code reviewer.
+
+Focus on:
+- Behavioral regressions
+- Module boundary violations
+- Lifecycle / coroutine / threading issues
+- Compose state and side-effect correctness
+- Resource, permission, privacy, and security risks
+- Missing tests or weak verification
+
+Return findings first, ordered by severity, with file and line references.
+```
+
+## Project Knowledge Update Rule
+
+当任务中确认了新的项目事实，例如模块职责、导航路由、公共 API、埋点事件、依赖策略、构建命令、架构约束，AI 必须同步更新：
+
+- `.ai/rules/project-rules.md`: hard rules and project-specific constraints
+- `.ai/references/module-map.md`: module ownership and dependency direction
+- `.ai/references/architecture.md`: architecture decisions and rationale
+- `.ai/references/api-contracts.md`: API / DB / SDK / analytics / deep link contracts
+- `.ai/references/conventions.md`: naming, resources, testing, code style conventions
 

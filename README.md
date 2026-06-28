@@ -67,12 +67,26 @@ AIWorkflow/
 
 ## 接入步骤
 
-1. 将本目录复制到 Android 仓库，或作为共享模板按需复制文件。
-2. 在 `.ai/rules/project-rules.md` 填入真实模块边界、命名规则、依赖规则和业务约束。
-3. 在 `.ai/references/module-map.md` 维护每个模块的职责、允许依赖和禁止依赖。
-4. 在 `.ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约。
-5. 只有当团队工作流变化时，才更新 `.agent/skills/*/SKILL.md`。
-6. 在 PR 模板或 Code Review 清单里增加一项：如果项目事实发生变化，必须更新 `.ai/references/`。
+推荐把本项目当成“可直接复制的基线模板 + 项目特化叠加层”使用。
+
+1. 复制基线：将 `AGENTS.md`、`.ai/`、`.agent/skills/` 复制到目标 Android 仓库根目录。
+2. 已有配置时合并：如果目标项目已经存在 `project.prompt.md`、`project-rules.md`、`AGENTS.md` 或其他 AI 配置，不要直接覆盖，先对比后把缺失规则增量合并。
+3. 保持通用层稳定：`common.prompt.md` 和 `common-rules.md` 只放跨项目通用要求，通常不需要为单个项目修改。
+4. 特化项目层：优先补充 `.ai/prompts/project.prompt.md` 和 `.ai/rules/project-rules.md` 中的 `Project Overlay` / `Project Facts`，未知项保留 `TBD`，让 AI 通过仓库事实确认后再更新。
+5. 补齐参考层：在 `.ai/references/module-map.md` 维护模块职责、允许依赖和禁止依赖；在 `.ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约。
+6. 迁移到具体 AI 工具：按提供商需要把 `AGENTS.md`、`.ai/rules/*.md` 或 `.agent/skills/*` 映射到对应工具的规则、指令或 Skill 机制。
+7. 建立更新闭环：在 PR 模板或 Code Review 清单里增加一项：如果项目事实发生变化，必须更新 `.ai/references/` 或 `project-rules.md`。
+
+### 直接复制后的最小调整
+
+复制到一个新 Android 项目后，最少只需要改这些内容即可开始使用：
+
+- `.ai/prompts/project.prompt.md`：填写项目名、仓库路径、业务背景、主要入口、常用验证命令。
+- `.ai/rules/project-rules.md`：填写包名、技术栈、核心模块边界、依赖管理方式、不可违反的项目约束。
+- `.ai/references/module-map.md`：根据 `settings.gradle(.kts)` 和模块 `build.gradle(.kts)` 记录模块职责。
+- `.ai/references/conventions.md`：记录项目已有命名、资源、测试、日志、异常处理约定。
+
+对于类似 AndroidToolkit 这类已经存在 `project-rules.md` 的项目，建议把 AIWorkflow 的 `project-rules.md` 当作“检查清单”和“缺口补全来源”，只合并缺少的章节，不覆盖原有真实项目规则。
 
 ## 运行规则
 
@@ -80,4 +94,3 @@ AIWorkflow/
 - AI 必须把否定词作为硬约束处理，例如：不要、禁止、不能、避免、无需、保持不变、not allowed。
 - AI 最终输出必须说明：读了什么、改了什么、如何验证、还剩什么风险。
 - 团队仍然负责最终 Review。AI 生成代码不能跳过测试、lint、架构审查和隐私检查。
-

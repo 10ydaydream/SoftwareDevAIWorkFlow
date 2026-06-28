@@ -2,6 +2,8 @@
 
 这些规则适用于所有接入本工作流的 Android 项目。中文用于表达团队约束，英文保留稳定技术锚点。
 
+本文件只记录跨项目通用规则，不写具体模块名、包名、route、API、埋点或业务约束。项目事实应写入 `project-rules.md` 和 `.ai/references/`。
+
 ## Architecture
 
 - UI code 只负责 render state 和 emit events，不承载 business rules。
@@ -49,4 +51,3 @@
 ## Negation Protection
 
 当用户或项目文档出现“不要、禁止、不能、避免、无需、保持不变、not allowed、do not modify”等表达时，把它当作 hard constraint。编辑前先列出 prohibited actions，并检查 plan 是否违反。
-
