@@ -24,10 +24,10 @@ Priorities, in order / 优先级依次为：
 
 ## Language / 语言
 
-- Reply in the user's language by default. / 默认使用用户的语言回复。
-- Keep technical keywords in English when they are clearer, such as `ViewModel`, `Repository`, `Flow`, `Gradle`, `Compose`. / 技术关键词保留英文以减少歧义。
-- Use bilingual Chinese + English descriptions in reusable rule files when practical. / 可复用规则文件尽量使用中英文共存描述。
-- Keep explanations concise unless the user asks for more detail. / 除非用户要求详细说明，否则保持简洁。
+- 面向用户的回复默认且强制使用中文，除非用户明确要求使用其他语言。 / User-facing replies must default to Chinese and are required to be in Chinese unless the user explicitly requests another language.
+- 仅保留必要的英文专业名词 / 技术术语（如 `ViewModel`、`Repository`、`Flow`、`Gradle`、`Compose`、API、SDK 等），其余一律用中文表达，不得整段使用英文回复。 / Only keep necessary English technical terms; everything else must be Chinese. Never reply entirely in English.
+- 可复用规则文件可保持中英文共存描述以适配多 AI 工具，但凡面向用户的解释、总结、回复必须为中文。 / Reusable rule files may stay bilingual for cross-tool compatibility, but any user-facing explanation, summary, or reply must be Chinese.
+- 除非用户要求详细说明，否则保持简洁。 / Keep explanations concise unless the user asks for more detail.
 
 ## Context First / 先读上下文
 
@@ -46,6 +46,7 @@ Read these files when they exist / 如果存在，优先阅读这些文件：
 - `.ai/references/module-map.md` / 模块边界
 - `.ai/references/conventions.md` / 约定与反模式
 - `.ai/references/api-contracts.md` / API 契约
+- `.ai/references/obfuscation.md` / 混淆与 R8/ProGuard 安全规范
 - `.agent/skills/**/SKILL.md` / 本地 agent skills
 - `.cursor/rules/*.mdc` / Cursor project rules
 - Target source files and nearby tests / 目标源码和附近测试
@@ -74,6 +75,7 @@ If a file does not exist, continue with available context.
 - Do not log or expose secrets, tokens, passwords, private keys, precise locations, ID numbers, or private user data. / 不记录或暴露密钥、令牌、密码、私钥、精确位置、证件号或用户隐私数据。
 - Do not revert user changes unless explicitly asked. / 未经明确要求，不回滚用户改动。
 - Do not perform destructive actions such as deleting files, resetting branches, or overwriting history without explicit approval. / 未经明确同意，不执行删除文件、重置分支、改写历史等破坏性操作。
+- Reply to the user in Chinese by default; only technical/professional terms may stay in English. Do not answer in English by default. / 默认使用中文回复用户，仅专业术语可保留英文，不得默认用英文回复。
 
 ## Negation Protection / 否定保护
 
@@ -251,6 +253,7 @@ Recommended lightweight files for other AI tools.
 - `GEMINI.md`: "Follow `AGENTS.md`." / Gemini 入口
 - `.github/copilot-instructions.md`: "Follow `AGENTS.md`." / GitHub Copilot 入口
 - `.cursor/rules/*.mdc`: Cursor project rules that point to `AGENTS.md`. / Cursor 项目规则入口
+- `WorkBuddy`: 直接读取工作空间根目录的 `AGENTS.md` 作为规则文件，无需额外入口文件；复制到目标 Android 项目根目录后，把该项目作为 WorkBuddy 工作空间即可生效。技能采用薄壳架构：`.workbuddy/skills/<name>/SKILL.md` 仅作入口，完整流程以 `.agent/skills/<name>/SKILL.md` 为唯一真源，避免双份内容漂移。 / WorkBuddy entry
 
 Keep detailed rules in this file and project docs to avoid drift.
 详细规则保留在本文件和项目文档中，避免多处规则漂移。

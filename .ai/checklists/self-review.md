@@ -46,6 +46,18 @@ AI 生成或修改 Android 代码后，必须用本清单自查。
 - Logs 是否 privacy-safe？
 - 是否避免 invent APIs、fields、routes、analytics events、resources？
 
+## Obfuscation / 混淆安全
+
+对照 `.ai/references/obfuscation.md` 自查（项目开启 `minifyEnabled` 时必查）：
+
+- 新增/修改的序列化模型（DTO/Entity/SDK/UI Model）是否都有显式命名注解（`@SerializedName` / `@SerialName` / `@JsonClass`）？
+- 通过反射、序列化、Intent/Bundle、manifest 组件、DI 容器、JNI、WebView 按名访问的类/方法/字段，是否加了 `@Keep` 或 `-keep`？
+- 是否存在用类名/方法名/字段名做运行时逻辑（如 `Class.forName`、`when(obj::class.simpleName)`、按字段名反射取值）？
+- Room 的 `@Entity`/`@Dao`/数据库类、ViewModel、Worker、ContentProvider、自定义 View、Koin 注入类是否按名实例化且已 `@Keep`？
+- JNI `native` 方法类、WebView `@JavascriptInterface` 方法是否保留原名？
+- `shrinkResources true` 时，按名引用的资源是否用 `res/raw/keep.xml` 或 `tools:keep` 保留？
+- 是否在 `assembleRelease`/`bundleRelease` 构建下验证过（或已提示用户验证 release 包）？
+
 ## Tests and Verification
 
 - 行为变化是否 add/update tests？

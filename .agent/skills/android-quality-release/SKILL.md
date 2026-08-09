@@ -48,6 +48,15 @@ Always follow `AGENTS.md` first.
 - For release-impacting changes, document behavior impact, rollback considerations, and verification commands. / 对影响发布的变更记录行为影响、回滚考虑和验证命令。
 - For UI-significant changes, provide screenshots or manual verification notes when possible. / UI 重大变化尽量提供截图或手动验证说明。
 
+## Obfuscation / 混淆安全
+
+混淆属于产品/安全决策，改动须遵守 `.ai/references/obfuscation.md` 与 `common-rules.md` 的混淆安全硬约束：
+
+- 构建配置改动保持 ProGuard/R8 行为兼容；新增 `-keep` 规则统一加到对应模块的 `proguard-rules.pro` / `consumer-rules.pro`，与 `project-rules.md` 协调，避免多处重复。 / Keep rules go to module proguard files, coordinated with project-rules.md.
+- 发布前必须在 `minifyEnabled true` 的 release 构建（`assembleRelease` / `bundleRelease`）下验证关键路径；重点排查 `ClassNotFoundException`、`NoSuchMethodException`、`JsonDataException`、`UnsatisfiedLinkError`、资源 `NotFoundException`。 / Verify release build with obfuscation enabled.
+- R8 full mode（`android.enableR8.fullMode=true`）下约束更严，凡依赖推断保留的项都要显式 `-keep`。 / Full mode needs explicit keep rules.
+- 若无法本地跑 release 构建，必须在回复中明确提示用户在开启混淆的包上验证，并列出高风险场景（序列化、反射、DI、manifest 组件、JNI、WebView、动态资源）。 / If release build cannot run, explicitly warn the user.
+
 ## Verification / 验证
 
 - Run focused Gradle tasks first, then broader checks when risk is high. / 先运行聚焦 Gradle 任务，高风险时再运行更广泛检查。

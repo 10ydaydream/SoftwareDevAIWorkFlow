@@ -46,6 +46,14 @@
 - Code 或 fixtures 中没有 secrets。
 - Network 和 storage changes 使用 approved helpers。
 
+## Obfuscation / 混淆安全
+
+- 涉及序列化、反射、DI、manifest 组件注册、JNI、WebView 的改动，是否保证混淆（`minifyEnabled true`）后仍可被按名访问？
+- 新增的序列化模型是否有显式命名注解（`@SerializedName` / `@SerialName`）？
+- 是否新增了 `@Keep` 注解或 `proguard-rules.pro` 的 `-keep` 规则？规则是否加在正确模块的 `proguard-rules.pro`/`consumer-rules.pro`？
+- `shrinkResources true` 时，动态引用的资源是否用 `res/raw/keep.xml` 或 `tools:keep` 保留？
+- release 构建（`assembleRelease`/`bundleRelease`）是否已在开启混淆下验证关键路径？
+
 ## Documentation
 
 - Ownership 或 dependencies 变化时更新 `module-map.md`。

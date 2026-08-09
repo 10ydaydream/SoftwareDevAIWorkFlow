@@ -11,8 +11,10 @@ AIWorkflow 是一套面向 Android 项目的 AI 辅助开发工作流模板。�
 ```text
 AIWorkflow/
 ├── README.md
-├── AGENTS.md
-├── .ai/
+├── AGENTS.md                      # 规则总入口（所有 AI 工具共读）
+├── CLAUDE.md                      # Claude Code 入口（指向 AGENTS.md）
+├── GEMINI.md                      # Gemini 入口（指向 AGENTS.md）
+├── .ai/                          # 规则层 + 事实参考层
 │   ├── prompts/
 │   │   ├── common.prompt.md
 │   │   └── project.prompt.md
@@ -24,16 +26,36 @@ AIWorkflow/
 │   │   ├── package-structure.md
 │   │   ├── module-map.md
 │   │   ├── api-contracts.md
-│   │   └── conventions.md
+│   │   ├── conventions.md
+│   │   └── obfuscation.md
 │   └── checklists/
 │       ├── self-review.md
 │       └── pr-review.md
-└── .agent/
+├── .agent/                       # 多工具技能真源（Claude/Cursor/Codex/Copilot/Gemini）
+│   └── skills/
+│       ├── android-architecture/
+│       ├── android-bugfix/
+│       ├── android-data-network/
+│       ├── android-feature-dev/
+│       ├── android-quality-release/
+│       ├── android-refactor/
+│       ├── android-test-gen/
+│       └── android-ui-platform/
+├── .cursor/                      # Cursor 项目规则入口
+│   └── rules/
+│       └── android-ai-agent.mdc
+├── .github/                      # GitHub Copilot 入口
+│   └── copilot-instructions.md
+└── .workbuddy/                   # WorkBuddy 技能（薄壳，指向 .agent/skills）
     └── skills/
-        ├── android-feature-dev/
-        ├── android-bugfix/
-        ├── android-test-gen/
-        └── android-refactor/
+        ├── android-architecture/     # 薄壳：跳转 .agent/skills/android-architecture
+        ├── android-bugfix/           # 薄壳
+        ├── android-data-network/     # 薄壳
+        ├── android-feature-dev/      # 薄壳
+        ├── android-quality-release/  # 薄壳
+        ├── android-refactor/         # 薄壳
+        ├── android-test-gen/         # 薄壳
+        └── android-ui-platform/      # 薄壳
 ```
 
 ## 整体流程
@@ -59,6 +81,7 @@ AIWorkflow/
 | Cursor                   | 可将 `.ai/rules/*.md` 转换为 `.cursor/rules/*.mdc`，用于自动加载规则。                 |
 | Qoder                    | 保留 `AGENTS.md`；按 Qoder 的命令或 Skill 机制映射 `.agent/skills/`。               |
 | Copilot Agent            | 将 `AGENTS.md` 和关键 `.ai/` 文件固定到 Workspace Instructions 或 Prompt Context。 |
+| WorkBuddy                | 直接读取仓库根 `AGENTS.md` 作为规则文件；技能以 `.workbuddy/skills/` 薄壳入口经 `.agent/skills/` 执行。复制时务必带上 `.workbuddy/`（隐藏目录，易漏）。 |
 | 企业内部模型网关                 | 将 `AGENTS.md` 注入为系统/开发者上下文，并按任务检索 `.ai/references/`。                    |
 
 模型选择建议：
@@ -72,13 +95,37 @@ AIWorkflow/
 
 推荐把本项目当成“可直接复制的基线模板 + 项目特化叠加层”使用。
 
-1. 复制基线：将 `AGENTS.md`、`.ai/`、`.agent/skills/` 复制到目标 Android 仓库根目录。
+1. 复制基线：将以下文件/目录整体复制到目标 Android 仓库根目录（注意它们都是**以点开头的隐藏项**，见下方“复制清单与隐藏目录提醒”）：`AGENTS.md`、`CLAUDE.md`、`GEMINI.md`、`.ai/`（含 `prompts/`、`rules/`、`references/`、`checklists/`）、`.agent/skills/`、`.cursor/`、`.github/`（含 `copilot-instructions.md`），以及 `.workbuddy/skills/`（WorkBuddy 薄壳技能）。
 2. 已有配置时合并：如果目标项目已经存在 `project.prompt.md`、`project-rules.md`、`AGENTS.md` 或其他 AI 配置，不要直接覆盖，先对比后把缺失规则增量合并。
 3. 保持通用层稳定：`common.prompt.md` 和 `common-rules.md` 只放跨项目通用要求，通常不需要为单个项目修改。
 4. 特化项目层：优先补充 `.ai/prompts/project.prompt.md` 和 `.ai/rules/project-rules.md` 中的 `Project Overlay` / `Project Facts`，未知项保留 `TBD`，让 AI 通过仓库事实确认后再更新。
 5. 补齐参考层：在 `.ai/references/module-map.md` 维护模块职责、允许依赖、禁止依赖、Public Surface Registry 和跨 feature 依赖台账；在 `.ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约；在 `.ai/references/package-structure.md` 确认分包骨架与项目现状一致。
 6. 迁移到具体 AI 工具：按提供商需要把 `AGENTS.md`、`.ai/rules/*.md` 或 `.agent/skills/*` 映射到对应工具的规则、指令或 Skill 机制。
 7. 建立更新闭环：在 PR 模板或 Code Review 清单里增加一项：如果项目事实发生变化，必须更新 `.ai/references/` 或 `project-rules.md`。
+
+### 复制清单与隐藏目录提醒
+
+本模板的绝大多数规则与入口都是**以点开头的隐藏文件/目录**（`AGENTS.md` 除外）。压缩、网盘同步、Git、rsync、`cp` 不带 `-a` 等操作时，很容易把这些隐藏项漏掉，导致目标项目“看起来复制了，其实规则没生效”。
+
+**复制前必看清单**（复制到目标 Android 仓库根目录，且必须全部带上）：
+
+| 类型 | 路径 | 作用 | 漏掉的后果 |
+| --- | --- | --- | --- |
+| 规则入口 | `AGENTS.md` | 所有 AI 工具共读的规则总入口 | 全部 AI 约束失效 |
+| 跨工具入口 | `CLAUDE.md` | Claude Code 入口（指向 AGENTS.md） | Claude 不加载规则 |
+| 跨工具入口 | `GEMINI.md` | Gemini 入口（指向 AGENTS.md） | Gemini 不加载规则 |
+| 规则层 | `.ai/` | `prompts/` `rules/` `references/` `checklists/` | 架构/分包/约束/检查项全部失效 |
+| 技能真源 | `.agent/skills/` | 8 个 Android 技能（Claude/Cursor/Codex/Copilot/Gemini 共读） | 多工具技能失效 |
+| Cursor 入口 | `.cursor/` | Cursor 项目规则 `.mdc` | Cursor 不自动加载规则 |
+| Copilot 入口 | `.github/` | `copilot-instructions.md` | Copilot 不加载规则 |
+| WorkBuddy 技能 | `.workbuddy/skills/` | 8 个薄壳技能，跳转 `.agent/skills/` | WorkBuddy 技能不触发 |
+
+**安全复制建议**：
+
+- 用保留隐藏项的命令：`cp -a AIWorkflow/. /path/to/target/` 或 `rsync -a --include='.*' AIWorkflow/ /path/to/target/`。
+- 复制后核对：在目标仓库根目录执行 `ls -a`，确认上述以 `.` 开头的目录都在；尤其确认 `.workbuddy/skills/` 下 8 个目录齐全。
+- Git：这些隐藏目录默认会被跟踪（除非 `.gitignore` 显式忽略）；复制前检查目标项目的 `.gitignore`，避免误忽略 `.ai/`、`.agent/`、`.workbuddy/`。
+- `.agent/skills/` 是技能唯一真源，`.workbuddy/skills/` 仅作薄壳入口；两份不要各自维护，改流程只改 `.agent/skills/` 即可。
 
 ### 直接复制后的最小调整
 

@@ -49,6 +49,16 @@ Always follow `AGENTS.md` first.
 - Preserve cancellation semantics for coroutines. / 保持 coroutine cancellation 语义。
 - Map technical failures to user-facing states at the state holder boundary. / 在状态持有者边界将技术失败映射为用户可见状态。
 
+## Obfuscation / 混淆安全
+
+数据层是混淆崩溃的高发区，生成代码必须遵守 `.ai/references/obfuscation.md`：
+
+- 数据模型（DTO / Entity / SDK object / UI Model）用于序列化时，必须加显式命名注解：`@SerializedName`（Gson）、`@SerialName`（kotlinx.serialization / Moshi）、`@JsonClass(generateAdapter = true)`（Moshi）。 / Models used in serialization must carry explicit name annotations.
+- 若使用 Gson 反射模式或 kotlinx.serialization 未开启插件，序列化模型类必须 `@Keep` 或 `-keep`，否则混淆后字段名改变导致解析失败。 / Reflective serialization needs `@Keep` or `-keep`.
+- Room 的 `@Entity`、`@Dao`、数据库类（`RoomDatabase` 子类）加 `@Keep`；或用 `-keep class * extends androidx.room.RoomDatabase { *; }`。 / Keep Room entities, DAOs, and database class.
+- Retrofit / Ktor 接口的方法名由框架按反射调用，接口类加 `@Keep` 或 `-keep interface com.x.api.** { *; }`。 / Keep API interfaces.
+- 统一错误类型、枚举若参与序列化/跨进程传递，也要 `@Keep`。 / Enums/error types passed by serialization need `@Keep`.
+
 ## Verification / 验证
 
 - Add mapper and use case unit tests for transformation logic. / 转换逻辑添加 mapper 和 use case 单元测试。

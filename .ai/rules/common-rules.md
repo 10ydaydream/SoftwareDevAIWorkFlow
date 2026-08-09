@@ -64,6 +64,19 @@
 - 不要把 secrets 写入源码、build scripts、resources、screenshots 或 test fixtures。
 - 使用项目认可的 encryption、auth、secure storage helpers。
 
+## Obfuscation / 混淆安全
+
+完整规范见 `.ai/references/obfuscation.md`。生成或修改代码时，以下为必须遵守的硬约束（项目开启 R8/ProGuard 时生效）：
+
+- 任何通过反射、序列化（JSON/XML）、Intent/Bundle、AndroidManifest 组件、DI 容器、JNI、WebView JS Bridge 按名称访问的类/方法/字段，必须保证混淆后仍可访问：加 `@Keep` 注解，或在该模块 `proguard-rules.pro` 加 `-keep`。优先 `@Keep`。
+- 数据模型（DTO/Entity/SDK/UI Model）用于序列化时，必须使用显式命名注解：`@SerializedName`、`@SerialName`、`@JsonClass(generateAdapter = true)`，不得依赖字段原始名。
+- 禁止用类名、方法名、字段名做运行时逻辑：不要 `Class.forName("com.x.Y")` 硬编码，不要 `when(obj::class.simpleName)` 决定行为，不要按字段名反射取值。
+- Room 的 `@Entity`、`@Dao`、数据库类，以及 ViewModel、Worker、ContentProvider、自定义 View、Koin 注入类，凡按名实例化者一律 `@Keep`。
+- JNI 的 `native` 方法类、WebView `@JavascriptInterface` 方法，必须保留原名（`-keepclasseswithmembernames` / `@Keep`）。
+- `shrinkResources true` 时，按名引用的资源用 `res/raw/keep.xml` 或 `tools:keep` 保留。
+- 若项目开启混淆，改动涉及上述场景后，必须在 `assembleRelease`/`bundleRelease` 构建下验证，或明确提示用户验证 release 包；关注 `ClassNotFoundException`、`NoSuchMethodException`、`JsonDataException`、`UnsatisfiedLinkError`、资源 `NotFoundException` 等崩溃签名。
+- R8 full mode（`android.enableR8.fullMode=true`）下约束更严，凡依赖推断保留的项都要显式 `-keep`。
+
 ## Negation Protection
 
 当用户或项目文档出现“不要、禁止、不能、避免、无需、保持不变、not allowed、do not modify”等表达时，把它当作 hard constraint。编辑前先列出 prohibited actions，并检查 plan 是否违反。
