@@ -4,6 +4,8 @@ AIWorkflow 是一套面向 Android 项目的 AI 辅助开发工作流模板。�
 
 核心目标：把项目知识沉淀到版本化文件里，而不是散落在一次性聊天记录里。`AGENTS.md` 作为调度入口，`.ai/rules/` 作为约束层，`.ai/references/` 作为事实参考层，`.agent/skills/` 作为可复用任务流程层。
 
+代码组织层面统一采用 **Package By Feature (PBF)**：顶层按业务功能切分，层次结构存在于 feature 内部，配合 `internal` 可见性与 api/impl 模块拆分，让功能模块在编译期就相互隔离。规则见 [`.ai/references/package-structure.md`](.ai/references/package-structure.md)。
+
 ## 目录结构
 
 ```text
@@ -19,6 +21,7 @@ AIWorkflow/
 │   │   └── project-rules.md
 │   ├── references/
 │   │   ├── architecture.md
+│   │   ├── package-structure.md
 │   │   ├── module-map.md
 │   │   ├── api-contracts.md
 │   │   └── conventions.md
@@ -73,7 +76,7 @@ AIWorkflow/
 2. 已有配置时合并：如果目标项目已经存在 `project.prompt.md`、`project-rules.md`、`AGENTS.md` 或其他 AI 配置，不要直接覆盖，先对比后把缺失规则增量合并。
 3. 保持通用层稳定：`common.prompt.md` 和 `common-rules.md` 只放跨项目通用要求，通常不需要为单个项目修改。
 4. 特化项目层：优先补充 `.ai/prompts/project.prompt.md` 和 `.ai/rules/project-rules.md` 中的 `Project Overlay` / `Project Facts`，未知项保留 `TBD`，让 AI 通过仓库事实确认后再更新。
-5. 补齐参考层：在 `.ai/references/module-map.md` 维护模块职责、允许依赖和禁止依赖；在 `.ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约。
+5. 补齐参考层：在 `.ai/references/module-map.md` 维护模块职责、允许依赖、禁止依赖、Public Surface Registry 和跨 feature 依赖台账；在 `.ai/references/api-contracts.md` 维护接口、数据库、SDK、埋点和 Deep Link 契约；在 `.ai/references/package-structure.md` 确认分包骨架与项目现状一致。
 6. 迁移到具体 AI 工具：按提供商需要把 `AGENTS.md`、`.ai/rules/*.md` 或 `.agent/skills/*` 映射到对应工具的规则、指令或 Skill 机制。
 7. 建立更新闭环：在 PR 模板或 Code Review 清单里增加一项：如果项目事实发生变化，必须更新 `.ai/references/` 或 `project-rules.md`。
 
@@ -85,6 +88,7 @@ AIWorkflow/
 - `.ai/rules/project-rules.md`：填写包名、技术栈、核心模块边界、依赖管理方式、不可违反的项目约束。
 - `.ai/references/module-map.md`：根据 `settings.gradle(.kts)` 和模块 `build.gradle(.kts)` 记录模块职责。
 - `.ai/references/conventions.md`：记录项目已有命名、资源、测试、日志、异常处理约定。
+- `.ai/rules/project-rules.md` 的 `Package Structure Overlay`：填写当前模块化阶段、feature 清单、跨 feature 通信机制和分包校验手段。
 
 对于类似 AndroidToolkit 这类已经存在 `project-rules.md` 的项目，建议把 AIWorkflow 的 `project-rules.md` 当作“检查清单”和“缺口补全来源”，只合并缺少的章节，不覆盖原有真实项目规则。
 

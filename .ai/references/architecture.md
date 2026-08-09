@@ -88,49 +88,60 @@ Avoid:
 
 ## Package Defaults
 
-Single-module projects may use:
+分包策略统一采用 **Package By Feature (PBF)**：顶层按业务功能切分，功能内部再分层。完整规则、可见性策略、跨 feature 通信机制、下沉判定和演进路径见 [`package-structure.md`](package-structure.md)，本节只保留骨架摘要。
+
+Single-module projects:
 
 ```text
-feature/{name}
-data/{repository,remote,local,mapper}
-domain/{model,repository,usecase}
-core/{common,network,database,ui,util}
-di
+feature/{name}/{api,ui,domain,data,navigation,di}
+core/{designsystem,ui,domain,data,network,database,common,testing}
 navigation
+di
 ```
 
-Multi-module projects should prefer:
+Multi-module projects:
 
 ```text
 :app
-:feature:{name}
-:domain:{area}
-:data:{area}
+:feature:{name}:api
+:feature:{name}:impl
+:core:designsystem
 :core:ui
+:core:domain
+:core:data
 :core:network
 :core:database
 :core:common
 :core:testing
 ```
 
-Compose feature modules should usually organize screens as:
+Compose feature modules should usually organize each screen as a self-contained directory:
 
 ```text
-{Feature}Route.kt
-{Feature}Screen.kt
-{Feature}ViewModel.kt
-{Feature}Contract.kt
-component/
+ui/{screen}/
+├── {Screen}Route.kt
+├── {Screen}Screen.kt
+├── {Screen}ViewModel.kt
+├── {Screen}Contract.kt
+└── component/
 ```
 
 `Route` wires navigation, DI, and state collection; `Screen` stays as pure UI rendering.
+
+Hard constraints:
+
+- 禁止顶层按层分包（PBL），即 `ui/`、`viewmodel/`、`model/`、`repository/` 直接位于根包。
+- feature 内类型默认 `internal`，只有 `api` 层可以是 `public`。
+- `:feature:a:impl` 只能依赖 `:feature:b:api`，不得依赖 `:feature:b:impl`。
+- 只有 `:app` 同时可见所有 impl，负责 DI 绑定与导航组装。
+- 一个 feature 的 `domain/` 和 `data/` 是该 feature 私有的，不等于全局领域层。
 
 ## Resource Defaults
 
 - Put global design system tokens and reusable components in `core:ui` or equivalent.
 - Keep feature-private resources inside the feature module.
 - Use semantic colors, spacing, typography, and shapes; avoid hard-coded UI constants.
-- Use resource prefixes where collisions are likely, such as `home_title`.
+- Every feature must use a resource prefix matching its feature name, such as `home_title`; multi-module projects should enforce it with `resourcePrefix` in the module build script.
 - Put user-facing text in string resources unless project Compose conventions explicitly centralize strings elsewhere.
 - Keep debug-only Manifest and resources in debug source sets.
 

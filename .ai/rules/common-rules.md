@@ -13,6 +13,22 @@
 - DTO、Entity、Domain Model 不一致时必须有显式 mapper。
 - Module dependency direction 必须稳定并记录在 `module-map.md`。
 
+## Package Structure
+
+代码组织统一使用 Package By Feature (PBF)。完整规则见 `.ai/references/package-structure.md`，本节是必须遵守的硬约束摘要。
+
+- 顶层按 business feature 分包，layer 结构只存在于 feature 内部。禁止在根包直接放 `ui/`、`viewmodel/`、`model/`、`repository/` 这类 layer-first 目录。
+- 一个 feature 的 UI、state holder、domain、data、navigation、DI 全部收敛在同一个 feature root 内。feature 内的 `domain/` 和 `data/` 是该 feature 私有的，不等于全局层。
+- feature 内类型默认 `internal`，仅本文件使用的用 `private`。只有 feature `api` 层可以是 `public`。
+- Feature Public Surface 白名单只有四类：route 常量与导航入口、对外 entry point、对外能力接口、跨 feature 必需的最小 model。`api` 层不得出现 DTO、Entity、Retrofit / Room / SDK 类型。
+- Feature 之间禁止直接依赖实现。允许的通信方式只有四种：route 契约、`api` 能力接口 + DI 注入、`:core:*` 共享下沉、应用级事件。
+- 多模块下 `:feature:a:impl` 只能依赖 `:feature:b:api`；只有 `:app` 同时可见所有 impl，且只做装配不写业务规则。
+- 共享下沉遵循 Rule of Three：1 个调用方不下沉，2 个可选并说明理由，≥3 个或属于平台边界才下沉到 `:core:*`。禁止为"以后可能复用"提前抽象。
+- `:core:*` 中不得出现带 feature 名的类型。core 里出现 feature 名视为伪解耦，必须退回 feature `api`。
+- 禁止 `utils`、`common`、`helper`、`base`、`misc`、`manager` 作为无职责的通用垃圾桶包名。
+- 模块名、包名、目录路径必须一一对应；feature 资源必须带 feature 前缀。
+- 新增 public 符号、新增跨 feature 依赖、新增 `:core:*` 文件，任一出现时必须停止并请求确认，并同步登记到 `module-map.md`。
+
 ## Kotlin
 
 - Prefer immutable state models。

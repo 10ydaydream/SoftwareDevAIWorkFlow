@@ -16,6 +16,22 @@ AI 生成或修改 Android 代码后，必须用本清单自查。
 - Repository、mapper boundaries 是否保持清晰？
 - 是否避免 unrelated refactor？
 
+## Package Structure
+
+对照 `.ai/references/package-structure.md` 自查。
+
+- 本次所有新增文件是否都落在同一个 feature root 内？
+- 是否有文件被放进 layer-first 顶层目录，而不是 feature 内部？
+- 每个新类型是否显式声明了可见性？非 `api` 层是否都是 `internal` 或 `private`？
+- 是否新增了 `public` 符号？如果有，是否属于 Public Surface 白名单并已登记？
+- 是否出现 `:feature:a:impl -> :feature:b:impl` 依赖，或直接 import 其他 feature 的 internal 类型？
+- 跨 feature 通信是否只使用了 route 契约、`api` 能力接口 + DI、`:core:*` 下沉、应用级事件这四种方式？
+- 是否往 `:core:*` 放了带 feature 名的类型？
+- 下沉到 `:core:*` 的代码是否真的有 2 个以上现存调用方？是否存在提前抽象？
+- 是否新增了 `utils`、`common`、`helper`、`base`、`manager` 这类无职责包？
+- feature 资源是否带 feature 前缀，私有资源是否留在 feature 内？
+- 现在删除这个 feature，是否等于删除一个目录加移除一处注册？
+
 ## Behavior
 
 - 是否处理 loading、empty、error、success states？

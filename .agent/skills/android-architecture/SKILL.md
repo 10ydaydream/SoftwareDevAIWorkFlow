@@ -17,6 +17,7 @@ Always follow `AGENTS.md` first.
 ## Context to Read / 需要阅读的上下文
 
 - `.ai/references/architecture.md` / 架构说明
+- `.ai/references/package-structure.md` / 分包规范（PBF）
 - `.ai/references/module-map.md` / 模块边界
 - `.ai/rules/project-rules.md` / 项目特定规则
 - Target module `build.gradle(.kts)` and existing dependencies / 目标模块构建文件和现有依赖
@@ -47,11 +48,40 @@ Always follow `AGENTS.md` first.
 
 ## Package and Resource Rules / 分包与资源规则
 
-- Use feature-first packages for UI code and layer-first packages inside data/domain/core modules. / UI 代码按 feature 优先分包，data/domain/core 模块内部按层分包。
-- Keep reusable design-system components, theme, icons, typography, spacing, and shared UI tokens in `core:ui` or the project equivalent. / 将复用设计系统组件、主题、图标、字体、间距和共享 UI token 放在 `core:ui` 或项目等价模块。
+Packaging strategy is Package By Feature (PBF). Full rules live in `.ai/references/package-structure.md`; this section is the enforced summary.
+分包策略为 Package By Feature (PBF)。完整规则见 `.ai/references/package-structure.md`，本节为必须执行的摘要。
+
+- Split the top level by business feature, and keep layers inside each feature. / 顶层按业务功能切分，层次结构存在于 feature 内部。
+- Never create layer-first top-level directories such as `ui/`, `viewmodel/`, `model/`, `repository/` at the root package. / 禁止在根包创建 `ui/`、`viewmodel/`、`model/`、`repository/` 等 layer-first 顶层目录。
+- Keep a feature's UI, state holder, domain, data, navigation, and DI inside one feature root. / 一个 feature 的 UI、状态持有者、domain、data、navigation、DI 全部收敛在同一个 feature root。
+- Treat a feature's `domain/` and `data/` as feature-private, not as the global layer. / feature 内的 `domain/` 和 `data/` 是该 feature 私有的，不是全局层。
+- Organize each screen as a self-contained directory: `Route`, `Screen`, `ViewModel`, `Contract`, `component/`. / 每个屏幕作为自包含目录组织：`Route`、`Screen`、`ViewModel`、`Contract`、`component/`。
+- Default every feature type to `internal`; only the feature `api` layer may be `public`. / feature 内类型默认 `internal`，只有 `api` 层可以是 `public`。
+- Limit the public surface to routes, entry points, capability interfaces, and minimal cross-feature models. Keep DTO, Entity, Retrofit, Room, and SDK types out of `api`. / Public surface 只允许 route、entry point、能力接口和跨 feature 最小 model；`api` 层不得出现 DTO、Entity、Retrofit、Room、SDK 类型。
+- Keep reusable design-system components, theme, icons, typography, spacing, and shared UI tokens in `core:designsystem` / `core:ui` or the project equivalent. / 将复用设计系统组件、主题、图标、字体、间距和共享 UI token 放在 `core:designsystem` / `core:ui` 或项目等价模块。
 - Keep feature-private resources and components inside the feature module. / feature 私有资源和组件留在 feature 模块内。
 - Avoid hard-coded user-facing strings, colors, dimensions, and route constants. / 避免硬编码用户可见文案、颜色、尺寸和路由常量。
-- Prefix feature resources when resource name collisions are possible, such as `home_title` or `profile_avatar_desc`. / 资源名可能冲突时使用 feature 前缀，如 `home_title`、`profile_avatar_desc`。
+- Prefix every feature's resources with the feature name, such as `home_title` or `profile_avatar_desc`; enforce with `resourcePrefix` when modularized. / 每个 feature 的资源必须带 feature 前缀，如 `home_title`、`profile_avatar_desc`；模块化后用 `resourcePrefix` 强制。
+- Avoid junk-drawer package names: `utils`, `common`, `helper`, `base`, `misc`, `manager`. / 避免无职责的垃圾桶包名：`utils`、`common`、`helper`、`base`、`misc`、`manager`。
+
+## Feature Decoupling Rules / 功能解耦规则
+
+- Feature modules must never depend on another feature's implementation. `:feature:a:impl` may only depend on `:feature:b:api`. / feature 之间禁止依赖实现，`:feature:a:impl` 只能依赖 `:feature:b:api`。
+- Allow only four cross-feature communication mechanisms: route contract, `api` capability interface with DI, shared sink into `:core:*`, application-level events. / 跨 feature 通信只允许四种：route 契约、`api` 能力接口 + DI、下沉到 `:core:*`、应用级事件。
+- Keep `:app` as the only module that sees all implementations; it wires DI and navigation and must not contain business rules. / `:app` 是唯一同时可见所有实现的模块，只做 DI 与导航装配，不写业务规则。
+- Never place feature-named types inside `:core:*`. That is fake decoupling and must move back into the feature `api`. / 不得在 `:core:*` 中放带 feature 名的类型，这是伪解耦，必须退回 feature `api`。
+- Apply the Rule of Three before sinking shared code: 1 caller stays, 2 callers optional with stated reason, 3+ callers sink and record in `module-map.md`. / 共享下沉遵循 Rule of Three：1 个调用方保留，2 个可选并说明理由，3 个及以上下沉并记录到 `module-map.md`。
+- Verify the acceptance criterion: deleting a feature should equal deleting one directory plus removing one registration. / 验收判据：删除一个功能应等于删除一个目录加移除一处注册。
+
+## New File Placement / 新建文件放置
+
+Before creating any file, answer in order. / 新建任何文件前按顺序回答。
+
+1. Which feature root does it belong to? / 它属于哪个 feature root？
+2. Which layer inside that feature? `api` / `ui/{screen}` / `domain` / `data` / `navigation` / `di`. / 在 feature 内属于哪一层？
+3. What visibility? Default `internal`. / 可见性是什么？默认 `internal`。
+4. Does it need cross-feature access? If yes, stop and request confirmation. / 是否需要跨 feature 访问？如果需要，先停止并请求确认。
+5. Are there already 2+ real callers justifying a sink into `:core:*`? If not, keep it in the feature. / 是否已有 2 个以上真实调用方支撑下沉？没有就留在 feature 内。
 
 ## State Holder Rules / 状态持有者规则
 
@@ -67,6 +97,9 @@ Stop and ask for confirmation when the change requires any of the following.
 
 - New public API / 新 public API
 - New module or cross-module dependency / 新模块或跨模块依赖
+- New public symbol in a feature `api` layer / feature `api` 层新增 public 符号
+- New cross-feature dependency / 新增跨 feature 依赖
+- Sinking code into `:core:*` / 把代码下沉到 `:core:*`
 - New package/resource convention that affects the whole project / 影响全项目的新分包或资源规范
 - Database schema change / 数据库 schema 变化
 - Network/API contract change / 网络或 API 契约变化

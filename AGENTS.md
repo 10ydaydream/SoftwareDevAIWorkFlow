@@ -42,6 +42,7 @@ Read these files when they exist / 如果存在，优先阅读这些文件：
 - `.ai/rules/common-rules.md` / 通用项目规则
 - `.ai/rules/project-rules.md` / 项目特定规则
 - `.ai/references/architecture.md` / 架构说明
+- `.ai/references/package-structure.md` / 分包规范（Package By Feature）
 - `.ai/references/module-map.md` / 模块边界
 - `.ai/references/conventions.md` / 约定与反模式
 - `.ai/references/api-contracts.md` / API 契约
@@ -101,6 +102,21 @@ Before acting, list relevant prohibited actions and check the plan against them.
 - Keep pure domain logic independent from framework-specific types when practical. / 纯领域逻辑尽量不依赖框架特定类型。
 - Use explicit mappers when DTO, Entity, SDK object, and Domain Model are different. / DTO、Entity、SDK 对象和领域模型不一致时使用显式 mapper。
 - Respect module dependency direction documented in `.ai/references/module-map.md`. / 遵循 `.ai/references/module-map.md` 中记录的模块依赖方向。
+- Organize code by Package By Feature as defined in `.ai/references/package-structure.md`. / 按 `.ai/references/package-structure.md` 定义的 Package By Feature 组织代码。
+
+## Package By Feature / 按功能分包
+
+Code organization follows Package By Feature. Full rules live in `.ai/references/package-structure.md`.
+代码组织遵循 Package By Feature，完整规则见 `.ai/references/package-structure.md`。
+
+- Split the top level by business feature; keep layers inside each feature. Never create layer-first top-level directories. / 顶层按业务功能切分，层次结构存在于 feature 内部；禁止 layer-first 顶层目录。
+- Keep one feature's UI, state holder, domain, data, navigation, and DI inside a single feature root. / 一个 feature 的 UI、状态持有者、domain、data、navigation、DI 收敛在同一个 feature root。
+- Default all feature types to `internal`; only the feature `api` layer may be `public`. / feature 内类型默认 `internal`，只有 `api` 层可以是 `public`。
+- Feature modules must not depend on another feature's implementation. Communicate only through route contracts, `api` capability interfaces with DI, shared sinks into `:core:*`, or application-level events. / feature 之间禁止依赖实现，只能通过 route 契约、`api` 能力接口 + DI、`:core:*` 下沉或应用级事件通信。
+- Do not sink shared code before there are two or more real callers, and never place feature-named types in `:core:*`. / 不足两个真实调用方不下沉共享代码，`:core:*` 中不得出现带 feature 名的类型。
+- Before creating a file, declare its feature root, layer, and visibility. / 新建文件前先声明其 feature root、所属层和可见性。
+- Stop and ask before adding a public symbol, a cross-feature dependency, or a new `:core:*` file. / 新增 public 符号、跨 feature 依赖或 `:core:*` 文件前先停止询问。
+- Acceptance criterion: deleting a feature equals deleting one directory plus removing one registration. / 验收判据：删除一个功能等于删除一个目录加移除一处注册。
 
 ## Android and Kotlin Defaults / Android 与 Kotlin 默认规则
 
@@ -110,7 +126,8 @@ Apply this section to Android/Kotlin projects. For non-Android projects, ignore 
 ### Project Structure / 项目结构
 
 - Prefer modular architecture when the project already uses modules. / 项目已有模块化时优先延续模块化架构。
-- Common Android module roles are `app`, `feature`, `core`, `domain`, `data`, `network`, and `ui`. / 常见 Android 模块职责包括 `app`、`feature`、`core`、`domain`、`data`、`network`、`ui`。
+- Organize source by Package By Feature: `feature/{name}/{api,ui,domain,data,navigation,di}` plus `core/*`. / 源码按 Package By Feature 组织：`feature/{name}/{api,ui,domain,data,navigation,di}` 加 `core/*`。
+- Common Android module roles are `app`, `feature:{name}:api`, `feature:{name}:impl`, and `core:*`. / 常见 Android 模块职责包括 `app`、`feature:{name}:api`、`feature:{name}:impl` 和 `core:*`。
 - Use Gradle Version Catalogs or the existing dependency management mechanism. / 使用 Gradle Version Catalogs 或项目已有依赖管理方式。
 - Do not introduce a new module unless the architecture requires it and ownership is clear. / 除非架构需要且归属清晰，不新增模块。
 
@@ -244,5 +261,6 @@ The final response must include the following.
 最终回复必须包含以下内容。
 
 - Change summary / 改动摘要
+- Packaging impact: feature root, new file layers and visibility, cross-feature impact, public surface change / 分包影响：feature root、新文件所属层与可见性、跨 feature 影响、public surface 变化
 - Verification performed, or why it was not run / 已执行的验证，或未运行原因
 - Residual risks or follow-up notes, if any / 剩余风险或后续事项，如存在

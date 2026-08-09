@@ -22,6 +22,17 @@
 - 新 abstraction 是否由真实复用或复杂度降低支撑？
 - 是否避免 unrelated churn？
 
+## Package Structure
+
+- 改动是否集中在单个 feature root？跨多个 feature 的改动是否有说明？
+- 是否引入 layer-first 顶层目录或无职责的通用包？
+- 新增 `public` 符号是否必要，并已登记到 `module-map.md` 的 Public Surface Registry？
+- 是否存在 `impl -> impl` 的跨 feature 依赖？
+- `:core:*` 中是否出现带 feature 名的类型（伪解耦）？
+- 下沉到 `:core:*` 的代码是否满足 Rule of Three，并记录到 Sink Log？
+- 分包迁移是否与行为改动混在同一个 PR？
+- 该 feature 是否仍然可以被"删除一个目录 + 移除一处注册"完整移除？
+
 ## Testing
 
 - Unit tests added/updated。

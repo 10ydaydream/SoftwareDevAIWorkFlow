@@ -36,9 +36,10 @@ Use this file as the project-level prompt overlay. Keep stable technical identif
 3. `.ai/rules/project-rules.md`
 4. `.ai/references/module-map.md`
 5. `.ai/references/architecture.md`
-6. `.ai/references/api-contracts.md`（涉及接口、数据库、SDK、埋点、Deep Link 时）
-7. `.ai/references/conventions.md`
-8. 目标模块的 `build.gradle(.kts)`、源码、测试和相邻实现
+6. `.ai/references/package-structure.md`（涉及新建文件、分包、模块边界、可见性时）
+7. `.ai/references/api-contracts.md`（涉及接口、数据库、SDK、埋点、Deep Link 时）
+8. `.ai/references/conventions.md`
+9. 目标模块的 `build.gradle(.kts)`、源码、测试和相邻实现
 
 如果上述文件不存在或仍是模板状态，先根据仓库事实生成“待确认项目事实清单”，再继续实现。
 
@@ -87,14 +88,21 @@ Implement feature: {feature name}
 
 Before coding:
 1. Inspect module ownership in `.ai/references/module-map.md`.
-2. Locate existing UI/state/data patterns in the target feature or nearest similar feature.
-3. Propose a short plan with files to touch, dependency direction, and test strategy.
+2. Declare the target feature root path. All new files must land inside it.
+3. Locate existing UI/state/data patterns in the target feature or nearest similar feature.
+4. Propose a short plan with files to touch (path + layer + visibility), dependency direction, and test strategy.
 
 Implementation preference:
+- Follow Package By Feature: one feature root, layers inside it, `internal` by default.
 - UI renders immutable state and emits events.
 - ViewModel / Presenter coordinates state, side effects, and use cases.
 - Repository hides data source details.
 - Add or update tests for business logic, state transitions, and regressions.
+
+Stop and confirm before:
+- Adding a public symbol to the feature `api` layer.
+- Adding any cross-feature dependency.
+- Creating or modifying a file under `:core:*`.
 ```
 
 ## Bugfix Prompt
@@ -131,8 +139,9 @@ Return findings first, ordered by severity, with file and line references.
 当任务中确认了新的项目事实，例如模块职责、导航路由、公共 API、埋点事件、依赖策略、构建命令、架构约束，AI 必须同步更新：
 
 - `.ai/rules/project-rules.md`: hard rules and project-specific constraints
-- `.ai/references/module-map.md`: module ownership and dependency direction
+- `.ai/references/module-map.md`: module ownership, dependency direction, public surface registry, cross-feature dependency log, sink log
 - `.ai/references/architecture.md`: architecture decisions and rationale
+- `.ai/references/package-structure.md`: packaging strategy, feature layout, visibility policy
 - `.ai/references/api-contracts.md`: API / DB / SDK / analytics / deep link contracts
 - `.ai/references/conventions.md`: naming, resources, testing, code style conventions
 

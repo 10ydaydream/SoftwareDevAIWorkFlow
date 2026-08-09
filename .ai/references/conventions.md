@@ -120,12 +120,96 @@ Use project string, color, typography, and design-system tokens.
 Bad:
 
 ```kotlin
-:feature:profile -> :feature:home
+:feature:profile:impl -> :feature:home:impl
 ```
 
 Good:
 
-Move shared contracts or UI to an approved `:core:*` or `:domain:*` module only after ownership and callers are clear.
+```kotlin
+:feature:profile:impl -> :feature:home:api
+```
+
+只能依赖对方的 `api` 契约。共享 contract 或 UI 迁移到 `:core:*` 需要归属清晰且存在真实多调用方。
+
+### Package By Layer At Top Level
+
+Bad:
+
+```text
+com.example.app/
+├── ui/
+├── viewmodel/
+├── model/
+└── repository/
+```
+
+Good:
+
+```text
+com.example.app/feature/order/{api,ui,domain,data,navigation,di}
+```
+
+顶层必须按 feature 切分，层次结构存在于 feature 内部。详见 [`package-structure.md`](package-structure.md)。
+
+### God Package
+
+Bad:
+
+```text
+com.example.app/utils/StringUtils.kt, DateUtils.kt, ViewUtils.kt, OrderUtils.kt
+```
+
+Good:
+
+就近放在使用方所在层；确需共享时放进 `:core:common` 的具名子包，如 `core/common/result/`、`core/common/dispatcher/`。
+
+### Fake Decoupling Through Core
+
+Bad:
+
+```kotlin
+// core/common/OrderStatusHelper.kt
+object OrderStatusHelper { fun isRefundable(status: Int): Boolean = ... }
+```
+
+`:core:*` 中出现 feature 名即为伪解耦：耦合没有消失，只是换了个位置，而且污染了公共模块。
+
+Good:
+
+```kotlin
+// feature/order/api/OrderStatusProvider.kt
+interface OrderStatusProvider { fun isRefundable(orderId: String): Boolean }
+```
+
+由 `:feature:order:impl` 实现，调用方通过 DI 注入接口。
+
+### Default Public Visibility
+
+Bad:
+
+```kotlin
+// feature/order/data/OrderRepositoryImpl.kt
+class OrderRepositoryImpl(...) : OrderRepository
+```
+
+Good:
+
+```kotlin
+// feature/order/data/OrderRepositoryImpl.kt
+internal class OrderRepositoryImpl(...) : OrderRepository
+```
+
+feature 内默认 `internal`，只有 `api` 层才 `public`。可见性是编译期约束，比文档约定可靠。
+
+### Premature Sinking
+
+Bad:
+
+只有 `feature:order` 一个调用方，就把组件放进 `:core:ui`，之后每个新调用方都往里加参数和分支。
+
+Good:
+
+先留在 feature 内。第二个真实调用方出现时评估，第三个时下沉，并登记到 `module-map.md` 的 Sink Log。
 
 ## Documentation Rules
 

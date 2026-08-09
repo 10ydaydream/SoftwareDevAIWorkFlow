@@ -27,6 +27,23 @@ Always follow `AGENTS.md` first.
 - Move code into an existing shared module only when ownership is documented. / 仅在归属已记录时，将代码移动到既有 shared module。
 - Simplify UI State without changing rendering behavior. / 在不改变渲染行为的前提下简化 UI State。
 - Replace duplicated local helpers with existing project helpers. / 用项目已有 helper 替代重复的本地 helper。
+- Tighten visibility from `public` to `internal` or `private` when no external caller exists. / 无外部调用方时将 `public` 收紧为 `internal` 或 `private`。
+- Move a file into the correct feature root or layer according to `.ai/references/package-structure.md`. / 按 `.ai/references/package-structure.md` 把文件移动到正确的 feature root 或层。
+
+## Packaging Refactor / 分包重构
+
+When the task is migrating legacy layer-first code to Package By Feature, follow this order.
+当任务是把 layer-first 遗留代码迁移到 Package By Feature 时，按以下顺序执行。
+
+1. Keep packaging migration in a separate change from behavior changes. / 分包迁移与行为改动分开提交。
+2. Migrate one feature at a time, never the whole project at once. / 一次只迁移一个 feature，不要整仓一次性迁移。
+3. Move files first, keep names unchanged, then fix imports. / 先移动文件并保持类名不变，再修复 import。
+4. Collapse the feature's public surface into its `api` layer, then mark the rest `internal`. / 把对外符号收敛到 `api` 层，其余标记 `internal`。
+5. Remove cross-feature implementation imports before splitting modules. / 拆模块前先清除跨 feature 的实现 import。
+6. Update `module-map.md` and run full verification after each feature migration. / 每迁移完一个 feature 就更新 `module-map.md` 并跑完整验证。
+
+Do not mix package migration with behavior change, dependency upgrade, or API redesign.
+不要把分包迁移与行为改动、依赖升级或 API 重设计混在一起。
 
 ## Stop Conditions / 停止条件
 

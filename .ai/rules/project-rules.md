@@ -48,6 +48,29 @@ Hard rules:
 - Shared abstractions move into `core` only when there are real multiple callers or a clear platform boundary.
 - New module dependencies must preserve the existing dependency direction.
 
+## Package Structure Overlay
+
+分包策略统一为 Package By Feature (PBF)，通用规则见 `.ai/references/package-structure.md`。本节只记录项目特化事实，未知项保留 `TBD`，由 AI 在任务开始前读取仓库确认后回填。
+
+- Packaging strategy: `Package By Feature`（不可改为 layer-first）
+- Modularization stage: `TBD`（`single-module PBF` / `multi-module` / `multi-module with api-impl split`）
+- Feature root path pattern: `TBD`（如 `feature/{name}/` 或 `:feature:{name}:impl`）
+- Feature api module pattern: `TBD`（如 `:feature:{name}:api`；未拆分时填 `feature/{name}/api` 包）
+- Core module list: `TBD`（列出项目实际存在的 `:core:*`）
+- Existing features: `TBD`（列出当前 feature 清单与 owner）
+- Cross-feature communication mechanism: `TBD`（route 契约 / DI provider / 事件总线 / 统一路由表的具体实现类）
+- Route registry entry: `TBD`
+- Feature DI binding location: `TBD`
+- Resource prefix policy: `TBD`（是否已启用 `resourcePrefix`）
+- Package boundary enforcement: `TBD`（Konsist / ArchUnit / Lint 规则 / 仅人工 review）
+
+项目特化硬规则：
+
+- 新代码一律进入某个 feature root，不得新增 layer-first 顶层目录。
+- 已有 layer-first 遗留代码保持原位，除非任务明确要求迁移；不做顺手重构。
+- 迁移遗留代码到 PBF 结构时必须单独成 PR，与功能改动分开。
+- 若项目尚未拆分 api / impl，仍需在 feature 内保留 `api` 包作为对外唯一出口，为后续模块化预留边界。
+
 ## Naming Defaults
 
 如果项目已有命名规范，以项目现状为准；否则使用以下默认规则：
@@ -60,10 +83,18 @@ Hard rules:
 - Repository interface: `{Noun}Repository`
 - Repository implementation: `{Noun}RepositoryImpl`
 - Mapper: `{Source}To{Target}Mapper` or local extension mapping function, following existing style.
+- Feature package: `{root_namespace}.feature.{feature}`，feature 名使用小写单数业务名词
+- Feature module: `:feature:{feature}:api` / `:feature:{feature}:impl`
+- Screen directory: `ui/{screen}/`，内含 `{Screen}Route.kt`、`{Screen}Screen.kt`、`{Screen}ViewModel.kt`、`{Screen}Contract.kt`、`component/`
+- Feature DI module: `{Feature}Module`
+- Feature entry point: `{Feature}EntryPoint` / `{Feature}Route`
+- Cross-feature provider: `{Feature}{Capability}Provider`
 
 ## Resource Policy
 
 - Resource names must follow existing prefix and naming conventions.
+- 每个 feature 的资源必须带 feature 前缀（如 `order_title`），多模块下通过 `resourcePrefix` 在构建期强制校验。
+- Feature 私有资源留在 feature 内，不放入全局 `res`。
 - Do not create duplicate strings, colors, dimensions, drawables, or icons when an equivalent resource already exists.
 - User-facing text should live in `strings.xml` unless the project explicitly uses another localization strategy.
 - Compose previews, screenshots, and sample data must not depend on real network, login state, private account data, or device-only services.
