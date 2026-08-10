@@ -77,6 +77,13 @@
 - 若项目开启混淆，改动涉及上述场景后，必须在 `assembleRelease`/`bundleRelease` 构建下验证，或明确提示用户验证 release 包；关注 `ClassNotFoundException`、`NoSuchMethodException`、`JsonDataException`、`UnsatisfiedLinkError`、资源 `NotFoundException` 等崩溃签名。
 - R8 full mode（`android.enableR8.fullMode=true`）下约束更严，凡依赖推断保留的项都要显式 `-keep`。
 
+## Code Generation / 代码生成约束
+
+- 新生成的单个类（或文件）代码行数不得超过 1000 行。
+- 若新代码趋于接近或超过 1000 行，**优先通过拆分、设计模式解耦来收敛规模**，并尽量以单一职责原则（SRP）组织整体代码逻辑：一个类只承担一类职责，把不同职责拆到独立类/文件，用委托、策略、组合、接口隔离等方式解耦，而不是堆成一个大类。在生成前就主动规划拆分，而非生成超大文件后再事后拆。
+- 仅当确有必要时（如自动生成的契约/协议类、不可拆分的平台胶水代码等）才允许突破 1000 行限制；突破前必须主动停止并询问用户，由用户决策是否允许，AI 不得自行决定跳过该限制。
+- 该规则**仅适用于新生成代码**；对已有代码的修改、扩展、追加**不适用**，不要求把既有大文件拆小，也不因现有文件已超 1000 行而触发询问。
+
 ## Negation Protection
 
 当用户或项目文档出现“不要、禁止、不能、避免、无需、保持不变、not allowed、do not modify”等表达时，把它当作 hard constraint。编辑前先列出 prohibited actions，并检查 plan 是否违反。

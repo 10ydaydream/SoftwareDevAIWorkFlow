@@ -58,6 +58,15 @@ AI 生成或修改 Android 代码后，必须用本清单自查。
 - `shrinkResources true` 时，按名引用的资源是否用 `res/raw/keep.xml` 或 `tools:keep` 保留？
 - 是否在 `assembleRelease`/`bundleRelease` 构建下验证过（或已提示用户验证 release 包）？
 
+## Code Generation / 代码生成约束
+
+对照 `.ai/rules/common-rules.md` 的「Code Generation / 代码生成约束」自查（**仅针对本次新生成的代码**）：
+
+- 本次新生成的单个类是否超过 1000 行？
+- 若接近或超过 1000 行，是否已优先通过拆分、设计模式解耦、单一职责原则（SRP）来收敛规模，而非堆成单一大类？
+- 若确有必要突破 1000 行限制，是否已主动停止并询问用户、由用户决策允许？AI 不得自行跳过该限制。
+- 本检查不适用于对已有代码的修改/扩展：既有大文件不要求拆小，也不因已超 1000 行而触发询问。
+
 ## Tests and Verification
 
 - 行为变化是否 add/update tests？
