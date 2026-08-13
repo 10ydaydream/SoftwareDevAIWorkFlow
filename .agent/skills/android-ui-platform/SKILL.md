@@ -1,6 +1,7 @@
 ---
 name: android-ui-platform
 description: Use when changing Android UI, Jetpack Compose, traditional View system, lifecycle behavior, navigation, permissions, accessibility, or resources.
+role: dev
 ---
 
 # Android UI and Platform / Android UI 与平台能力

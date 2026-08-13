@@ -27,7 +27,11 @@ AIWorkflow/
 │   │   ├── module-map.md
 │   │   ├── api-contracts.md
 │   │   ├── conventions.md
-│   │   └── obfuscation.md
+│   │   ├── obfuscation.md
+│   │   ├── orchestration-contract.md   # 子 agent 任务契约（brief/deliverable/report）
+│   │   ├── tool-compatibility.md       # 跨工具兼容性矩阵（角色模型生效范围与接入）
+│   │   ├── android-kotlin-defaults.md  # Android/Kotlin 详细默认规范（按需加载，AGENTS.md 仅留要点）
+│   │   └── role-first-example.md       # role-first 实例（登录流程 epic 拆分样例）
 │   └── checklists/
 │       ├── self-review.md
 │       └── pr-review.md
@@ -40,7 +44,12 @@ AIWorkflow/
 │       ├── android-quality-release/
 │       ├── android-refactor/
 │       ├── android-test-gen/
-│       └── android-ui-platform/
+│       ├── android-ui-platform/
+│       ├── android-orchestrator/        # 主 agent 编排层（拆分+派发+汇总）
+│       ├── android-requirements/        # 需求分析（规格驱动，2026 主流）
+│       ├── android-security/            # 安全与隐私门禁（2026 主流）
+│       ├── android-performance/         # 性能 / SRE 门禁（2026 主流）
+│       └── android-e2e-acceptance/      # 端到端/验收测试（2026 主流）
 ├── .cursor/                      # Cursor 项目规则入口
 │   └── rules/
 │       └── android-ai-agent.mdc
@@ -55,19 +64,28 @@ AIWorkflow/
         ├── android-quality-release/  # 薄壳
         ├── android-refactor/         # 薄壳
         ├── android-test-gen/         # 薄壳
+        ├── android-orchestrator/     # 薄壳：主 agent 编排层
+        ├── android-requirements/     # 薄壳：需求分析（规格驱动）
+        ├── android-security/          # 薄壳：安全与隐私门禁
+        ├── android-performance/       # 薄壳：性能 / SRE 门禁
+        ├── android-e2e-acceptance/   # 薄壳：端到端/验收测试
         └── android-ui-platform/      # 薄壳
 ```
 
-## 整体流程
+## 整体流程（编排模式）
 
-1. 需求输入：让 AI 先整理需求摘要、验收标准、影响模块、风险点和待确认问题。
-2. 上下文加载：AI 必须先阅读 `AGENTS.md`、相关 `rules`、`references` 和目标模块代码，再开始设计。
-3. 技术设计：AI 输出简短实现计划，列出预计修改文件，并说明模块边界、依赖或业务风险。
-4. 开发实现：按小步垂直切片推进，优先完成 `UI State`、`ViewModel`、`Domain/UseCase`、`Data/Repository`、测试。
-5. 自查闭环：AI 按 `.ai/checklists/self-review.md` 检查生成代码。
-6. 验证执行：根据改动运行单元测试、lint、assemble，涉及设备能力时补充真机或模拟器验证。
-7. PR 交付：AI 按 `.ai/checklists/pr-review.md` 生成变更摘要、测试证据、风险和回滚说明。
-8. 知识沉淀：当实现改变项目事实时，更新 `module-map.md`、`api-contracts.md` 或 `conventions.md`。
+推荐以编排模式跑完整开发流程（需求 → 设计 → 实现 → 验证 → 交付），大任务由 `android-orchestrator` 主 agent 统一编排：
+
+0. **需求与规格（android-requirements）**：把 PRD/截图/Figma/用户故事等多模态输入，整理为 `specs/<feature>/` 下的 brief → requirements（EARS 验收标准）→ design → tasks，并生成 需求→模块→测试 追溯矩阵。这是所有后续子任务的真相来源。
+1. **编排与拆分（android-orchestrator）**：大任务按「先定角色、再定技能」（role-first）拆为原子子任务，每个子任务带 `role` 字段，派发给对应资深角色的最合适 specialist skill / 子 agent，携带 scope + 验收标准 + 约束 + 上下文引用（契约见 `.ai/references/orchestration-contract.md`）。
+2. **上下文加载**：子 agent 必须先阅读 `AGENTS.md`、相关 `rules`、`references` 和目标模块代码，再开始设计。
+3. **技术设计**：子 agent 输出简短实现计划，列出预计修改文件，并说明模块边界、依赖或业务风险。
+4. **开发实现**：按小步垂直切片推进，优先完成 `UI State`、`ViewModel`、`Domain/UseCase`、`Data/Repository`、测试。
+5. **自查闭环**：子 agent 按 `.ai/checklists/self-review.md` 检查生成代码，并返回契约规定的 deliverable（非自由文本）。
+6. **验证执行（android-e2e-acceptance）**：分层验证——单元/Robolectric、集成、功能/E2E（Espresso/Maestro）、真机/设备云（Firebase Test Lab Robo、BrowserStack 等）、视觉回归、性能（Android Profiler）；涉及设备能力补充真机/模拟器验证；每条验收标准映射到测试。
+7. **汇总与门禁（android-orchestrator）**：主 agent 聚合子 agent deliverable，中心化检查 PBF/module-map 违规、混淆 `@Keep`、重复实现，按门禁清单核对；任一未过则回到 spec/design。
+8. **PR 交付**：AI 按 `.ai/checklists/pr-review.md` 生成变更摘要、测试证据、风险和回滚说明。
+9. **知识沉淀**：当实现改变项目事实时，更新 `module-map.md`、`api-contracts.md`、`conventions.md`，以及新增的 `specs/<feature>/`。
 
 ## AI 提供商适配
 
@@ -84,12 +102,41 @@ AIWorkflow/
 | WorkBuddy                | 直接读取仓库根 `AGENTS.md` 作为规则文件；技能以 `.workbuddy/skills/` 薄壳入口经 `.agent/skills/` 执行。复制时务必带上 `.workbuddy/`（隐藏目录，易漏）。 |
 | 企业内部模型网关                 | 将 `AGENTS.md` 注入为系统/开发者上下文，并按任务检索 `.ai/references/`。                    |
 
+> 七类资深角色模型写在 `AGENTS.md`，对各工具的"生效范围"与接桥方式见 [`.ai/references/tool-compatibility.md`](.ai/references/tool-compatibility.md)（含「技能层按角色自动触发（跨工具）」一节）：规则层全工具通用；**按角色触发技能**靠 `AGENTS.md` 路由表 + 各工具原生接桥实现，跨工具可行，仅"运行时自动 spawn 子 agent"因工具而异；门禁（`role_signoff`）为契约约束，任意加载 AGENTS.md 的工具都应遵循。role-first 落地样例见 [`.ai/references/role-first-example.md`](.ai/references/role-first-example.md)。
+
+### 已生成的桥接文件 / Generated Bridge Files
+
+为让"按角色自动触发技能"在各工具真正可用，仓库已附带以下桥接文件（由 `.ai/scripts/gen_bridges.py` 生成，技能更新后可重跑刷新）：
+
+| 工具 | 桥接文件 | 触发方式 |
+| --- | --- | --- |
+| Claude Code | `.claude/commands/<skill>.md`（13 个） | 斜杠命令 `/android-security` 等 |
+| Cursor | `.cursor/rules/<skill>.mdc` + `android-role-routing.mdc` | 编辑 Android 文件时按角色自动加载 |
+| Codex CLI | `agents.toml` | Multi-Agent v2 角色 agent |
+| Windsurf | `.windsurfrules` | 规则自动加载 |
+| Aider | `.aider.conf.yml` | 始终读 AGENTS.md + `@` 引用技能 |
+
+这些文件同样要在复制时带上（多为隐藏项）。
+
 模型选择建议：
 
 - 需求拆解、架构审查、复杂 bug：使用推理能力最强的模型。
 - 样板代码、测试补齐、文档整理、小型重构：使用更快或成本更低的模型。
 - 隐私敏感代码：使用企业版端点、本地模型或已审批的内部模型网关。
 - 长任务：要求 AI 先输出计划，再分阶段给出验证结果。
+
+## 编排与多工具协同 / Orchestration & Multi-Tool Collaboration
+
+本模板默认"同一份项目知识，多种 AI 工具读取"。在 2026 的主流用法里，这进一步升级为"可协同、可编排"：
+
+- **编排层**：`android-orchestrator` 作为主 agent，把大型/跨模块/跨 feature 任务拆为原子子任务，按契约（`.ai/references/orchestration-contract.md`）派发给各 specialist skill，再汇总成统一报告与门禁结论。
+- **需求先行**：先用 `android-requirements` 产出规格驱动的 `specs/<feature>/`（brief/requirements/design/tasks/traceability），作为所有子任务的真相来源与"完成"定义。
+- **端到端验证**：`android-e2e-acceptance` 提供分层测试策略与 agentic QA 闭环（Maestro MCP / Appium MCP 在模拟器上自写自跑自纠，Firebase Test Lab Robo 做发布前广覆盖），把每条验收标准映射到测试。
+- **多工具各司其职**：同一份 `AGENTS.md` + `.ai/` + `.agent/skills/` 被不同工具读取；编排时按子任务难度选模型（推理强的做需求/架构/复杂 bug，便宜的做样板/测试/文档），但产物（spec、deliverable、报告）格式统一，可跨工具汇总。
+- **七类资深角色**：编排按「产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能）」的协作链拆分与签收。测试独立签收质量（质量否决权），安全与性能设门禁（高危 / 超预算一票否决）；`role` 字段与角色映射见 `.ai/references/orchestration-contract.md` 与 `android-orchestrator`。
+- **人在回路**：所有 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更等）一律上报人类决策，不交由子 agent 自行批准。
+
+> 这把原"各自独立读、各自跑"的多工具模式，升级为"共享知识 + 统一契约 + 主 agent 编排 + 人在回路"的工程流水线。
 
 ## 接入步骤
 
@@ -115,15 +162,19 @@ AIWorkflow/
 | 跨工具入口 | `CLAUDE.md` | Claude Code 入口（指向 AGENTS.md） | Claude 不加载规则 |
 | 跨工具入口 | `GEMINI.md` | Gemini 入口（指向 AGENTS.md） | Gemini 不加载规则 |
 | 规则层 | `.ai/` | `prompts/` `rules/` `references/` `checklists/` | 架构/分包/约束/检查项全部失效 |
-| 技能真源 | `.agent/skills/` | 8 个 Android 技能（Claude/Cursor/Codex/Copilot/Gemini 共读） | 多工具技能失效 |
+| 技能真源 | `.agent/skills/` | 13 个 Android 技能（含编排/需求/E2E/安全/性能，Claude/Cursor/Codex/Copilot/Gemini 共读） | 多工具技能失效 |
 | Cursor 入口 | `.cursor/` | Cursor 项目规则 `.mdc` | Cursor 不自动加载规则 |
 | Copilot 入口 | `.github/` | `copilot-instructions.md` | Copilot 不加载规则 |
-| WorkBuddy 技能 | `.workbuddy/skills/` | 8 个薄壳技能，跳转 `.agent/skills/` | WorkBuddy 技能不触发 |
+| WorkBuddy 技能 | `.workbuddy/skills/` | 13 个薄壳技能，跳转 `.agent/skills/` | WorkBuddy 技能不触发 |
+| Claude Code 命令 | `.claude/commands/` | 13 个斜杠命令，按角色触发技能 | Claude 命令不可用 |
+| Codex 角色 | `agents.toml` | Multi-Agent v2 角色 agent 定义（骨架） | Codex 角色编排失效 |
+| Windsurf 规则 | `.windsurfrules` | 角色→技能映射规则 | Windsurf 不加载 |
+| Aider 配置 | `.aider.conf.yml` | 始终读 AGENTS.md + 技能入口 | Aider 不读规则 |
 
 **安全复制建议**：
 
 - 用保留隐藏项的命令：`cp -a AIWorkflow/. /path/to/target/` 或 `rsync -a --include='.*' AIWorkflow/ /path/to/target/`。
-- 复制后核对：在目标仓库根目录执行 `ls -a`，确认上述以 `.` 开头的目录都在；尤其确认 `.workbuddy/skills/` 下 8 个目录齐全。
+- 复制后核对：在目标仓库根目录执行 `ls -a`，确认上述以 `.` 开头的目录都在；尤其确认 `.workbuddy/skills/` 下 13 个目录齐全。
 - Git：这些隐藏目录默认会被跟踪（除非 `.gitignore` 显式忽略）；复制前检查目标项目的 `.gitignore`，避免误忽略 `.ai/`、`.agent/`、`.workbuddy/`。
 - `.agent/skills/` 是技能唯一真源，`.workbuddy/skills/` 仅作薄壳入口；两份不要各自维护，改流程只改 `.agent/skills/` 即可。
 

@@ -1,6 +1,7 @@
 ---
 name: android-refactor
 description: Use when restructuring Android code without intended behavior changes, especially module cleanup, state simplification, mapper extraction, or dependency boundary repair.
+role: dev
 ---
 
 # Android Refactor / Android 重构

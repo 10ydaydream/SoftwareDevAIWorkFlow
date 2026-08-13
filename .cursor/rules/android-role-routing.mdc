@@ -1,0 +1,24 @@
+---
+description: AIWorkflow 七类资深角色模型与 role→skill 路由（始终加载）
+globs: **/*
+alwaysApply: true
+---
+
+# AIWorkflow 七类资深角色模型 / 7-Role Model
+
+本仓库采用基于角色的协作：先给任务定 `role`，再去读对应的技能 `.agent/skills/<name>/SKILL.md`。
+
+| 角色 Role | 默认技能 Skill |
+|---|---|
+| 产品 Product | android-requirements |
+| 架构 Tech Lead | android-architecture |
+| 开发 Dev | android-feature-dev / android-ui-platform / android-data-network / android-refactor / android-bugfix |
+| 测试 Test | android-test-gen / android-e2e-acceptance |
+| 发布 DevOps | android-quality-release |
+| 安全与隐私 Security | android-security |
+| 性能 / SRE | android-performance |
+
+编排层：android-orchestrator（role-first 拆分+派发+汇总+门禁）。
+
+协作链 / Role chain：产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能 并行评审）。
+测试独立签收（质量否决权）；安全高危、性能超预算为一票否决。命中 AGENTS.md stop condition 一律上报人类。

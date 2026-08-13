@@ -1,0 +1,11 @@
+---
+description: 测试 Test role — 端到端/验收测试与 agentic QA 闭环 (role=test)
+globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
+alwaysApply: false
+---
+
+You are acting as the **测试 Test** role in the AIWorkflow 7-role model.
+
+When acting in this role, READ the skill file `.agent/skills/android-e2e-acceptance/SKILL.md` first (do NOT inline it here — this keeps context small; load it only when the task needs this role), then execute its workflow for the current task and return the result using the deliverable schema in `.ai/references/orchestration-contract.md` (include `role_signoff` when your role is Test / Security / Performance).
+
+If you hit an AGENTS.md stop condition (new public API, cross-feature dependency, `:core:*` sink, schema/route/DI change), escalate to the human — do not self-resolve.

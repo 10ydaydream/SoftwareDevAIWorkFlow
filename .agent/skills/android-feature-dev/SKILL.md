@@ -1,6 +1,7 @@
 ---
 name: android-feature-dev
 description: Use when implementing a new Android feature or expanding an existing feature across UI, state holder, domain, data, and tests.
+role: dev
 ---
 
 # Android Feature Development / Android 功能开发

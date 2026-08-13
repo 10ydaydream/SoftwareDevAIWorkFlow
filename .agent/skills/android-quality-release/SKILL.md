@@ -1,6 +1,7 @@
 ---
 name: android-quality-release
 description: Use when changing Android performance, security, privacy, build configuration, lint/static analysis, CI, release packaging, signing, or production readiness.
+role: release
 ---
 
 # Android Quality and Release / Android 质量与发布

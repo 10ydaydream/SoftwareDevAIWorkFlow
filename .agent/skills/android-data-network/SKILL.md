@@ -1,6 +1,7 @@
 ---
 name: android-data-network
 description: Use when changing Android repositories, data sources, Room/DataStore storage, Retrofit/Ktor APIs, caching, synchronization, error mapping, or offline behavior.
+role: dev
 ---
 
 # Android Data and Network / Android 数据与网络

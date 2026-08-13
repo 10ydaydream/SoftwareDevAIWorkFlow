@@ -1,0 +1,19 @@
+# Windsurf Rules — AIWorkflow 7-Role Model
+
+本仓库采用基于角色的协作。给任务定 `role` 后，读取对应技能并按其流程执行。
+
+## 角色 → 技能映射
+- **产品 Product** → `@.agent/skills/android-requirements/SKILL.md`
+- **架构 Tech Lead** → `@.agent/skills/android-architecture/SKILL.md`
+- **开发 Dev** → `@.agent/skills/android-feature-dev/SKILL.md`
+- **测试 Test** → `@.agent/skills/android-test-gen/SKILL.md`
+- **发布 DevOps** → `@.agent/skills/android-quality-release/SKILL.md`
+- **安全与隐私 Security** → `@.agent/skills/android-security/SKILL.md`
+- **性能 / SRE** → `@.agent/skills/android-performance/SKILL.md`
+- **编排 Orchestrator** → `@.agent/skills/android-orchestrator/SKILL.md`
+
+## 规则
+- 协作链：产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能 并行）。
+- 测试独立签收（质量否决权）；安全高危、性能超预算一票否决。
+- 命中 AGENTS.md stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更）一律上报人类。
+- 子任务产出遵循 `.ai/references/orchestration-contract.md` 的 deliverable 结构（Test/Security/Performance 含 `role_signoff`）。

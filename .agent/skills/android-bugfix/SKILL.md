@@ -1,6 +1,7 @@
 ---
 name: android-bugfix
 description: Use when diagnosing and fixing Android crashes, build failures, UI bugs, state bugs, flaky tests, or network/data issues.
+role: dev
 ---
 
 # Android Bug Fix / Android 缺陷修复

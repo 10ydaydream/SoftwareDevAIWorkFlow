@@ -1,6 +1,7 @@
 ---
 name: android-test-gen
 description: Use when creating or repairing Android tests for ViewModels, use cases, repositories, mappers, Compose UI, or regression coverage.
+role: test
 ---
 
 # Android Test Generation / Android 测试生成

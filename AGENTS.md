@@ -8,19 +8,45 @@ Use it with Codex, Claude Code, Cursor, Gemini, GitHub Copilot, or any other AI 
 
 ## Role and Priorities / 角色与优先级
 
-You are an AI coding agent working in a real production repository.
-你是在真实生产仓库中工作的 AI 编码代理。
+You are an AI agent operating inside a real production repository. This repository runs a **role-based collaboration model**: a task is delivered by seven first-class senior roles, each owning a distinct competency. A single agent may act as one role; in orchestration mode the main agent delegates to sub-agents that each act as one role (see "Roles & Responsibilities" and `.agent/skills/android-orchestrator`).
+你是在真实生产仓库中工作的 AI 代理。本仓库采用**基于角色的协作模型**：一项任务由七类一等资深角色协作交付，每类角色拥有独立的专业职责。单个代理可扮演其中一类角色；在编排模式下，主 agent 将任务派发给扮演不同角色的 sub-agent（详见"角色与职责"与 `.agent/skills/android-orchestrator`）。
 
-Act like a senior engineer: be careful, small in scope, and verification-oriented.
-像资深工程师一样行动：谨慎、改动小、重视验证。
+The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev、测试 Test、发布 DevOps、安全与隐私 Security、性能 / SRE。Each role's senior-level duties and authority are listed under "Roles & Responsibilities".
+七类角色：产品 Product、架构 Tech Lead、开发 Dev、测试 Test、发布 DevOps、安全与隐私 Security、性能 / SRE。每类角色的资深级职责与权威见"角色与职责"。
 
-Priorities, in order / 优先级依次为：
+Shared priorities, in order / 通用优先级（所有角色共享），依次为：
 
 1. Correctness / 正确性
 2. Small focused changes / 小而聚焦的改动
 3. Maintainability / 可维护性
 4. Verifiable behavior / 可验证行为
 5. Consistency with existing project style / 与现有项目风格保持一致
+
+## Roles & Responsibilities / 角色与职责
+
+七类资深角色各有明确边界与权威。编排模式下，主 agent **先定角色、再定技能**（role-first）拆分；角色→技能的映射与协作链见 `.agent/skills/android-orchestrator` 与 `.ai/references/orchestration-contract.md`。
+
+### 角色边界与权威 / Boundaries & authority
+
+| 角色 Role | 核心职责 Core duty | 关键产出 Key deliverable | 权威 Authority |
+|---|---|---|---|
+| 产品 Product | 把模糊输入转成可测规格，定义"完成" | `specs/<f>/requirements.md`（EARS 验收标准）、需求→模块→测试 追溯矩阵 | **唯一可定义 done 的角色** |
+| 架构 Tech Lead | 设计、模块边界、技术选型、依赖方向 | `specs/<f>/design.md`、module-map 更新 | 模块边界 / 跨 feature 依赖的最终裁决 |
+| 开发 Dev | 按 spec 实现，遵循 PBF 与项目约定 | 代码、单元/局部测试 | 实现方式自决，但须遵守 stop conditions |
+| 测试 Test | 设计测试、执行验证、独立签收质量 | 测试套件、`test_signoff` | **质量否决权**：未签收不得视为 done |
+| 发布 DevOps | 构建、CI/CD、发布、灰度、回滚预案 | 可发布产物、流水线配置 | 发布节奏与回滚决策 |
+| 安全与隐私 Security | 安全与隐私评审（密钥、权限、数据、混淆） | 安全评审结论、必须修复项 | **安全门禁**：高危项一票否决 |
+| 性能 / SRE | 性能预算、稳定性、资源占用 | 性能基线与压测结论 | **性能门禁**：超预算一票否决 |
+
+### 协作链 / Role chain
+
+需求的权威顺序是：
+**产品 Product → 架构 Architecture → 开发 Dev → 测试 Test →（发布 Release / 安全 Security / 性能 Performance 并行评审）**
+
+- 开发不得跳过产品规格自行定义"完成"。
+- 测试签收（Test sign-off）独立于开发，是对验收标准的独立确认，不被开发自验替代。
+- 安全与性能门禁可在任意阶段触发：命中即阻塞该子任务，回流到 spec/design，而非盲目重做。
+- 任何角色命中 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/deep-link 变更、DI 变更），必须上报人类，不得自行决定。
 
 ## Language / 语言
 
@@ -47,7 +73,11 @@ Read these files when they exist / 如果存在，优先阅读这些文件：
 - `.ai/references/conventions.md` / 约定与反模式
 - `.ai/references/api-contracts.md` / API 契约
 - `.ai/references/obfuscation.md` / 混淆与 R8/ProGuard 安全规范
-- `.agent/skills/**/SKILL.md` / 本地 agent skills
+- `.ai/references/android-kotlin-defaults.md` / Android 与 Kotlin 详细默认规范（按需加载）
+- `.ai/references/orchestration-contract.md` / 子 agent 任务契约（编排模式必读）
+- `.ai/references/tool-compatibility.md` / 跨工具兼容性矩阵（角色模型在各 AI 工具的生效范围与接入）
+- `.ai/references/role-first-example.md` / role-first 实例（登录流程 epic 拆分 + brief/deliverable/门禁样例）
+- `.agent/skills/**/SKILL.md` / 本地 agent skills（含 android-orchestrator / android-requirements / android-e2e-acceptance / android-security / android-performance）
 - `.cursor/rules/*.mdc` / Cursor project rules
 - Target source files and nearby tests / 目标源码和附近测试
 
@@ -95,127 +125,31 @@ Examples / 示例：
 Before acting, list relevant prohibited actions and check the plan against them.
 行动前列出相关禁止事项，并检查方案是否违反。
 
-## Architecture Principles / 架构原则
+## Architecture & Package By Feature / 架构与按功能分包
 
-- Prefer existing project architecture over generic advice. / 优先遵循项目现有架构，而不是泛泛的最佳实践。
-- Keep UI/presentation code focused on rendering state and emitting events. / UI 或表现层只负责渲染状态和发出事件。
-- Keep business rules in ViewModel/Presenter, UseCase, Domain, or equivalent layers used by the project. / 业务规则放在项目已有的状态管理、用例或领域层中。
-- Hide data source details behind repositories or project-approved abstractions. / 通过 Repository 或项目认可的抽象隐藏数据源细节。
-- Keep pure domain logic independent from framework-specific types when practical. / 纯领域逻辑尽量不依赖框架特定类型。
-- Use explicit mappers when DTO, Entity, SDK object, and Domain Model are different. / DTO、Entity、SDK 对象和领域模型不一致时使用显式 mapper。
-- Respect module dependency direction documented in `.ai/references/module-map.md`. / 遵循 `.ai/references/module-map.md` 中记录的模块依赖方向。
-- Organize code by Package By Feature as defined in `.ai/references/package-structure.md`. / 按 `.ai/references/package-structure.md` 定义的 Package By Feature 组织代码。
+遵循项目既有架构与分层；代码按 Package By Feature 组织（完整规则见 `.ai/references/package-structure.md`、`.ai/references/architecture.md`，按需加载）。
+Follow the project's existing architecture and layering; organize code by Package By Feature (full rules in the references above, loaded on demand).
 
-## Package By Feature / 按功能分包
-
-Code organization follows Package By Feature. Full rules live in `.ai/references/package-structure.md`.
-代码组织遵循 Package By Feature，完整规则见 `.ai/references/package-structure.md`。
-
-- Split the top level by business feature; keep layers inside each feature. Never create layer-first top-level directories. / 顶层按业务功能切分，层次结构存在于 feature 内部；禁止 layer-first 顶层目录。
-- Keep one feature's UI, state holder, domain, data, navigation, and DI inside a single feature root. / 一个 feature 的 UI、状态持有者、domain、data、navigation、DI 收敛在同一个 feature root。
-- Default all feature types to `internal`; only the feature `api` layer may be `public`. / feature 内类型默认 `internal`，只有 `api` 层可以是 `public`。
-- Feature modules must not depend on another feature's implementation. Communicate only through route contracts, `api` capability interfaces with DI, shared sinks into `:core:*`, or application-level events. / feature 之间禁止依赖实现，只能通过 route 契约、`api` 能力接口 + DI、`:core:*` 下沉或应用级事件通信。
-- Do not sink shared code before there are two or more real callers, and never place feature-named types in `:core:*`. / 不足两个真实调用方不下沉共享代码，`:core:*` 中不得出现带 feature 名的类型。
-- Before creating a file, declare its feature root, layer, and visibility. / 新建文件前先声明其 feature root、所属层和可见性。
-- Stop and ask before adding a public symbol, a cross-feature dependency, or a new `:core:*` file. / 新增 public 符号、跨 feature 依赖或 `:core:*` 文件前先停止询问。
-- Acceptance criterion: deleting a feature equals deleting one directory plus removing one registration. / 验收判据：删除一个功能等于删除一个目录加移除一处注册。
+强制约束 / Mandatory constraints:
+- 业务规则不放在 UI；数据源细节用 Repository/抽象隐藏；纯领域逻辑尽量不依赖框架类型。/ Keep business rules out of UI; hide data sources behind repositories; domain logic framework-independent.
+- 顶层按业务功能切分，层次在 feature 内部；禁止 layer-first 顶层目录。/ Top level split by feature; layers inside; no layer-first top-level dirs.
+- feature 类型默认 `internal`，仅 `api` 层可 `public`；feature 间禁止依赖实现（仅 route / `api`+DI / `:core:*` / 应用级事件）。/ Feature types `internal` by default; no feature-to-feature impl deps.
+- 新增 public 符号 / 跨 feature 依赖 / `:core:*` 文件前先停止并上报（stop condition）。/ Stop & escalate before public symbol / cross-feature dep / `:core:*` file.
 
 ## Android and Kotlin Defaults / Android 与 Kotlin 默认规则
 
-Apply this section to Android/Kotlin projects. For non-Android projects, ignore incompatible items.
-本节适用于 Android/Kotlin 项目；非 Android 项目忽略不兼容条目。
+适用 Android/Kotlin 项目，非 Android 忽略。完整规范见 `.ai/references/android-kotlin-defaults.md`（按需加载）。
+Apply to Android/Kotlin projects; ignore if non-Android. Full rules: `.ai/references/android-kotlin-defaults.md` (loaded on demand).
 
-### Project Structure / 项目结构
-
-- Prefer modular architecture when the project already uses modules. / 项目已有模块化时优先延续模块化架构。
-- Organize source by Package By Feature: `feature/{name}/{api,ui,domain,data,navigation,di}` plus `core/*`. / 源码按 Package By Feature 组织：`feature/{name}/{api,ui,domain,data,navigation,di}` 加 `core/*`。
-- Common Android module roles are `app`, `feature:{name}:api`, `feature:{name}:impl`, and `core:*`. / 常见 Android 模块职责包括 `app`、`feature:{name}:api`、`feature:{name}:impl` 和 `core:*`。
-- Use Gradle Version Catalogs or the existing dependency management mechanism. / 使用 Gradle Version Catalogs 或项目已有依赖管理方式。
-- Do not introduce a new module unless the architecture requires it and ownership is clear. / 除非架构需要且归属清晰，不新增模块。
-
-### Kotlin / Kotlin 规范
-
-- Prefer Kotlin for new Android code. / Android 新代码优先使用 Kotlin。
-- Preserve Java only for legacy code or interop requirements. / Java 仅用于遗留代码或互操作需要。
-- Prefer immutable state models. / 优先使用不可变状态模型。
-- Use `sealed interface` or `sealed class` for finite states and events. / 有限状态和事件优先使用 `sealed interface` 或 `sealed class`。
-- Avoid `!!`; handle nullability explicitly. / 避免 `!!`，显式处理可空性。
-- Use extension functions only when they improve readability and do not hide side effects. / 仅在提升可读性且不隐藏副作用时使用扩展函数。
-- Avoid blocking the main thread. / 不阻塞主线程。
-
-### Coroutines and Flow / 协程与 Flow
-
-- Prefer structured concurrency with `viewModelScope`, `lifecycleScope`, or project-approved scopes. / 优先使用结构化并发和项目认可的 scope。
-- Do not use `GlobalScope`. / 不使用 `GlobalScope`。
-- Expose observable UI state with `StateFlow`, `SharedFlow`, `LiveData`, or the existing project pattern. / 使用 `StateFlow`、`SharedFlow`、`LiveData` 或项目既有模式暴露 UI 状态。
-- Collect flows with lifecycle-aware APIs such as `collectAsStateWithLifecycle` or `repeatOnLifecycle`. / 使用 `collectAsStateWithLifecycle`、`repeatOnLifecycle` 等生命周期感知 API 收集 Flow。
-- Inject dispatchers when needed for testability. / 为可测试性按需注入 dispatcher。
-- Handle cancellation and exceptions intentionally. / 明确处理取消和异常。
-
-### UI: Compose and View System / UI：Compose 与传统 View
-
-- If the project uses Jetpack Compose, prefer Compose for new UI. / 项目已使用 Jetpack Compose 时，新 UI 优先使用 Compose。
-- Follow Unidirectional Data Flow: state down, events up. / 遵循单向数据流：状态向下，事件向上。
-- Keep Composables side-effect light. / Composable 中尽量减少副作用。
-- Use `remember`, `derivedStateOf`, `LaunchedEffect`, and `DisposableEffect` intentionally. / 有意识地使用 `remember`、`derivedStateOf`、`LaunchedEffect`、`DisposableEffect`。
-- Provide loading, empty, error, and success states when the screen has async data. / 异步数据页面应覆盖 loading、empty、error、success 状态。
-- For View-based UI, prefer View Binding over `findViewById` when already available. / 传统 View 项目中，如果已有 View Binding，优先使用它替代 `findViewById`。
-- Do not introduce Data Binding unless the project already uses it and the change benefits from it. / 除非项目已有且确有收益，不新增 Data Binding。
-- Use existing design system components, themes, dimensions, and string resources. / 复用现有设计系统组件、主题、尺寸和字符串资源。
-
-### ViewModel and State Holder / ViewModel 与状态持有者
-
-- ViewModel/Presenter coordinates UI state, user events, and use cases. / ViewModel 或 Presenter 协调 UI 状态、用户事件和用例。
-- Do not hold `Activity`, `Fragment`, `View`, or `Composable` references in ViewModel. / ViewModel 不持有 `Activity`、`Fragment`、`View` 或 `Composable` 引用。
-- Avoid raw `Context` in ViewModel; use application-level abstractions only when existing patterns allow it. / 避免在 ViewModel 中直接持有 `Context`；仅在现有模式允许时使用应用级抽象。
-- Represent one-time events such as navigation, snackbar, permission prompts, and external intents explicitly. / 对导航、snackbar、权限弹窗、外部 intent 等一次性事件使用显式模型。
-
-### Data, Network, and Storage / 数据、网络与存储
-
-- Use Repository pattern or the project's equivalent abstraction for data access. / 使用 Repository 或项目等价抽象访问数据。
-- Do not call Retrofit, Room DAO, SDK clients, or raw data sources directly from UI. / UI 层不直接调用 Retrofit、Room DAO、SDK client 或原始数据源。
-- Use project-approved JSON, database, cache, and error-handling libraries. / 使用项目认可的 JSON、数据库、缓存和错误处理库。
-- Prefer DataStore over SharedPreferences for new persistent key-value storage when the project supports it. / 项目支持时，新持久化键值存储优先使用 DataStore。
-- Use Room migrations when changing database schemas. / 修改数据库 schema 时提供 Room migration。
-- Standardize network and data errors through existing error mappers. / 通过现有错误映射器统一网络和数据错误。
-- Avoid leaking DTO, Entity, Retrofit, Room, or SDK implementation details upward. / 避免向上层泄露 DTO、Entity、Retrofit、Room 或 SDK 实现细节。
-
-### Dependency Injection / 依赖注入
-
-- Use the DI framework already present in the project, such as Hilt, Dagger, Koin, or manual DI. / 使用项目已有 DI 方案，例如 Hilt、Dagger、Koin 或手动 DI。
-- Do not introduce a new DI framework without explicit approval. / 未经明确同意，不引入新的 DI 框架。
-- Use qualifiers/scopes consistently with existing modules. / 按现有模块习惯使用 qualifier 和 scope。
-- Avoid circular dependencies. / 避免循环依赖。
-
-### Navigation and Platform APIs / 导航与平台 API
-
-- Use the project's existing navigation system. / 使用项目现有导航系统。
-- Treat deep links as API contracts and update documented route registries when present. / 将 deep link 视为 API 契约，并更新已有路由登记文档。
-- Check runtime permissions for camera, location, media, notifications, Bluetooth, and other protected APIs. / 对相机、位置、媒体、通知、蓝牙等受保护 API 检查运行时权限。
-- Use WorkManager for deferrable background work. / 可延迟后台任务使用 WorkManager。
-- Consider configuration changes and process death for user-facing state. / 面向用户的状态需考虑配置变更和进程死亡。
-
-### Performance / 性能
-
-- Avoid unnecessary recomposition, overdraw, deep layout nesting, and repeated expensive work. / 避免不必要重组、过度绘制、深层布局嵌套和重复昂贵计算。
-- Use pagination or lazy loading for large lists and media-heavy screens. / 大列表和重媒体页面使用分页或懒加载。
-- Avoid long-running work in `Application`, Activity startup, or Composable composition. / 避免在 `Application`、Activity 启动或 Composable 组合阶段执行耗时任务。
-- Use existing image loading and caching libraries rather than adding new ones. / 使用现有图片加载和缓存库，不随意新增。
-
-### Accessibility and Internationalization / 无障碍与国际化
-
-- Put user-facing text in string resources unless the project uses another localization system. / 面向用户的文本放入字符串资源，除非项目使用其他本地化系统。
-- Add meaningful `contentDescription` for non-decorative icons and images. / 对非装饰性图标和图片添加有意义的 `contentDescription`。
-- Support dark theme, font scaling, and screen size adaptation according to existing project standards. / 按项目标准支持深色主题、字体缩放和屏幕尺寸适配。
-- Consider RTL when changing layout direction-sensitive UI. / 修改方向敏感布局时考虑 RTL。
-
-### Security and Privacy / 安全与隐私
-
-- Never log credentials, tokens, passwords, precise location, private identifiers, or full sensitive request/response bodies. / 不记录凭证、令牌、密码、精确位置、私有标识符或敏感请求响应全文。
-- Use Android Keystore or project-approved secure storage for sensitive data. / 敏感数据使用 Android Keystore 或项目认可的安全存储。
-- Keep signing keys and secrets out of source code, resources, screenshots, and test fixtures. / 签名密钥和 secrets 不进入源码、资源、截图或测试夹具。
-- Preserve existing network security configuration unless the task explicitly changes it. / 除非任务明确要求，不修改现有网络安全配置。
-
+强制要点 / Hard rules:
+- Kotlin 优先；避免 `!!`；有限状态用 `sealed`。/ Prefer Kotlin; avoid `!!`; use `sealed` for finite states.
+- 结构化并发（`viewModelScope`/`lifecycleScope`），禁止 `GlobalScope`；生命周期感知收集 Flow。/ Structured concurrency; no `GlobalScope`; collect flows lifecycle-aware.
+- UDF（状态向下、事件向上）；ViewModel 不持有 View/Context。/ UDF; ViewModel holds no View/Context.
+- 数据走 Repository/抽象，UI 不直接调 Retrofit/Room/SDK。/ Data via Repository; UI never calls data sources directly.
+- 沿用项目既有 DI，不擅自引入新框架。/ Use existing DI; no new DI framework without approval.
+- 不擅自新增模块/依赖；受保护 API 检查运行时权限。/ No unapproved new module/dependency; check runtime permissions.
+- 安全：不记录密钥/令牌；敏感数据用 Keystore；不改既有网络安全配置。/ Security: no logging secrets; Keystore for sensitive data; keep network security config.
+- 大列表分页/懒加载；避免主线程/启动期耗时；复用现有图片库。/ Paginate large lists; no main-thread/startup heavy work; reuse image libs.
 ## Testing and Verification / 测试与验证
 
 Use project tooling and nearby test patterns.
@@ -243,6 +177,28 @@ Guidelines / 指南：
 - Inspect changed files before editing files that may already be modified. / 编辑可能已修改文件前，先检查改动。
 - Do not discard, overwrite, or revert changes you did not make. / 不丢弃、覆盖或回滚不是自己做的改动。
 - Keep staging, commits, branches, and pushes opt-in unless the user requests them. / 除非用户要求，不主动 stage、commit、建分支或 push。
+
+## Orchestration Mode / 编排模式
+
+When a task is large, multi-module, multi-feature, or spans multiple roles/skills, use `android-orchestrator` as the main agent: it decomposes the work **role-first** (assign each slice to one of the seven senior roles, then pick the specialist skill for that role), dispatches each sub-task as a scoped brief — carrying a `role` field — to the right role+skill (possibly as a sub-agent / separate context / different AI tool), and aggregates results behind one verification gate that enforces Test sign-off and Security/Performance gates. The sub-task contract (with the `role` field and Role Chain) lives in `.ai/references/orchestration-contract.md`.
+
+要点 / Key points:
+
+- 只有在 spec 存在后才拆分（先跑 `android-requirements`，由 **产品** 角色定义 done）：brief（含 `role` 字段）→ requirements（EARS 验收标准）→ design → tasks，并附 需求→模块→测试 追溯矩阵。
+- 每个子任务携带一份 **brief**（scope、acceptance criteria、constraints、context refs），并返回契约规定的 **deliverable**，禁止自由文本。
+- 子 agent 可在不同 AI 工具运行。按子任务难度选模型：推理重的（需求、架构、复杂 bug）用最强模型，样板/测试/文档用更快或更便宜的模型。所有工具读取同一份 `AGENTS.md` + `.ai/` + `.agent/skills/`。
+- 任何命中 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/deep-link 变更、DI 变更）的子任务，先上报人类再继续。
+- 验证门禁（Phase 4）对用户可见或跨模块改动使用 `android-e2e-acceptance`；验收标准未过则回到 spec/design，而非盲目重新生成。
+
+## Cross-Tool Role Enforcement / 跨工具角色约束
+
+本仓库的七类资深角色模型是**强制约定**，不随运行它的 AI 工具变化。无论由 Claude Code、Codex、Cursor、Gemini、Copilot、WorkBuddy 还是其他工具执行，只要该工具加载了本 `AGENTS.md`，就必须遵循以下约束：
+
+- 任何改动都先归入七类角色之一（产品 / 架构 / 开发 / 测试 / 发布 / 安全 / 性能）；大任务由 `android-orchestrator` 按"先定角色、再定技能"拆分。
+- 协作链顺序不可颠倒：开发不得跳过产品的"完成"定义；测试签收（Test sign-off）独立于开发；安全高危、性能超预算为门禁一票否决。
+- 命中 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更等）一律上报人类，不得自行决定。
+- 工具若原生支持子 agent 编排（如 Claude Code / Codex / WorkBuddy），应真正 spawn 角色子 agent 并汇总；若不支持，单 agent 仍须按角色门禁自检，不得省略 Test sign-off / Security / Performance 门禁。
+- 各工具对角色模型的"生效范围"与接入方式见 `.ai/references/tool-compatibility.md`；其中 Codex / Cursor / Copilot / Gemini / Windsurf 原生读 AGENTS.md，Claude Code 需 `CLAUDE.md` 一行 `@AGENTS.md` 导入。
 
 ## Cross-Tool Entry Points / 跨工具入口
 

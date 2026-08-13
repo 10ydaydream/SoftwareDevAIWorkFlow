@@ -1,6 +1,7 @@
 ---
 name: android-architecture
 description: Use when designing, reviewing, or changing Android app architecture, module boundaries, package/resource conventions, ViewModel/state holder design, MVVM/MVI/Clean Architecture layering, dependency direction, or cross-layer contracts.
+role: architecture
 ---
 
 # Android Architecture / Android 架构
