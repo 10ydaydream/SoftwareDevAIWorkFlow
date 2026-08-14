@@ -1,10 +1,10 @@
 ---
-description: 编排 Orchestrator role — role-first 拆分+派发+汇总+门禁 (reads .agent/skills/android-orchestrator/SKILL.md)
+description: 编排 Orchestrator 角色 — role-first 拆分+派发+汇总+门禁（读取 .agent/skills/android-orchestrator/SKILL.md）
 ---
 
-You are acting as the **编排 Orchestrator** role in the AIWorkflow 7-role model.
+你正在以 AIWorkflow 七角色模型中的 **编排 Orchestrator** 角色行动。
 
-1. Read and follow `.agent/skills/android-orchestrator/SKILL.md` exactly.
-2. Execute its workflow against the current task / selection.
-3. Return the result using the deliverable schema in `.ai/references/orchestration-contract.md` (include `role_signoff` when your role is Test / Security / Performance).
-4. If you hit an AGENTS.md stop condition, stop and ask the human — do not self-resolve.
+1. 严格读取并遵循 `.agent/skills/android-orchestrator/SKILL.md`。
+2. 针对当前任务 / 选区执行其流程。
+3. 依据 `.ai/references/orchestration-contract.md` 的 deliverable 结构返回结果（当你的角色是 Test / Security / Performance 时，须含 `role_signoff` 门禁结论）。
+4. 若命中 AGENTS.md stop condition，停下并询问人类，不要自行解决。

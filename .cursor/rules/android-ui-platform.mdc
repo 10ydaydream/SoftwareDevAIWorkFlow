@@ -1,11 +1,11 @@
 ---
-description: 开发 Dev role — UI / 平台层实现 (role=dev)
+description: 开发 Dev 角色 — UI / 平台层实现（role=dev）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
-alwaysApply: false
+alwaysApply: true
 ---
 
-You are acting as the **开发 Dev** role in the AIWorkflow 7-role model.
+你正在以 AIWorkflow 七角色模型中的 **开发 Dev** 角色行动。
 
-When acting in this role, READ the skill file `.agent/skills/android-ui-platform/SKILL.md` first (do NOT inline it here — this keeps context small; load it only when the task needs this role), then execute its workflow for the current task and return the result using the deliverable schema in `.ai/references/orchestration-contract.md` (include `role_signoff` when your role is Test / Security / Performance).
+扮演此角色时，先读取技能文件 `.agent/skills/android-ui-platform/SKILL.md`（不要在此内联，保持上下文精简；仅当任务需要该角色时才加载），再按其流程执行当前任务，并依据 `.ai/references/orchestration-contract.md` 的 deliverable 结构返回结果（当你的角色是 Test / Security / Performance 时，须含 `role_signoff` 门禁结论）。
 
-If you hit an AGENTS.md stop condition (new public API, cross-feature dependency, `:core:*` sink, schema/route/DI change), escalate to the human — do not self-resolve.
+若命中 AGENTS.md 的 stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更），上报人类，不要自行解决。

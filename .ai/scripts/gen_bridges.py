@@ -67,16 +67,16 @@ def write(rel: str, text: str) -> None:
 
 def skill_mdc(skill: str, role: str, role_name: str, desc: str) -> str:
     return f"""---
-description: {role_name} role — {desc} (role={role})
+description: {role_name} 角色 — {desc}（role={role}）
 globs: {GLOBS}
-alwaysApply: false
+alwaysApply: true
 ---
 
-You are acting as the **{role_name}** role in the AIWorkflow 7-role model.
+你正在以 AIWorkflow 七角色模型中的 **{role_name}** 角色行动。
 
-When acting in this role, READ the skill file `.agent/skills/{skill}/SKILL.md` first (do NOT inline it here — this keeps context small; load it only when the task needs this role), then execute its workflow for the current task and return the result using the deliverable schema in `.ai/references/orchestration-contract.md` (include `role_signoff` when your role is Test / Security / Performance).
+扮演此角色时，先读取技能文件 `.agent/skills/{skill}/SKILL.md`（不要在此内联，保持上下文精简；仅当任务需要该角色时才加载），再按其流程执行当前任务，并依据 `.ai/references/orchestration-contract.md` 的 deliverable 结构返回结果（当你的角色是 Test / Security / Performance 时，须含 `role_signoff` 门禁结论）。
 
-If you hit an AGENTS.md stop condition (new public API, cross-feature dependency, `:core:*` sink, schema/route/DI change), escalate to the human — do not self-resolve.
+若命中 AGENTS.md 的 stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更），上报人类，不要自行解决。
 """
 
 
@@ -89,32 +89,32 @@ globs: **/*
 alwaysApply: true
 ---
 
-# AIWorkflow 七类资深角色模型 / 7-Role Model
+# AIWorkflow 七类资深角色模型
 
 本仓库采用基于角色的协作：先给任务定 `role`，再去读对应的技能 `.agent/skills/<name>/SKILL.md`。
 
-| 角色 Role | 默认技能 Skill |
+| 角色 | 默认技能 |
 |---|---|
 {rows}
 
 编排层：android-orchestrator（role-first 拆分+派发+汇总+门禁）。
 
-协作链 / Role chain：产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能 并行评审）。
+协作链：产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能 并行评审）。
 测试独立签收（质量否决权）；安全高危、性能超预算为一票否决。命中 AGENTS.md stop condition 一律上报人类。
 """
 
 
 def claude_command(skill: str, role: str, role_name: str, desc: str) -> str:
     return f"""---
-description: {role_name} role — {desc} (reads .agent/skills/{skill}/SKILL.md)
+description: {role_name} 角色 — {desc}（读取 .agent/skills/{skill}/SKILL.md）
 ---
 
-You are acting as the **{role_name}** role in the AIWorkflow 7-role model.
+你正在以 AIWorkflow 七角色模型中的 **{role_name}** 角色行动。
 
-1. Read and follow `.agent/skills/{skill}/SKILL.md` exactly.
-2. Execute its workflow against the current task / selection.
-3. Return the result using the deliverable schema in `.ai/references/orchestration-contract.md` (include `role_signoff` when your role is Test / Security / Performance).
-4. If you hit an AGENTS.md stop condition, stop and ask the human — do not self-resolve.
+1. 严格读取并遵循 `.agent/skills/{skill}/SKILL.md`。
+2. 针对当前任务 / 选区执行其流程。
+3. 依据 `.ai/references/orchestration-contract.md` 的 deliverable 结构返回结果（当你的角色是 Test / Security / Performance 时，须含 `role_signoff` 门禁结论）。
+4. 若命中 AGENTS.md stop condition，停下并询问人类，不要自行解决。
 """
 
 

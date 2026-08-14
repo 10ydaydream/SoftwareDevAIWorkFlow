@@ -1,22 +1,11 @@
-# Orchestration Contract / 子 Agent 任务契约
-
-本文件定义 `android-orchestrator` 在拆分、派发、汇总时使用的一致格式。所有子 agent（无论由哪个 AI 工具运行）都必须用这些 schema 交换信息，保证"主 agent 能汇总、子 agent 能独立验证"。
-
-## 0. Role assignment & chain / 角色分配与协作链
-
+# 子 Agent 任务契约
+## 角色分配与协作链
 每个子任务必须带 `role` 字段，取值：`product | architecture | dev | test | release | security | performance`。
-拆分遵循 **role-first**：主 agent 先按七类资深角色切分，再为每类角色选对应技能（见 `android-orchestrator` 的 Role→Skill 路由表）。
-
 协作链（权威顺序）：
-**产品 Product → 架构 Architecture → 开发 Dev → 测试 Test →（发布 Release / 安全 Security / 性能 Performance 并行评审）**
-
 - 依赖顺序强制：Dev 子任务依赖 Product 的 `requirements.md` 与 Architecture 的 `design.md`；Test 子任务依赖 Dev 完成物。
 - 安全 / 性能 门禁可在任何子任务触发；命中即 `blocked`/`escalated`，回流 spec/design。
-- Test sign-off 独立于 Dev，不被开发自验替代（见第 2、4 节）。
 
 ## 1. Sub-task Brief（主 agent → 子 agent）
-
-子 agent 收到的唯一输入。用 YAML 或 Markdown 表格均可，但字段必须齐全。
 
 ```yaml
 id: T-001
@@ -47,8 +36,6 @@ output_contract: deliverable   # 见第 2 节
 ```
 
 ## 2. Sub-agent Deliverable（子 agent → 主 agent）
-
-每个子任务必须返回此结构，禁止只返回自由文本。
 
 ```yaml
 id: T-001
@@ -101,7 +88,6 @@ open_items: [...]
 ```
 
 ## 4. Gate checklist（Phase 4 门禁）
-
 - [ ] 每个子任务的 acceptance_criteria 都有对应验证（单元/集成/E2E）
 - [ ] 无未解决的 PBF / module-map 违规
 - [ ] 无未上报的 stop_condition（public symbol / 跨 feature / core sink / schema / route / DI）
@@ -111,5 +97,4 @@ open_items: [...]
 - [ ] **测试独立签收通过（Test sign-off）**：验收标准由 Test 角色独立确认，未被开发自验替代
 - [ ] **安全门禁通过**（如涉及密钥/权限/数据/混淆）：无高危未修复项
 - [ ] **性能门禁通过**（如涉及关键路径/启动/大列表）：未超出性能预算
-- [ ] 任一门禁未过 → 回到 spec/design，而不是重新生成
 ```
