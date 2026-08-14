@@ -105,6 +105,9 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 编辑可能已修改文件前，先检查改动。
 - 不丢弃、覆盖或回滚不是自己做的改动。
 - 除非用户要求，不主动 stage、commit、建分支或 push。
+- 提交信息遵循 Conventional Commits：`<type>(<scope>): <subject>`。
+- `type` 限定 `feat / fix / docs / refactor / perf / test / chore / ci / build`，`subject` 用祈使句、不加句号。
+- 不写无意义信息（如 `update`、`fix bug`、纯时间戳）。
 
 当任务规模大、跨模块、跨功能或多角色/技能时，以 `android-orchestrator` 作为主代理：它**按角色优先（role-first）**拆解工作（把每个切片分给七个资深角色之一，再为该角色挑选对应专家技能），将每个子任务作为一份带 `role` 字段的限定 brief 派发给正确的 角色+技能（可作为子代理 / 独立上下文 / 不同 AI 工具），并在一道验证门禁后聚合结果，强制测试签收与安全/性能门禁。子任务契约（含 `role` 字段与角色链）见 `.ai/references/orchestration-contract.md`。
 
