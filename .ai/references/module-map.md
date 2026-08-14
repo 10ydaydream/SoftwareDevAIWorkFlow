@@ -42,11 +42,11 @@
 
 ## Public Surface Registry
 
-登记每个 feature 对外暴露的 public 符号。建议单 feature 不超过 5 个，超出需在 Reason 中说明。
+登记每个 feature 对外暴露的 public 符号。建议单 feature 不超过 5 个，超出需在 Reason 中说明。每个符号必须填 Purpose（一句话职责）；类的详细职责与用法见 [`key-classes.md`](key-classes.md)。
 
-| Feature | Public symbol | Kind | Consumers | Reason | Owner |
-| --- | --- | --- | --- | --- | --- |
-| `{feature}` | `{Symbol}` | route / entry / provider / model | `{consumer_features}` | `{reason}` | `{owner}` |
+| Feature | Public symbol | Kind | Purpose (1 行) | Consumers | Reason | Owner |
+| --- | --- | --- | --- | --- | --- | --- |
+| `{feature}` | `{Symbol}` | route / entry / provider / model | `{一句话职责}` | `{consumer_features}` | `{reason}` | `{owner}` |
 
 ## Cross-Feature Dependency Log
 

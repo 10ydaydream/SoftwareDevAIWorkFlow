@@ -40,6 +40,7 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - API 契约
 - 混淆与 R8/ProGuard 安全规范
 - Android 与 Kotlin 详细默认规范（按需加载）
+- 关键类地图 key-classes.md（按需加载，AGENTS 仅留索引）
 - 子 agent 任务契约（编排模式必读）
 - 跨工具兼容性矩阵（角色模型在各 AI 工具的生效范围与接入）
 - role-first 实例（登录流程 epic 拆分 + brief/deliverable/门禁样例）
@@ -64,6 +65,8 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 未经明确要求，不回滚用户改动。
 - 未经明确同意，不执行删除文件、重置分支、改写历史等破坏性操作。
 - 默认使用中文回复用户，仅专业术语可保留英文，不得默认用英文回复。
+- 类地图与模块地图按需加载：`key-classes.md`、`module-map.md` 仅在任务涉及对应模块 / 类时读取，不整文件塞入每个会话的上下文；`AGENTS.md` 仅保留索引要点。
+- 知识沉淀门禁：新增模块 / feature，或某 public-surface 类职责发生偏移时，必须同步更新 `module-map.md`（含 Public Surface Registry 的 Purpose）与 `key-classes.md`，并填写 `last verified` 日期，未更新不得视为 done。
 
 
 示例：

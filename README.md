@@ -25,6 +25,7 @@ AIWorkflow/
 │   │   ├── architecture.md
 │   │   ├── package-structure.md
 │   │   ├── module-map.md
+   │   ├── key-classes.md
 │   │   ├── api-contracts.md
 │   │   ├── conventions.md
 │   │   ├── obfuscation.md
