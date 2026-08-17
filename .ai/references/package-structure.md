@@ -160,6 +160,86 @@ feature/order/
 - feature 内部禁止再出现 `utils/`、`common/`、`base/`、`helper/`、`manager/` 这类无职责包名；工具函数就近放在使用它的文件或所属层内。
 - 只被一个屏幕使用的组件放 `ui/{screen}/component/`；被两个以上屏幕使用的放 `ui/component/`；被两个以上 feature 使用的才考虑下沉。
 
+## Feature 内分层职责与依赖方向 / Layering Responsibilities
+
+feature 内部 `ui` / `domain` / `data` 三层不是装饰，而是**编译期可验证的单向依赖边界**。规则：
+
+- 调用链 **单向向下，不可反向**：`ui → domain → data`。
+- `ui` 只依赖 `domain`（UseCase、领域模型、Ui 状态）；不接触任何 Retrofit / Room / SDK 类型。
+- `domain` 不依赖任何 Android 框架、网络库、数据库库；`data` 反过来依赖 `domain` 定义的接口（依赖倒置）。
+- `data` 对外隐藏：Repository 实现、DataSource、DTO、Entity、Mapper 一律不出现在 `api` 层，也不被其他 feature 直接 import。
+
+单向调用链示意：
+
+```text
+Presentation          Domain              Data
+  ↓                     ↓                   ↑
+ViewModel  ──────→  UseCase  ──────→  Repository(impl)
+  ↑                         ↑                  ↓
+UiState                   Repository(接口)    DataSource / Mapper
+                                    ↓
+                               Retrofit / Room / DataStore
+```
+
+各层职责边界：
+
+| 层级 | 依赖什么 | 被谁依赖 | 关键约束 |
+| --- | --- | --- | --- |
+| Presentation（ui） | domain（UseCase + UiState + 屏幕状态） | 无 | 不含业务逻辑，只负责渲染与事件转发 |
+| Domain | 无外部依赖（仅标准库 / Kotlin） | Presentation、Data | 不感知 Android 框架、网络、数据库 |
+| Data | domain（Repository 接口） | 无（对外隐藏） | Repository 接口必须定义在 domain 层 |
+
+## 关键设计决策 / Key Decisions
+
+### Repository 接口位置：必须在 domain 层
+
+接口定义在 `domain/`，`data/` 实现它。若反过来把接口放进 `data/`，Domain 就会依赖 Data，违反依赖倒置（DIP）。
+
+```kotlin
+// ✅ domain/repository/UserRepository.kt
+interface UserRepository {
+    suspend fun getUser(id: Long): Result<User>
+}
+
+// ✅ data/ 实现它
+class UserRepositoryImpl(
+    private val api: UserApi,
+    private val dao: UserDao
+) : UserRepository { /* ... */ }
+```
+
+### UseCase 何时需要
+
+不要为每个 Repository 方法都建一个 UseCase。只有存在**业务编排**才值得——串联多个操作、包含校验、跨 Repository 协作、可独立测试的业务规则。
+
+```kotlin
+// ❌ 简单透传，不需要 UseCase
+class GetUserUseCase(private val repo: UserRepository) {
+    suspend operator fun invoke(id: Long) = repo.getUser(id)
+}
+
+// ✅ 有业务流程，值得创建 UseCase
+class LoginUseCase(
+    private val repo: UserRepository,
+    private val prefs: SharedPreferencesManager
+) {
+    suspend operator fun invoke(username: String, password: String) {
+        require(username.isNotEmpty())
+        val user = repo.login(username, password)
+        prefs.saveToken(user.token)
+    }
+}
+```
+
+### Model / DTO 组织与数据流
+
+domain 用纯 Kotlin `data class`（无 Android 依赖）；data 用 DTO / Entity；通过 Mapper 转换。三层模型互不污染。
+
+```text
+Retrofit Response → UserDto → [Mapper] → User(domain) → [Mapper] → UserUiState(presentation)
+Room Entity       → UserEntity → [Mapper] → User(domain)
+```
+
 ## Public Surface 白名单 / Visibility Policy
 
 feature 内允许 `public` 的**只有**以下四类：
