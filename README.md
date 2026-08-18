@@ -6,6 +6,8 @@ AIWorkflow 是一套面向 Android 项目的 AI 辅助开发工作流模板。�
 
 代码组织层面统一采用 **Package By Feature (PBF)**：顶层按业务功能切分，层次结构存在于 feature 内部，配合 `internal` 可见性与 api/impl 模块拆分，让功能模块在编译期就相互隔离。规则见 [`.ai/references/package-structure.md`](.ai/references/package-structure.md)。
 
+实操步骤（复制模板 → 用 AI 补 TBD → 跑需求 → 进入编排）见 [使用教程.md](使用教程.md)。
+
 ## 目录结构
 
 ```text
