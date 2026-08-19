@@ -22,3 +22,21 @@ alwaysApply: true
 
 协作链：产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能 并行评审）。
 测试独立签收（质量否决权）；安全高危、性能超预算为一票否决。命中 AGENTS.md stop condition 一律上报人类。
+
+## 通用技能 / Generic Track（跨项目，与语言/框架无关）
+
+下列技能位于 `.agent/skills-generic/`，适用于任意项目（后端/前端/iOS/数据/基础设施），流程与 Android 无关：
+
+| 角色 | 通用技能 |
+|---|---|
+| 产品 Product | `.agent/skills-generic/requirement-analysis/SKILL.md` |
+| 产品 Product | `.agent/skills-generic/openspec/SKILL.md` |
+| 架构 Tech Lead | `.agent/skills-generic/task-breakdown/SKILL.md` |
+| 开发 Dev | `.agent/skills-generic/implementation/SKILL.md` |
+| 测试 Test | `.agent/skills-generic/testing/SKILL.md` |
+| 测试 Test | `.agent/skills-generic/review/SKILL.md` |
+| 开发 Dev | `.agent/skills-generic/debug/SKILL.md` |
+| 发布 DevOps | `.agent/skills-generic/release/SKILL.md` |
+| 知识 Knowledge | `.agent/skills-generic/learning/SKILL.md` |
+
+通用技能链：`requirement-analysis` → `openspec` → `task-breakdown` → `implementation` → `testing` → `review` → `release` → `learning`。

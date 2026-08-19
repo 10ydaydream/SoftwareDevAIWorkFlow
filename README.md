@@ -16,6 +16,12 @@ AIWorkflow/
 ├── AGENTS.md                      # 规则总入口（所有 AI 工具共读）
 ├── CLAUDE.md                      # Claude Code 入口（指向 AGENTS.md）
 ├── GEMINI.md                      # Gemini 入口（指向 AGENTS.md）
+├── AI-Native-Engineering-Workflow.md  # 方法论文档（总纲，来自压缩包）
+├── AI-IDE-Integration.md             # 跨工具接入与推荐仓库布局（来自压缩包）
+├── OpenSpec-Feature-Template.md      # OpenSpec 单 feature 模板（来自压缩包）
+├── AGENTS.generic-template.md        # 通用 AGENTS.md 填空模板（非 Android 项目用，来自压缩包）
+├── openspec/                       # OpenSpec 标准模板目录
+│   └── template/                   # context/proposal/design/api/data-model/test-plan/tasks/review
 ├── .ai/                          # 规则层 + 事实参考层
 │   ├── prompts/
 │   │   ├── common.prompt.md
@@ -38,8 +44,8 @@ AIWorkflow/
 │   └── checklists/
 │       ├── self-review.md
 │       └── pr-review.md
-├── .agent/                       # 多工具技能真源（Claude/Cursor/Codex/Copilot/Gemini）
-│   └── skills/
+├── .agent/                       # 多工具技能真源（Android 专属 + 跨项目通用）
+│   ├── skills/                   # Android 专属技能（Claude/Cursor/Codex/Copilot/Gemini 共读）
 │       ├── android-architecture/
 │       ├── android-bugfix/
 │       ├── android-data-network/
@@ -52,7 +58,17 @@ AIWorkflow/
 │       ├── android-requirements/        # 需求分析（规格驱动，2026 主流）
 │       ├── android-security/            # 安全与隐私门禁（2026 主流）
 │       ├── android-performance/         # 性能 / SRE 门禁（2026 主流）
-│       └── android-e2e-acceptance/      # 端到端/验收测试（2026 主流）
+│       ├── android-e2e-acceptance/      # 端到端/验收测试（2026 主流）
+│   └── skills-generic/           # 跨项目通用技能（与语言/框架无关，来自压缩包）
+│       ├── requirement-analysis/  # 模糊需求 → 可测工程需求
+│       ├── openspec/             # 生成 proposal/design/specs/tasks
+│       ├── task-breakdown/       # feature 拆为小任务+依赖+验收+测试
+│       ├── implementation/       # 按规格实现（TDD 优先、最小改动）
+│       ├── testing/              # 单元/集成/回归验证
+│       ├── review/               # 架构/质量/安全/性能工程评审
+│       ├── debug/                # 复现→分析→修复→回归
+│       ├── release/              # changelog/release notes/迁移说明
+│       └── learning/             # 决策/方案/经验沉淀
 ├── .cursor/                      # Cursor 项目规则入口
 │   └── rules/
 │       └── android-ai-agent.mdc
@@ -74,6 +90,43 @@ AIWorkflow/
         ├── android-e2e-acceptance/   # 薄壳：端到端/验收测试
         └── android-ui-platform/      # 薄壳
 ```
+
+## 通用层 / Generic Layer（来自压缩包，补全与提效）
+
+本仓库原本是一套 **Android 专属** 的 AI 工作流（13 个 Android 技能 + `.ai/` 事实参考层）。压缩包 `AI_Native_Engineering_Workflow_Package.zip` 提供的是同一套理念的**通用方法论与跨项目技能骨架**。本次已将其"补全"进来，使本仓库既能服务 Android，也能直接服务于后端 / 前端 / iOS / 数据 / 基础设施等**任意项目**。
+
+### 新增的通用层文件
+
+| 文件 / 目录 | 来源 | 作用 |
+| --- | --- | --- |
+| `AI-Native-Engineering-Workflow.md` | 压缩包 | 方法论文档（总纲）：8 阶段生命周期与核心原则 |
+| `AI-IDE-Integration.md` | 压缩包 | 跨工具接入方式 + 推荐仓库布局（Codex / Claude Code / Continue） |
+| `OpenSpec-Feature-Template.md` | 压缩包 | OpenSpec 单 feature 工件模板说明 |
+| `AGENTS.generic-template.md` | 压缩包 | 通用 `AGENTS.md` 填空模板（非 Android 项目复制改名即用） |
+| `openspec/template/` | 由模板实例化 | 8 个可直接复制的规格模板（context/proposal/design/api/data-model/test-plan/tasks/review） |
+| `.agent/skills-generic/` | 压缩包 `.agents-skills-template.md` | **9 个跨项目通用技能真源**（与语言/框架无关） |
+| `.workbuddy/skills/<generic>/` | 本次新增 | 9 个 WorkBuddy 薄壳，指向 `.agent/skills-generic/` |
+
+### 通用技能链（任意项目可直接用）
+
+```
+requirement-analysis → openspec → task-breakdown → implementation
+                     → testing → review → release → learning
+```
+
+每个技能都是完整的 `SKILL.md`（含触发时机 / 工作流 / 输入 / 输出 / 硬约束 / 相关技能），并被 `gen_bridges.py` 自动桥接到 Cursor / Claude Code / Codex / Windsurf / Aider，与 Android 技能走同一套"改技能 → 重跑脚本刷新桥接"的机制。
+
+### 与 Android 层的关系
+
+- **Android 项目**：沿用原有 13 个 Android 技能 + 七角色编排（`android-orchestrator`）+ `.ai/` 事实层。
+- **非 Android 项目**：复制 `AGENTS.generic-template.md`（改名 `AGENTS.md`）+ `openspec/template/` + `.agent/skills-generic/` + `.workbuddy/skills/`，即获得一套跨项目 AI 工作流。
+- **同一份理念，两种专精**：规格驱动、角色门禁、知识沉淀的原则不变；只是 Android 层把"角色"进一步细化为产品/架构/开发/测试/发布/安全/性能七类并加了 stop condition 门禁。
+
+### 提效要点
+
+1. **复用而非重写**：通用技能与 Android 技能共享同一调度入口与桥接机制，新增一种项目类型只需补"专属层"，不必重建整套流程。
+2. **规格即真相**：所有实现先有 `openspec/` 或 `specs/<feature>/`，避免 AI 直接由需求跳到代码（对应方法论文档核心原则 1-3）。
+3. **一处维护**：技能真源放在 `.agent/skills*/`，薄壳与各工具桥接由脚本生成，避免多份内容漂移。
 
 ## 整体流程（编排模式）
 
@@ -113,11 +166,13 @@ AIWorkflow/
 
 | 工具 | 桥接文件 | 触发方式 |
 | --- | --- | --- |
-| Claude Code | `.claude/commands/<skill>.md`（13 个） | 斜杠命令 `/android-security` 等 |
-| Cursor | `.cursor/rules/<skill>.mdc` + `android-role-routing.mdc` | 编辑 Android 文件时按角色自动加载 |
-| Codex CLI | `agents.toml` | Multi-Agent v2 角色 agent |
-| Windsurf | `.windsurfrules` | 规则自动加载 |
-| Aider | `.aider.conf.yml` | 始终读 AGENTS.md + `@` 引用技能 |
+| Claude Code | `.claude/commands/<skill>.md`（13 Android + 9 通用 = 22 个） | 斜杠命令 `/android-security`、`/requirement-analysis` 等 |
+| Cursor | `.cursor/rules/<skill>.mdc`（13 Android + 9 通用）+ `android-role-routing.mdc` | 编辑 Android 文件时按角色自动加载；通用技能按需加载 |
+| Codex CLI | `agents.toml` | Multi-Agent v2 角色 agent + 9 个通用技能 agent |
+| Windsurf | `.windsurfrules` | 规则自动加载（含通用技能段） |
+| Aider | `.aider.conf.yml` | 始终读 AGENTS.md + `@` 引用技能（含通用技能映射） |
+
+通用技能（`.agent/skills-generic/`）同样经 `gen_bridges.py` 桥接：Cursor 生成 `requirement-analysis.mdc` 等 9 个、Claude 生成 9 个斜杠命令、Codex 追加 9 个 `[agents.<name>]`、Windsurf / Aider 追加通用技能段。改通用技能后重跑脚本即可刷新全部桥接。
 
 这些文件同样要在复制时带上（多为隐藏项）。
 
@@ -165,21 +220,24 @@ AIWorkflow/
 | 跨工具入口 | `CLAUDE.md` | Claude Code 入口（指向 AGENTS.md） | Claude 不加载规则 |
 | 跨工具入口 | `GEMINI.md` | Gemini 入口（指向 AGENTS.md） | Gemini 不加载规则 |
 | 规则层 | `.ai/` | `prompts/` `rules/` `references/` `checklists/` | 架构/分包/约束/检查项全部失效 |
-| 技能真源 | `.agent/skills/` | 13 个 Android 技能（含编排/需求/E2E/安全/性能，Claude/Cursor/Codex/Copilot/Gemini 共读） | 多工具技能失效 |
+| 技能真源 | `.agent/skills/`（13 Android）+ `.agent/skills-generic/`（9 通用） | Android 专属技能 + 跨项目通用技能（与语言/框架无关） | 对应技能失效 |
 | Cursor 入口 | `.cursor/` | Cursor 项目规则 `.mdc` | Cursor 不自动加载规则 |
 | Copilot 入口 | `.github/` | `copilot-instructions.md` | Copilot 不加载规则 |
-| WorkBuddy 技能 | `.workbuddy/skills/` | 13 个薄壳技能，跳转 `.agent/skills/` | WorkBuddy 技能不触发 |
-| Claude Code 命令 | `.claude/commands/` | 13 个斜杠命令，按角色触发技能 | Claude 命令不可用 |
-| Codex 角色 | `agents.toml` | Multi-Agent v2 角色 agent 定义（骨架） | Codex 角色编排失效 |
-| Windsurf 规则 | `.windsurfrules` | 角色→技能映射规则 | Windsurf 不加载 |
-| Aider 配置 | `.aider.conf.yml` | 始终读 AGENTS.md + 技能入口 | Aider 不读规则 |
+| WorkBuddy 技能 | `.workbuddy/skills/` | 22 个薄壳（13 Android + 9 通用），分别跳转 `.agent/skills/` 与 `.agent/skills-generic/` | WorkBuddy 技能不触发 |
+| Claude Code 命令 | `.claude/commands/` | 22 个斜杠命令（13 Android + 9 通用） | Claude 命令不可用 |
+| Codex 角色 | `agents.toml` | Multi-Agent v2 角色 agent 定义（骨架）+ 9 个通用技能 agent | Codex 角色编排失效 |
+| Windsurf 规则 | `.windsurfrules` | 角色→技能映射规则（含通用技能段） | Windsurf 不加载 |
+| Aider 配置 | `.aider.conf.yml` | 始终读 AGENTS.md + 技能入口（含通用技能映射） | Aider 不读规则 |
+| 通用方法论 | `AI-Native-Engineering-Workflow.md` 等 4 个根文档 | 方法论文档 / 跨工具接入 / OpenSpec 模板 / 通用 AGENTS 模板 | 不影响运行，但失去通用层文档 |
+| 通用 AGENTS 模板 | `AGENTS.generic-template.md` | **非 Android 项目**复制改名 `AGENTS.md` 即用 | 非 Android 项目无规则入口 |
+| OpenSpec 模板 | `openspec/template/` | 任意项目初始化规格时复制（8 个模板文件） | 需从零写规格模板 |
 
 **安全复制建议**：
 
 - 用保留隐藏项的命令：`cp -a AIWorkflow/. /path/to/target/` 或 `rsync -a --include='.*' AIWorkflow/ /path/to/target/`。
-- 复制后核对：在目标仓库根目录执行 `ls -a`，确认上述以 `.` 开头的目录都在；尤其确认 `.workbuddy/skills/` 下 13 个目录齐全。
+- 复制后核对：在目标仓库根目录执行 `ls -a`，确认上述以 `.` 开头的目录都在；尤其确认 `.workbuddy/skills/` 下 22 个目录齐全（13 Android + 9 通用）。
 - Git：这些隐藏目录默认会被跟踪（除非 `.gitignore` 显式忽略）；复制前检查目标项目的 `.gitignore`，避免误忽略 `.ai/`、`.agent/`、`.workbuddy/`。
-- `.agent/skills/` 是技能唯一真源，`.workbuddy/skills/` 仅作薄壳入口；两份不要各自维护，改流程只改 `.agent/skills/` 即可。
+- `.agent/skills/`（Android）与 `.agent/skills-generic/`（通用）是技能唯一真源，`.workbuddy/skills/` 仅作薄壳入口；两份不要各自维护，改流程只改 `.agent/skills*/` 即可。
 
 ### 直接复制后的最小调整
 
@@ -192,6 +250,16 @@ AIWorkflow/
 - `.ai/rules/project-rules.md` 的 `Package Structure Overlay`：填写当前模块化阶段、feature 清单、跨 feature 通信机制和分包校验手段。
 
 对于类似 AndroidToolkit 这类已经存在 `project-rules.md` 的项目，建议把 AIWorkflow 的 `project-rules.md` 当作“检查清单”和“缺口补全来源”，只合并缺少的章节，不覆盖原有真实项目规则。
+
+### 非 Android 项目的最小调整（使用通用层）
+
+若目标仓库不是 Android 项目（后端 / 前端 / iOS / 数据 / 基础设施等），改用**通用层**而非 Android 专属技能：
+
+- 复制 `AGENTS.generic-template.md` 并改名为 `AGENTS.md`，把 `[TBD]` 替换为项目真实信息（技术栈、构建、测试、部署、架构规则）。
+- 复制 `openspec/template/` 到目标仓库（可改名 `openspec/` 或 `specs/`），作为规格起点。
+- 复制 `.agent/skills-generic/` 与 `.workbuddy/skills/`（含 9 个通用薄壳技能）。
+- 桥接文件（`.cursor/` `.claude/commands/` `agents.toml` `.windsurfrules` `.aider.conf.yml`）已在当前仓库由 `gen_bridges.py` 生成好；搬到新仓库后重跑脚本即可按现有 `.agent/skills*/` 重新生成。
+- 推荐技能链：`requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning`。
 
 ## 运行规则
 
