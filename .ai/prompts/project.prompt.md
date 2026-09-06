@@ -14,7 +14,7 @@ Use this file as the project-level prompt overlay. Keep stable technical identif
 - Main package namespace: `TBD`
 - Minimum supported API: `TBD`
 - Primary UI stack: `TBD` (`Compose` / `View` / mixed)
-- Architecture style: `TBD` (`MVVM` / `MVI` / Clean Architecture / layered)
+- Architecture style: `auto-detected (MVVM|MVI)`（首次任务前运行 `.ai/scripts/detect_arch.py` 或读取仓库，落档为 `detected:MVVM`/`detected:MVI`；绿地默认 MVI）
 - Dependency management: `TBD` (`libs.versions.toml` / buildSrc / convention plugins / other)
 - Verification commands:
   - Unit tests: `TBD`
@@ -42,6 +42,8 @@ Use this file as the project-level prompt overlay. Keep stable technical identif
 9. 目标模块的 `build.gradle(.kts)`、源码、测试和相邻实现
 
 如果上述文件不存在或仍是模板状态，先根据仓库事实生成“待确认项目事实清单”，再继续实现。
+
+若 `.ai/rules/project-rules.md` 的 `Architecture style` 仍是 `TBD`/未落档，进入实现前先运行 `.ai/scripts/detect_arch.py` 检测（或人工读取仓库源码信号），把结果落档为 `detected:MVVM` / `detected:MVI`；绿地项目默认 MVI。已落档范式切换必须先与用户确认（详见 `architecture.md` 的 Architecture Auto-Detection）。
 
 ## Default Task Prompt
 

@@ -153,6 +153,24 @@ feature/order/
 └── di/OrderModule.kt                  internal
 ```
 
+> **MVI / MVVM 屏内文件清单**：无论采用哪种范式，每个屏幕目录自包含。MVI 在 MVVM 基础上把 `Contract` 进一步拆分为职责单一的文件：
+>
+> ```text
+> ui/{screen}/
+> ├── {Screen}Route.kt          internal  DI + state 收集 + effect 处理
+> ├── {Screen}Screen.kt         internal  纯渲染
+> ├── {Screen}ViewModel.kt      internal  MVI Store / MVVM 状态持有者（只装配）
+> ├── {Screen}Contract.kt       internal  MVVM：UiState/UiEvent/Effect
+> │   └─ 或 MVI 拆为：
+> ├── {Screen}Intent.kt         internal  sealed 意图（无逻辑）
+> ├── {Screen}State.kt          internal  不可变全量状态
+> ├── {Screen}Effect.kt         internal  sealed 一次性副作用
+> ├── {Screen}Processor.kt      internal  纯函数 reduce(State, Intent) -> (State, Effects)
+> └── component/                internal  仅本屏使用的组件
+> ```
+>
+> 选择哪种拆分由 `.ai/rules/project-rules.md` 的 `Architecture style` 决定（见 `architecture.md` 的 Architecture Auto-Detection）。复杂度超阈值的 MVVM 屏可就地升级为上述 MVI 拆分，不改模块结构。
+
 规则：
 
 - 每个屏幕目录自包含 `Screen` + `Route` + `ViewModel` + `Contract` + `component/`，屏幕之间不互相引用私有组件。

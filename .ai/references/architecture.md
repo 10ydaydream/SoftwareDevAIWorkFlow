@@ -5,10 +5,12 @@
 ## Default Architecture
 
 ```text
-UI -> ViewModel/StateHolder -> Domain/UseCase optional -> Repository -> DataSource/API/DB/SDK
+UI -> ViewModel/Store -> Domain/UseCase optional -> Repository -> DataSource/API/DB/SDK
 ```
 
-默认采用 MVVM + Unidirectional Data Flow + Repository。复杂页面可局部使用 MVI-style State/Event/Effect；复杂业务或中大型项目再引入 Domain/UseCase、Clean Architecture 和模块化。
+默认采用 **MVI 首选 / MVVM 兜底** 的单向数据流架构（UDF + Repository）。新项目、中大型项目、复杂交互页默认使用 MVI（Intent/Processor/Reducer/Effect）；已固化为 MVVM 或使用 View 体系的存量项目沿用 MVVM + UDF。具体选型由「Architecture Auto-Detection」按项目事实决定，结果写入 `.ai/rules/project-rules.md` 的 `Architecture style` 字段。
+
+两种范式都要求**极致单一职责**：每个类只有一个变更理由。MVI 用 `Intent`（意图）、`Processor`/`Reducer`（纯函数状态变换）、`Effect`（一次性副作用）围成的契约承载；MVVM 用 `StateFlow`/`LiveData` 暴露状态、`onEvent`/`UiEvent` 接收事件。
 
 ## UI Layer
 
@@ -75,16 +77,73 @@ Avoid:
 - 将 raw exceptions 直接返回给 UI。
 - DTO、DB Entity、Domain Model 混用。
 
+## Architecture Auto-Detection
+
+AI 不靠猜，而是按以下优先级确定本项目（或当前 feature）采用 MVI 还是 MVVM：
+
+1. **显式声明优先**：若 `.ai/rules/project-rules.md` 的 `Architecture style` 已为 `detected:MVI` / `detected:MVVM` / 显式 `MVVM` / `MVI`，直接采用，不再扫描。
+2. **源码信号扫描**：否则运行 `.ai/scripts/detect_arch.py`，扫描约定目录（默认 `app/src`、`feature/`、`**/ui/`、`src/main/kotlin`、`src/main/java` 等）识别信号：
+   - **MVI 信号**：`sealed interface ...Intent` / `...Effect`、`reduce(`、`MviViewModel` / `MviStore` / `Store<`、Orbit / MVIKotlin / Uniflow / Freeletics-Reduce 等库 import。
+   - **MVVM 信号**：`StateFlow` / `LiveData` + `onEvent` / `handleEvent`、典型 `UiState` + `UiEvent` 但无 `reduce`、ViewModel 直接持有 `Job`/协程发起网络。
+3. **绿地默认 MVI**：未声明且扫描 ambiguous 时，默认 `MVI`，并在 `project-rules.md` 记录 `Architecture style = detected:MVI` 与命中理由。
+4. **落档**：检测结果写入 `.ai/rules/project-rules.md` 的 `Architecture style` 字段，后续会话直接读取，避免重复扫描与漂移。
+
+> **切换需确认（stop condition）**：一旦 `Architecture style` 已落档，AI 不得在未与用户确认的情况下切换范式。若发现项目事实与落档值冲突，先停止并说明，请用户确认是否更新落档值。
+
+## MVI Contract Skeleton
+
+MVI 用四个 `sealed interface`/纯函数类把「意图、变换、副作用」彻底解耦，天然承载极致单一职责：
+
+```kotlin
+// Intent：用户/系统意图，唯一触发状态变化的入口
+sealed interface OrderListIntent {
+    data object Refresh : OrderListIntent
+    data class ItemClicked(val id: String) : OrderListIntent
+}
+
+// State：不可变全量 UI 状态（sealed 防止非法布尔组合）
+data class OrderListState(
+    val isLoading: Boolean = false,
+    val items: List<OrderItemUiModel> = emptyList(),
+    val error: UiError? = null,
+)
+
+// Effect：一次性副作用（导航、snackbar、权限）
+sealed interface OrderListEffect {
+    data class NavigateToDetail(val id: String) : OrderListEffect
+    data class ShowMessage(val message: String) : OrderListEffect
+}
+
+// Processor/Reducer：纯函数，把 (State, Intent) -> (State, List<Effect>)
+// 业务编排放此处，ViewModel/Store 只负责装配与生命周期
+class OrderListProcessor {
+    fun reduce(state: OrderListState, intent: OrderListIntent): Pair<OrderListState, List<OrderListEffect>> =
+        when (intent) {
+            OrderListIntent.Refresh -> state.copy(isLoading = true) to emptyList()
+            is OrderListIntent.ItemClicked -> state to listOf(OrderListEffect.NavigateToDetail(intent.id))
+        }
+}
+```
+
+极致单一职责边界：
+
+- `Intent` 只描述「发生了什么」，不含逻辑。
+- `Processor`/`Reducer` 是**纯函数**：同输入同输出、无副作用、可单测。
+- `Effect` 只承载**一次性**副作用；所有 long-running work（网络、DB、SDK）在 Processor 内以不可变结果返回新 State。
+- `ViewModel`/`Store` 只做装配：持有 State、派发 Intent、收集 Effect，不含业务分支。
+- 超过复杂度阈值（如单屏 >3 个并发数据源、复杂状态机）时，MVVM 就地升级为 MVI，不改模块结构。
+
 ## Architecture Pattern Selection
 
 | Project shape | Preferred pattern |
 | --- | --- |
 | Demo / small utility | Simplified MVVM |
-| Common business app | MVVM + Repository |
-| Complex Compose screen | MVVM + MVI-style State/Event/Effect |
-| Long-lived medium/large app | MVVM/MVI + Clean Architecture + Modularization |
+| Common business app（已固化 MVVM） | MVVM + Repository |
+| **绿地 / 中大型 / 复杂交互页** | **MVI（Intent/Processor/Reducer/Effect）+ Repository（默认）** |
+| Complex Compose screen | MVI（Intent/Processor/Reducer/Effect）或 MVVM + MVI-style State/Event/Effect |
+| Long-lived medium/large app | MVI + Clean Architecture + Modularization |
 | Multi-platform shared business | Clean Architecture + KMP Domain/Data |
-| Legacy View project | Incremental MVP/MVVM migration toward MVVM |
+| Legacy View project | Incremental MVP/MVVM migration toward MVVM/MVI |
 
 ## Package Defaults
 

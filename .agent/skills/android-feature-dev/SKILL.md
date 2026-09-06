@@ -9,6 +9,7 @@ role: dev
 
 ## 工作流
 1. 阅读 `AGENTS.md`、`.ai/rules/`、`.ai/references/package-structure.md`、其他相关 references、目标源码和既有测试。
+1.5 **先确认架构范式**：读取 `.ai/rules/project-rules.md` 的 `Architecture style`；若为 `TBD`/未落档，运行 `.ai/scripts/detect_arch.py` 或扫描源码信号，落档 `detected:MVI`/`detected:MVVM`（绿地默认 MVI）。后续文件生成按对应契约。
 2. 确认目标模块、归属、入口、导航路由、现有组件和测试模式。
 3. **编码前先声明 feature root 路径**，所有新文件必须落在其中。
 4. 复述验收标准并列出未知点。
@@ -25,7 +26,7 @@ role: dev
 ## 分包默认规则
 
 - 所有新文件放进同一个 feature root，不要把一个功能散布到 layer-first 顶层目录。
-- 每个屏幕组织为 `ui/{screen}/`，包含 `Route`、`Screen`、`ViewModel`、`Contract` 和 `component/`。
+- 每个屏幕组织为 `ui/{screen}/`，包含 `Route`、`Screen`、`ViewModel`、`Contract`(+`Processor`) 和 `component/`。MVI 屏把 `Contract` 拆为 `Intent`/`State`/`Effect` + `Processor`；MVVM 屏用 `StateFlow`/`LiveData` + `onEvent`（详见 `architecture.md` 的 MVI Contract Skeleton）。
 - 除非属于 feature `api` 层，否则新类型一律 `internal`。
 - feature 私有的 model、DTO、DAO、mapper 留在 feature 内，不放进 `:core:*`。
 - 不为单一调用方创建共享 helper。

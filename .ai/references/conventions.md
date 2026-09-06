@@ -43,6 +43,42 @@ sealed interface ExampleEffect {
 }
 ```
 
+### MVI Contract (Intent / Processor / Reducer / Effect)
+
+当 `Architecture style = detected:MVI` 时，用四个 `sealed`/纯函数把意图、变换、副作用彻底解耦，天然承载极致单一职责：
+
+```kotlin
+// Intent：只描述「发生了什么」，无逻辑
+sealed interface ExampleIntent {
+    data object Refresh : ExampleIntent
+    data class ItemClicked(val id: String) : ExampleIntent
+}
+
+// State：不可变全量 UI 状态
+data class ExampleState(
+    val isLoading: Boolean = false,
+    val items: List<ItemUiModel> = emptyList(),
+    val error: UiError? = null,
+)
+
+// Effect：一次性副作用（导航、snackbar、权限）
+sealed interface ExampleEffect {
+    data class NavigateToDetail(val id: String) : ExampleEffect
+    data class ShowMessage(val message: String) : ExampleEffect
+}
+
+// Processor/Reducer：纯函数，无副作用、可单测
+// (State, Intent) -> (State, List<Effect>)
+fun ExampleState.reduce(intent: ExampleIntent): Pair<ExampleState, List<ExampleEffect>> =
+    when (intent) {
+        ExampleIntent.Refresh -> copy(isLoading = true) to emptyList()
+        is ExampleIntent.ItemClicked ->
+            this to listOf(ExampleEffect.NavigateToDetail(intent.id))
+    }
+```
+
+`ViewModel`/`Store` 只持有 State、派发 Intent、收集 Effect，不含业务分支。`Processor`/`Reducer` 是纯函数，同输入同输出。
+
 ## Anti-Patterns
 
 ### Calling Network From UI
@@ -210,6 +246,54 @@ Bad:
 Good:
 
 先留在 feature 内。第二个真实调用方出现时评估，第三个时下沉，并登记到 `module-map.md` 的 Sink Log。
+
+### Fat ViewModel Doing Business + Side Effects
+
+Bad:
+
+```kotlin
+class ExampleViewModel(private val repo: ExampleRepository) : ViewModel() {
+    val uiState = MutableStateFlow(ExampleState())
+
+    fun onEvent(event: ExampleUiEvent) {
+        when (event) {
+            ExampleUiEvent.Refresh -> {
+                viewModelScope.launch {
+                    uiState.value = uiState.value.copy(isLoading = true)
+                    val data = repo.load()          // 业务逻辑与 IO 混在 ViewModel
+                    uiState.value = uiState.value.copy(items = data.map { ... })
+                    // 副作用也直接在这里发：导航、snackbar 没走 Effect
+                    navigator.goToDetail(data.first().id)
+                }
+            }
+        }
+    }
+}
+```
+
+ViewModel 同时承担业务编排、IO 调度、状态写入和副作用，违反极致单一职责，难以单测。
+
+Good（MVI 拆分）:
+
+```kotlin
+class ExampleViewModel(
+    private val processor: ExampleProcessor,
+    private val navigator: Navigator,
+) : ViewModel() {
+    var uiState by mutableStateOf(ExampleState())
+        private set
+    private val _effects = Channel<ExampleEffect>()
+    val effects = _effects.receiveAsFlow()
+
+    fun dispatch(intent: ExampleIntent) {
+        val (next, effects) = processor.reduce(uiState, intent) // 纯函数
+        uiState = next
+        effects.forEach { _effects.trySend(it) }                // 副作用只在 Effect 层
+    }
+}
+```
+
+业务编排放进 `Processor`（纯函数），副作用只通过 `Effect` 流出，ViewModel 只做装配。MVVM 项目也应施加同等 SRP 压力，超复杂度阈值就地升级为 MVI 拆分。
 
 ## Documentation Rules
 

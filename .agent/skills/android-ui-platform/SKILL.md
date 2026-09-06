@@ -6,6 +6,7 @@ role: dev
 # Android UI 与平台能力
 当任务涉及 Android UI、Jetpack Compose、传统 View、生命周期、导航、权限、资源、无障碍和国际化时使用本 skill。
 始终优先遵循 `AGENTS.md`。
+- 进入 UI 任务前，按 `.ai/rules/project-rules.md` 的 `Architecture style` 选择状态收集方式：MVI 用 `store.collectState()`/`collectEffect()` + `dispatch(intent)`；MVVM 用 `collectAsStateWithLifecycle(uiState)` + `onEvent(...)`。
 - 遵循单向数据流：状态向下，事件向上。
 - UI 渲染不可变状态并发出类型化事件。
 - 业务规则不放在 Composable、Activity、Fragment 或自定义 View 中。

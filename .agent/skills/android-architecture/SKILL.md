@@ -16,16 +16,14 @@ role: architecture
 - 目标模块构建文件和现有依赖
 - 附近源码和测试
 ## 架构默认规则
-- 优先遵循项目现有架构。
-- 默认采用 MVVM + 单向数据流 + Repository；仅在复杂度需要时引入 Domain/UseCase 和 Clean Architecture。
-- 常见 Android 分层为 UI、ViewModel/StateHolder、可选 Domain/UseCase、Repository、DataSource/API/DB/SDK。
-- 一致使用 MVVM、MVI 风格 State/Event/Effect、Clean Architecture 或项目既有模式。
-- UI 代码只负责渲染状态和发出事件。
-- 业务规则放在状态持有者、用例、领域服务或项目等价层。
-- 通过 Repository 或项目认可抽象隐藏数据源细节。
-- DTO、Entity、SDK 对象和 Domain Model 结构不同时使用显式 mapper。
-- 显式建模 loading、empty、error、content 状态。
-- 将导航、snackbar、权限弹窗和外部 intent 视为一次性 effect。
+- 优先遵循项目已落档的架构范式（`.ai/rules/project-rules.md` 的 `Architecture style`）。
+- 默认 **MVI 首选 / MVVM 兜底**：新项目、中大型、复杂交互页优先 MVI（Intent/Processor/Reducer/Effect）；已固化 MVVM 的存量项目沿用 MVVM + UDF。
+- 进入架构任务前先确认范式：读取 `project-rules.md` 的 `Architecture style`；若为 `TBD`/未落档，运行 `.ai/scripts/detect_arch.py` 或人工扫描源码信号后落档，绿地默认 MVI。
+- 常见 Android 分层为 UI、ViewModel/Store、可选 Domain/UseCase、Repository、DataSource/API/DB/SDK。
+- UI 只渲染不可变状态、发出类型化 Intent/Event。
+- 业务规则放在 Processor/Reducer、用例、领域服务；极致单一职责：每类一个变更理由。
+- 通过 Repository 隐藏数据源细节；DTO/Entity/SDK 对象与 Domain Model 结构不同时显式 mapper。
+- 显式建模 loading、empty、error、content 状态；导航、snackbar、权限弹窗、外部 intent 为一次性 Effect。
 ## 模块规则
 - 遵循 `.ai/references/module-map.md` 中记录的依赖方向。
 - 除非架构、归属和构建影响清晰，不新增模块。
@@ -67,6 +65,27 @@ role: architecture
 - 使用项目模式暴露可观察状态，如 `StateFlow`、`LiveData` 或等价方案。
 - ViewModel 不持有 `Activity`、`Fragment`、`View` 或 `Composable` 引用。
 - 避免在 ViewModel 中直接使用 `Context`，除非项目已有认可的应用级抽象。
+
+## 架构模式自动检测（MVI / MVVM）
+
+不靠猜，按优先级确定范式：
+1. 显式声明优先：读取 `.ai/rules/project-rules.md` 的 `Architecture style`（`detected:MVI`/`detected:MVVM`/显式值），已落档直接采用。
+2. 源码信号扫描：否则运行 `.ai/scripts/detect_arch.py`，识别 MVI 信号（sealed `...Intent`/`...Effect`、`reduce(`、`Mvi*`/`Store<`、Orbit/MVIKotlin 等）或 MVVM 信号（`StateFlow`/`LiveData` + `onEvent`）。
+3. 绿地默认 MVI，并落档 `Architecture style = detected:MVI`。
+4. 落档后后续会话直接读取，避免重复扫描。
+
+已落档范式**不得**在未与用户确认时切换：若发现项目事实与落档值冲突，先停止并说明，请用户确认是否更新落档值。
+
+## MVI 契约生成规则
+
+MVI 用四个契约把意图、变换、副作用彻底解耦：
+- `Intent`：sealed interface，描述「发生了什么」，无逻辑。
+- `State`：不可变全量 UI 状态，复杂页用 sealed 防止非法布尔组合。
+- `Effect`：sealed interface，一次性副作用（导航、snackbar、权限）。
+- `Processor`/`Reducer`：纯函数 `(State, Intent) -> (State, List<Effect>)`，业务编排在此，可单测、无副作用。
+- `ViewModel`/`Store`：只装配——持有 State、派发 Intent、收集 Effect，不含业务分支。
+每屏契约文件落地为：`{Screen}Contract.kt`（Intent/State/Effect）或拆为 `{Screen}Intent.kt`/`{Screen}State.kt`/`{Screen}Effect.kt` + `{Screen}Processor.kt`。MVVM 项目则走 `StateFlow`/`LiveData` + `onEvent`，但需用 MVI-lite 的 SRP 压力拆胖 ViewModel。
+
 ## 停止条件
 
 
@@ -80,3 +99,4 @@ role: architecture
 - 网络或 API 契约变化
 - 导航路由或 deep link 契约变化
 - DI 框架变化
+- 已落档架构范式切换（MVI ↔ MVVM）需先确认

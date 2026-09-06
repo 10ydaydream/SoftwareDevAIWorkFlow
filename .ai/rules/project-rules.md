@@ -13,7 +13,7 @@ If this file is copied into an existing project that already has project rules, 
 - Product type: `TBD`
 - Min SDK / Target SDK: `TBD`
 - UI stack: `TBD`
-- Architecture style: `TBD`
+- Architecture style: `auto-detected (MVVM|MVI)`；首次任务前由 `.ai/scripts/detect_arch.py` 或读取仓库确认，落档为 `detected:MVVM` / `detected:MVI`，后续会话直接读取（绿地默认 MVI）。
 - Dependency injection: `TBD`
 - Network stack: `TBD`
 - Database / storage: `TBD`
@@ -47,6 +47,25 @@ Hard rules:
 - Domain code must not depend on Android UI framework types.
 - Shared abstractions move into `core` only when there are real multiple callers or a clear platform boundary.
 - New module dependencies must preserve the existing dependency direction.
+
+## Architecture Style (MVI / MVVM)
+
+本项目采用「模块化（维持）+ MVI 首选 / MVVM 兜底 + 极致单一职责」的架构目标。`Architecture style` 字段记录当前已落档的范式，AI 据此选择 MVI 或 MVVM 契约生成代码。
+
+检测与落档约定：
+
+- **显式声明优先**：若 `Architecture style` 已是 `detected:MVI` / `detected:MVVM` / 显式 `MVVM` / `MVI`，直接采用，不再扫描。
+- **源码信号扫描**：否则运行 `.ai/scripts/detect_arch.py` 识别 MVI 信号（`sealed ...Intent`/`...Effect`、`reduce(`、`Mvi*`/`Store<`、Orbit/MVIKotlin 等）或 MVVM 信号（`StateFlow`/`LiveData` + `onEvent`）。
+- **绿地默认 MVI**：未声明且 ambiguous 时默认 `MVI`，并落档 `Architecture style = detected:MVI` 与命中理由。
+- **落档**：检测结果写入本文件 `Architecture style` 字段；后续会话直接读取，避免重复扫描与漂移。
+
+极致单一职责约束：
+
+- 每个类只有一个变更理由。
+- MVI：`Intent` 无逻辑、`Processor`/`Reducer` 为纯函数、`Effect` 只承载一次性副作用、`ViewModel`/`Store` 只做装配。
+- MVVM：施加 MVI-lite 的 SRP 压力拆分胖 ViewModel；超复杂度阈值就地升级为 MVI，不改模块结构。
+
+> **切换需确认（stop condition）**：已落档范式不得在未与用户确认时切换。若发现项目事实与落档值冲突，先停止并说明，请用户确认是否更新落档值。
 
 ## Package Structure Overlay
 

@@ -89,6 +89,8 @@ AIWorkflow/
         ├── android-performance/       # 薄壳：性能 / SRE 门禁
         ├── android-e2e-acceptance/   # 薄壳：端到端/验收测试
         └── android-ui-platform/      # 薄壳
+└── docs/                        # 架构决策记录（ADR）与提案留档
+    └── proposals/               # 已落地的架构 / 流程决策，如 mvi-auto-adapter.md
 ```
 
 ## 通用层 / Generic Layer（来自压缩包，补全与提效）
@@ -267,3 +269,9 @@ requirement-analysis → openspec → task-breakdown → implementation
 - AI 必须把否定词作为硬约束处理，例如：不要、禁止、不能、避免、无需、保持不变、not allowed。
 - AI 最终输出必须说明：读了什么、改了什么、如何验证、还剩什么风险。
 - 团队仍然负责最终 Review。AI 生成代码不能跳过测试、lint、架构审查和隐私检查。
+
+## 架构决策记录 / Architecture Decision Records
+
+本目录沉淀**已落地**的架构与流程决策，作为后续 AI 任务与人工 Review 的权威依据（避免决策散落在一次性聊天里）。当前记录：
+
+- [MVI 设为默认范式 + 架构自动检测](docs/proposals/mvi-auto-adapter.md)：模块化（PBF）已达标的前提下，把 **MVI 提升为首选范式**（MVVM 兜底），用 `Intent / Processor / Reducer / Effect` 落地"极致单一职责"；新增 `.ai/scripts/detect_arch.py` 按"显式声明 > 源码信号 > 绿地默认 MVI"自动判定项目范式，结果落档 `project-rules.md` 的 `Architecture style = detected:MVI|MVVM`，后续会话直接读取、不重复检测。MVI / MVVM 双模**共享** PBF 模块化、门禁与 stop conditions，仅状态层契约切换；已稳定的 MVVM 老项目不强制重写。

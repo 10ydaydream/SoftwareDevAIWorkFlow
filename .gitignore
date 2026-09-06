@@ -1,0 +1,5 @@
+# AIWorkflow 本地 / 临时产物（不入库）
+.detect_test/
+*.log
+
+# 注：proposal-*.md 与 docs/proposals/*.md 属于架构决策留档，保持纳入版本管理（不忽略）
