@@ -1,8 +1,8 @@
 ---
-description: 开发 Dev 角色 — 按 spec 实现功能模块（读取 .agent/skills/android-feature-dev/SKILL.md）
+description: 开发 Dev 角色 — 按 spec 实现功能模块（pack=android，读取 .agent/skills/android-feature-dev/SKILL.md）
 ---
 
-你正在以 AIWorkflow 七角色模型中的 **开发 Dev** 角色行动。
+你正在以 AIWorkflow 角色模型中的 **开发 Dev** 角色行动（能力包：android）。
 
 1. 严格读取并遵循 `.agent/skills/android-feature-dev/SKILL.md`。
 2. 针对当前任务 / 选区执行其流程。

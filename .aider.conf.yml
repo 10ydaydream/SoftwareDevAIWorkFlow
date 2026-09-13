@@ -1,14 +1,17 @@
-# Aider config — AIWorkflow 7-Role Model
+# Aider config — AIWorkflow (kernel + enabled packs)
 # 让 aider 始终读取规则与技能入口；角色技能在对话里用 @ 引用。
+# 生成范围由 project-profile.yml 的 `stacks` 决定。
 
 read:
   - AGENTS.md
   - .ai/rules/common-rules.md
   - .ai/rules/project-rules.md
+  - .ai/references/task-router.md
+  - .ai/references/verification-standard.md
 
 # 触发某角色时，在对话中 @ 对应技能，例如：
 #   @.agent/skills/android-security/SKILL.md 评审本次改动的 security 门禁
-# 角色 → 技能（Android）：
+# 角色 → 技能（Android 能力包）：
 #   产品 product        -> .agent/skills/android-requirements/SKILL.md
 #   架构 architecture   -> .agent/skills/android-architecture/SKILL.md
 #   开发 dev            -> android-feature-dev / android-ui-platform / android-data-network / android-refactor / android-bugfix
@@ -18,7 +21,8 @@ read:
 #   性能 performance    -> .agent/skills/android-performance/SKILL.md
 #   编排 orchestrator   -> .agent/skills/android-orchestrator/SKILL.md
 
-# 通用技能 / Generic Track（跨项目，与语言/框架无关）：
+# 内核技能 / Kernel Track（跨项目，与语言/框架无关）：
+#   编排 Task Router -> .agent/skills-generic/task-router/SKILL.md
 #   产品 Product -> .agent/skills-generic/requirement-analysis/SKILL.md
 #   产品 Product -> .agent/skills-generic/openspec/SKILL.md
 #   架构 Tech Lead -> .agent/skills-generic/task-breakdown/SKILL.md

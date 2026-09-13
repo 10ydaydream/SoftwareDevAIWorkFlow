@@ -1,8 +1,8 @@
 ---
-description: 测试 Test 角色 — 测试设计与单元/局部测试生成（读取 .agent/skills/android-test-gen/SKILL.md）
+description: 测试 Test 角色 — 测试设计与单元/局部测试生成（pack=android，读取 .agent/skills/android-test-gen/SKILL.md）
 ---
 
-你正在以 AIWorkflow 七角色模型中的 **测试 Test** 角色行动。
+你正在以 AIWorkflow 角色模型中的 **测试 Test** 角色行动（能力包：android）。
 
 1. 严格读取并遵循 `.agent/skills/android-test-gen/SKILL.md`。
 2. 针对当前任务 / 选区执行其流程。

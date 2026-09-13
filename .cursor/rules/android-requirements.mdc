@@ -1,5 +1,5 @@
 ---
-description: 产品 Product 角色 — 需求→规格(EARS)→设计→追溯矩阵（role=product）
+description: 产品 Product 角色 — 需求→规格(EARS)→设计→追溯矩阵（pack=android, role=product）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

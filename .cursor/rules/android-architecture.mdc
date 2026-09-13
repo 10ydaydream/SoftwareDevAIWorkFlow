@@ -1,5 +1,5 @@
 ---
-description: 架构 Tech Lead 角色 — 设计、模块边界、技术选型、依赖方向（role=architecture）
+description: 架构 Tech Lead 角色 — 设计、模块边界、技术选型、依赖方向（pack=android, role=architecture）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

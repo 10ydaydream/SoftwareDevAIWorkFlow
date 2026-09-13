@@ -1,8 +1,8 @@
 ---
-description: 发布 DevOps 角色 — 构建、CI/CD、发布、灰度、回滚（读取 .agent/skills/android-quality-release/SKILL.md）
+description: 发布 DevOps 角色 — 构建、CI/CD、发布、灰度、回滚（pack=android，读取 .agent/skills/android-quality-release/SKILL.md）
 ---
 
-你正在以 AIWorkflow 七角色模型中的 **发布 DevOps** 角色行动。
+你正在以 AIWorkflow 角色模型中的 **发布 DevOps** 角色行动（能力包：android）。
 
 1. 严格读取并遵循 `.agent/skills/android-quality-release/SKILL.md`。
 2. 针对当前任务 / 选区执行其流程。

@@ -39,14 +39,38 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 约定与反模式
 - API 契约
 - 混淆与 R8/ProGuard 安全规范
+- Task Router 任务分流规范（Simple / Normal / Complex 判据）
+- 内核与能力包边界 `.ai/references/packs.md`（全栈扩展方式）
+- 项目画像 `project-profile.yml`（声明本项目启用哪些技术栈 / 能力包）
+- 验证标准与 Definition of Done（Basic / Standard / Strict + 证据层级）
+- 反模式与人工审批清单
+- 交接模板（Handoff）
+- Prompt 模板（Router / 标准 / 复杂任务，复制即用）
 - Android 与 Kotlin 详细默认规范（按需加载）
 - 关键类地图 key-classes.md（按需加载，AGENTS 仅留索引）
 - 子 agent 任务契约（编排模式必读）
 - 跨工具兼容性矩阵（角色模型在各 AI 工具的生效范围与接入）
 - role-first 实例（登录流程 epic 拆分 + brief/deliverable/门禁样例）
-- `.agent/skills/**/SKILL.md` / 本地 agent skills（含 android-orchestrator / android-requirements / android-e2e-acceptance / android-security / android-performance）
+- `.agent/skills-generic/**/SKILL.md` / 内核技能（跨项目，始终可用）
+- `.agent/skills-<stack>/**/SKILL.md` / 已启用能力包技能（按 `project-profile.yml` 加载）
 - `.cursor/rules/*.mdc` / Cursor project rules
+## 加载范围：内核 + 已启用的能力包
+- **内核**（`.agent/skills-generic/` + `.ai/rules/` + `.ai/references/` + AGENTS.md）**始终加载**。
+- **能力包**按仓库根 `project-profile.yml` 的 `stacks` 加载；**未启用的 pack 不要加载**，其桥接文件通常也不存在。
+- 需要未声明的技术栈时：先上报人类修改画像（并更新 `last_verified`），再继续；不要临时跨界。
+- 画像缺失或与代码事实不符时：跑 `.ai/scripts/detect_stack.py` 拿证据，交人类确认后写回。
+- 新增技术栈的正确做法是**加一个能力包**（`.agent/skills-<stack>/`），**不是**复制一份工作流模板。判据与步骤见 `.ai/references/packs.md`。
+
+## 任务分流（Task Router，动手前第一步）
+动手前先判断"本任务该用多强的工程流程"，避免简单任务过度流程化、复杂任务漏验证。判据与输出 schema 见 `.ai/references/task-router.md`（第 0 步：先读 `project-profile.yml` 确定加载哪些能力包）：
+- **Simple**（单/少量文件、需求明确、不改架构、低风险）→ 直接执行：Inspect → Implement → Test → Verify。
+- **Normal**（多文件、需 exploration、需测试、可能有 design decision）→ 按需选 1-3 个专家技能，歧义先澄清，必要时 OpenSpec。
+- **Complex**（跨模块、architecture change、migration、高风险、多阶段）→ 交给 `android-orchestrator` 走完整七角色流水线。
+- 输出 `task_router` YAML（mode / risk / ambiguity / open_spec / verification_level / packs / profile / roles / required_skills / reason）。
+- 不确定的维度**往高一级估**；但**禁止"一切皆 Complex"**，也**禁止任何车道跳过验证**。
+
 ## 默认工作流
+0. 若不确定流程强度，先按 Task Router 分流（Simple / Normal / Complex），并定下验证级别。
 1. 用 1-2 句话复述任务和验收标准。
 2. 列出可能受影响的模块或文件。
 3. 先读现有代码，再提出方案或实现。
@@ -67,6 +91,11 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 默认使用中文回复用户，仅专业术语可保留英文，不得默认用英文回复。
 - 类地图与模块地图按需加载：`key-classes.md`、`module-map.md` 仅在任务涉及对应模块 / 类时读取，不整文件塞入每个会话的上下文；`AGENTS.md` 仅保留索引要点。
 - 知识沉淀门禁：新增模块 / feature，或某 public-surface 类职责发生偏移时，必须同步更新 `module-map.md`（含 Public Surface Registry 的 Purpose）与 `key-classes.md`，并填写 `last verified` 日期，未更新不得视为 done。
+- 证据纪律（Definition of Done）：不得在没有执行证据的情况下宣称完成（`Reasoning ≠ Evidence`）。证据优先级为 实际测试 > 实际构建 > 运行时复现 > 静态分析 > 代码检查 > Agent 推理；只能给出低等级证据时必须显式声明证据等级较低，并说明未运行验证的原因与剩余风险。详见 `.ai/references/verification-standard.md`。
+- 最小变更纪律：优先 smallest correct change，而非 largest clean rewrite；不因"更干净"而重写模块或做无关重构；存量项目先做 archaeology（识别隐性依赖、遗留约定、隐式契约）再动手。
+- 人工审批门禁（运行环境层）：生产部署、数据库迁移、密钥轮换、安全策略变更、破坏性操作、发版、公共 API 破坏性变更，必须先 Prepare + Verify，再由人类 Approve 后才执行。详见 `.ai/references/anti-patterns.md`。
+- 交接纪律：任务未完成 / 被阻塞 / 需换上下文时，按 `.ai/references/handoff-template.md` 生成 Handoff，不得以"完成汇报"掩盖未完成状态。
+- 扩展纪律：支持新技术栈时**新增能力包**（`.agent/skills-<stack>/` + 画像 `stacks`），**禁止复制出第二份工作流模板**；pack 只能依赖内核，禁止 pack 之间互相依赖。判据见 `.ai/references/packs.md`。
 
 
 示例：

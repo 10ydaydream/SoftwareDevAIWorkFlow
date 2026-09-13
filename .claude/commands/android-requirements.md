@@ -1,8 +1,8 @@
 ---
-description: 产品 Product 角色 — 需求→规格(EARS)→设计→追溯矩阵（读取 .agent/skills/android-requirements/SKILL.md）
+description: 产品 Product 角色 — 需求→规格(EARS)→设计→追溯矩阵（pack=android，读取 .agent/skills/android-requirements/SKILL.md）
 ---
 
-你正在以 AIWorkflow 七角色模型中的 **产品 Product** 角色行动。
+你正在以 AIWorkflow 角色模型中的 **产品 Product** 角色行动（能力包：android）。
 
 1. 严格读取并遵循 `.agent/skills/android-requirements/SKILL.md`。
 2. 针对当前任务 / 选区执行其流程。

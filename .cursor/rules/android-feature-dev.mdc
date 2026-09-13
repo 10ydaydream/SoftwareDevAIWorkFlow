@@ -1,5 +1,5 @@
 ---
-description: 开发 Dev 角色 — 按 spec 实现功能模块（role=dev）
+description: 开发 Dev 角色 — 按 spec 实现功能模块（pack=android, role=dev）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

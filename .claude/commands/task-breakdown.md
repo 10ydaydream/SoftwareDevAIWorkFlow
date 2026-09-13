@@ -1,8 +1,8 @@
 ---
-description: 架构 Tech Lead 角色 — feature 拆为小任务+依赖+验收+测试（通用技能，读取 .agent/skills-generic/task-breakdown/SKILL.md）
+description: 架构 Tech Lead 角色 — feature 拆为小任务+依赖+验收+测试（内核技能，读取 .agent/skills-generic/task-breakdown/SKILL.md）
 ---
 
-你正在以 **架构 Tech Lead** 角色行动（通用技能，跨项目可用）。
+你正在以 **架构 Tech Lead** 角色行动（内核技能，跨项目可用）。
 
 1. 严格读取并遵循 `.agent/skills-generic/task-breakdown/SKILL.md`。
 2. 若项目有 `AGENTS.md` / `.ai/rules/` / `.ai/references/`，先读取项目上下文。

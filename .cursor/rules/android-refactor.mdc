@@ -1,5 +1,5 @@
 ---
-description: 开发 Dev 角色 — 保持行为不变的安全重构（role=dev）
+description: 开发 Dev 角色 — 保持行为不变的安全重构（pack=android, role=dev）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

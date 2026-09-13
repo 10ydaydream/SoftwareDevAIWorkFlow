@@ -2,7 +2,7 @@
 本文件来源：AI_Native_Engineering_Workflow_Package.zip / AI-Native-Engineering-Workflow.md
 定位：整套 AIWorkflow 的「方法论总纲」，描述 AI 原生工程工作流的完整生命周期与核心原则。
 与本仓库的关系：本仓库的 Android 专属实现（README.md + .agent/skills/ + .ai/）是对本总纲的具体落地；
-非 Android 项目可直接复用本总纲 + .agent/skills-generic/ 通用技能层。
+非 Android 项目可直接复用本总纲 + .agent/skills-generic/ 内核技能层（并按画像启用/新建能力包）。
 -->
 
 # AI Native Engineering Workflow
@@ -25,10 +25,12 @@ Requirement -> Specification -> Design -> Implementation -> Review
 ## Core Principles
 
 1.  AI does not directly jump from requirement to code.
-2.  Every feature starts with context analysis.
-3.  Every implementation has a specification.
-4.  Every change has validation criteria.
-5.  Every decision is recorded.
+2.  Every task is first routed (Simple / Normal / Complex) to the right process strength.
+3.  Every feature starts with context analysis.
+4.  Every implementation has a specification.
+5.  Every change has validation criteria.
+6.  Every decision is recorded.
+7.  No completion claim without execution evidence (`Reasoning != Evidence`).
 
 ## Lifecycle
 
@@ -119,8 +121,9 @@ Build an AI engineering system where AI acts as:
 
 上面 8 个阶段在本仓库中由两层共同实现：
 
-| 阶段 | Android 项目（本仓库主实现） | 任意项目（通用层） |
+| 阶段 | Android 项目（android 能力包） | 任意项目（内核） |
 | --- | --- | --- |
+| 0 任务分流 | `task-router`（Simple / Normal / Complex + 验证级别） | `task-router` (.agent/skills-generic) |
 | 1 需求分析 | `android-requirements` (.agent/skills) | `requirement-analysis` (.agent/skills-generic) |
 | 2 规格设计 | `specs/<feature>/` (brief/requirements/design/tasks/traceability) | `openspec/` + `openspec/template/` |
 | 3 任务拆分 | `android-orchestrator` (role-first) | `task-breakdown` (.agent/skills-generic) |
@@ -130,7 +133,7 @@ Build an AI engineering system where AI acts as:
 | 7 交付 | `android-quality-release` | `release` |
 | 8 知识沉淀 | `.ai/references/` 更新 + `specs/<feature>/` 存档 | `learning` |
 
-- 通用层技能真源：`.agent/skills-generic/`（跨项目、与语言/框架无关）。
+- 内核技能真源：`.agent/skills-generic/`（跨项目、与语言/框架无关，始终加载）。
 - OpenSpec 标准模板：`openspec/template/`（`OpenSpec-Feature-Template.md` 的实例化）。
 - 跨工具接入与推荐仓库布局：`AI-IDE-Integration.md`。
 - 通用 `AGENTS.md` 填空模板：`AGENTS.generic-template.md`。

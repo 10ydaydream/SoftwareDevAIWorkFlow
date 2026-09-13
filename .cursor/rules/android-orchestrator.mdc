@@ -1,5 +1,5 @@
 ---
-description: 编排 Orchestrator 角色 — role-first 拆分+派发+汇总+门禁（role=orchestrator）
+description: 编排 Orchestrator 角色 — role-first 拆分+派发+汇总+门禁（pack=android, role=orchestrator）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

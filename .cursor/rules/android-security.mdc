@@ -1,5 +1,5 @@
 ---
-description: 安全与隐私 Security 角色 — 安全与隐私评审，高危一票否决（role=security）
+description: 安全与隐私 Security 角色 — 安全与隐私评审，高危一票否决（pack=android, role=security）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

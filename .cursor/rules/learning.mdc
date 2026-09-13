@@ -1,10 +1,10 @@
 ---
-description: 知识 Knowledge 角色 — 沉淀决策/方案/经验为可复用知识（通用技能，role=knowledge）
+description: 知识 Knowledge 角色 — 沉淀决策/方案/经验为可复用知识（内核技能，role=knowledge）
 globs: **/*
 alwaysApply: false
 ---
 
-你正在以 **知识 Knowledge** 角色行动（通用技能，跨项目可用，与语言/框架无关）。
+你正在以 **知识 Knowledge** 角色行动（内核技能，跨项目可用，与语言/框架无关）。
 
 扮演此角色时，先读取技能文件 `.agent/skills-generic/learning/SKILL.md`（不要在此内联，保持上下文精简），再按其工作流执行；若项目有 `AGENTS.md` / `.ai/rules/` / `.ai/references/`，先读取这些项目上下文再开始。
 

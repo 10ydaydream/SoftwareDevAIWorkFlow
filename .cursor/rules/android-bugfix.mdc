@@ -1,5 +1,5 @@
 ---
-description: 开发 Dev 角色 — 缺陷定位与修复（role=dev）
+description: 开发 Dev 角色 — 缺陷定位与修复（pack=android, role=dev）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

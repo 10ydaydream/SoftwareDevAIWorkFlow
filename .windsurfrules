@@ -1,8 +1,8 @@
-# Windsurf Rules — AIWorkflow 7-Role Model
+# Windsurf Rules — AIWorkflow
 
-本仓库采用基于角色的协作。给任务定 `role` 后，读取对应技能并按其流程执行。
+本仓库采用"内核 + 能力包"组合式流程。给任务定 `role` 后，读取对应技能并按其流程执行。
 
-## 角色 → 技能映射（Android）
+## 角色 → 技能映射（Android 能力包）
 - **产品 Product** → `@.agent/skills/android-requirements/SKILL.md`
 - **架构 Tech Lead** → `@.agent/skills/android-architecture/SKILL.md`
 - **开发 Dev** → `@.agent/skills/android-feature-dev/SKILL.md`
@@ -18,7 +18,8 @@
 - 命中 AGENTS.md stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更）一律上报人类。
 - 子任务产出遵循 `.ai/references/orchestration-contract.md` 的 deliverable 结构（Test/Security/Performance 含 `role_signoff`）。
 
-## 通用技能 / Generic Track（跨项目，与语言/框架无关）
+## 内核技能 / Kernel Track（跨项目，与语言/框架无关）
+- **编排 Task Router** → `@.agent/skills-generic/task-router/SKILL.md`
 - **产品 Product** → `@.agent/skills-generic/requirement-analysis/SKILL.md`
 - **产品 Product** → `@.agent/skills-generic/openspec/SKILL.md`
 - **架构 Tech Lead** → `@.agent/skills-generic/task-breakdown/SKILL.md`
@@ -29,4 +30,4 @@
 - **发布 DevOps** → `@.agent/skills-generic/release/SKILL.md`
 - **知识 Knowledge** → `@.agent/skills-generic/learning/SKILL.md`
 
-通用技能链：requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning。
+内核技能链：task-router → requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning。

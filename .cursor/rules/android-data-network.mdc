@@ -1,5 +1,5 @@
 ---
-description: 开发 Dev 角色 — 数据层与网络层实现（role=dev）
+description: 开发 Dev 角色 — 数据层与网络层实现（pack=android, role=dev）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

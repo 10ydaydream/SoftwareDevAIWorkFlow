@@ -1,5 +1,5 @@
 ---
-description: 性能 / SRE 角色 — 性能预算、稳定性、资源占用评测（role=performance）
+description: 性能 / SRE 角色 — 性能预算、稳定性、资源占用评测（pack=android, role=performance）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

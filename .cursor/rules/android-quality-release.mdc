@@ -1,5 +1,5 @@
 ---
-description: 发布 DevOps 角色 — 构建、CI/CD、发布、灰度、回滚（role=release）
+description: 发布 DevOps 角色 — 构建、CI/CD、发布、灰度、回滚（pack=android, role=release）
 globs: **/*.kt,**/*.kts,**/*.java,**/*.xml,**/*.gradle,**/AndroidManifest.xml
 alwaysApply: true
 ---

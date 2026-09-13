@@ -1,8 +1,8 @@
 ---
-description: 测试 Test 角色 — 单元/集成/回归验证（通用技能，读取 .agent/skills-generic/testing/SKILL.md）
+description: 测试 Test 角色 — 单元/集成/回归验证（内核技能，读取 .agent/skills-generic/testing/SKILL.md）
 ---
 
-你正在以 **测试 Test** 角色行动（通用技能，跨项目可用）。
+你正在以 **测试 Test** 角色行动（内核技能，跨项目可用）。
 
 1. 严格读取并遵循 `.agent/skills-generic/testing/SKILL.md`。
 2. 若项目有 `AGENTS.md` / `.ai/rules/` / `.ai/references/`，先读取项目上下文。

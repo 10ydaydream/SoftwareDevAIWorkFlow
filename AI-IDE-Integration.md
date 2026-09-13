@@ -42,6 +42,8 @@ Recommended:
 
 User Request
 
+-> Task Router (Simple / Normal / Complex)
+
 -> Requirement Skill
 
 -> OpenSpec
@@ -88,4 +90,4 @@ docs/
 - Windsurf：`.windsurfrules`
 - Aider：`.aider.conf.yml`
 
-> 原则不变：**同一份项目知识，多种 AI 工具读取**。新增的通用技能（`.agent/skills-generic/`）同样会被 `gen_bridges.py` 桥接到 Cursor / Claude Code / Windsurf / Aider，并经 `.workbuddy/skills/` 薄壳在 WorkBuddy 中触发。
+> 原则不变：**同一份项目知识，多种 AI 工具读取**。新增的内核技能（`.agent/skills-generic/`）同样会被 `gen_bridges.py` 桥接到 Cursor / Claude Code / Windsurf / Aider，并经 `.workbuddy/skills/` 薄壳在 WorkBuddy 中触发。

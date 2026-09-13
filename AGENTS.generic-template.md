@@ -36,6 +36,7 @@ Example:
 
 Before coding:
 
+0.  Classify the task (task-router): Simple / Normal / Complex, set verification level
 1.  Analyze requirement
 2.  Read project context
 3.  Create OpenSpec
@@ -52,20 +53,32 @@ AI must:
 -   Prefer existing patterns
 -   Add tests for new logic
 -   Update documentation
+-   Load only the capability packs declared in `project-profile.yml` (`stacks`); the kernel is always on
 
 AI must not:
 
 -   Randomly refactor
 -   Introduce dependencies without approval
 -   Ignore existing conventions
+-   Copy this workflow template to support a new stack (add a capability pack instead)
 
 ## Validation Rules
 
 Before completion:
 
 -   Build passes
--   Tests pass
+-   Tests pass (at the level set by task-router: Basic / Standard / Strict)
 -   Review completed
+-   No completion claim without execution evidence (`Reasoning != Evidence`)
+
+## 参考（AIWorkflow 内核层）
+
+-   任务分流：`.ai/references/task-router.md`（Simple / Normal / Complex + 验证级别）
+-   内核与能力包边界：`.ai/references/packs.md`（全栈扩展方式）
+-   项目画像：`project-profile.yml`（声明启用哪些技术栈）；探测脚本 `.ai/scripts/detect_stack.py`
+-   验证与 DoD：`.ai/references/verification-standard.md`
+-   反模式与人工审批：`.ai/references/anti-patterns.md`
+-   交接模板：`.ai/references/handoff-template.md`
 
 ---
 
@@ -73,5 +86,5 @@ Before completion:
 
 - 本文件是**通用填空版**：适用于后端 / 前端 / iOS / 数据 / 基础设施等非 Android 仓库。
 - 本仓库主 `AGENTS.md` 是 **Android 专精版**：含七角色模型、PBF 分包、Kotlin/Compose 约束、stop condition 与门禁。
-- 通用项目推荐技能链：`.agent/skills-generic/` 下的 requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning。
+- 通用项目推荐技能链：`.agent/skills-generic/` 下的 task-router → requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning。
 - 复制时务必连同 `.ai/`（如存在）、`.agent/skills-generic/`、`.workbuddy/skills/` 一并带上（多为隐藏目录）。
