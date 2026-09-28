@@ -215,7 +215,7 @@ percentile ≥ 0.35  → medium
 
 ### 6.3 记录
 
-结果写入 `docs/probes/<date>-<agent-id>.md`，含每个任务的：命令、观察、结论、证据路径。
+结果写入 `.ai/docs/probes/<date>-<agent-id>.md`，含每个任务的：命令、观察、结论、证据路径。
 然后在 `.ai/model-profile.yml` 对应 agent 块更新轴评级、`rating_source: probe`、
 `probe_run`、`probe_evidence`、`last_verified`。
 

@@ -77,7 +77,7 @@ AIWorkflow 的**复杂任务能力（七角色编排、规格驱动、门禁、�
 | Human-in-the-loop 审批 | `anti-patterns.md` 第 3 节 + `AGENTS.md` 硬约束「人工审批门禁」 |
 | Prompt 模板 | `.ai/references/prompt-templates.md` |
 | OpenSpec 用不用 | `task-router.md` 第 6 节 |
-| One-page 速查卡 | `.ai/docs/使用教程.md` 附录 A（分流决策 / 完成判定 / 三条纪律 / 常用命令 / 文件索引） |
+| One-page 速查卡 | `.ai/docs/使用教程.md` 附录 A（分流决策 / 完成判定 / 四条纪律 / 常用命令 / 文件索引） |
 | 分流 → 既有流程的接线 | `AGENTS.md`「任务分流」章、`.ai/docs/使用教程.md` 第 6 节相位表 `-1` 行与第 15 节（15.1–15.13 完整实操） |
 
 ---

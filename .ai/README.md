@@ -76,7 +76,7 @@ python .ai/scripts/gen_bridges.py
 | GitHub Copilot | `.github/copilot-instructions.md` |
 | Gemini | `GEMINI.md` |
 
-所以"让项目根干净"的正确手段**不是搬运，而是少生成**——把 `project-profile.yml` 的 `tools` 收窄到实际使用的工具。
+所以"让项目根干净"的正确手段**不是搬运，而是少生成**——把 `.ai/project-profile.yml` 的 `tools` 收窄到实际使用的工具。
 
 ## 4. 改动纪律（别踩的坑）
 

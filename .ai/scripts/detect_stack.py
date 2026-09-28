@@ -27,7 +27,7 @@ Signal policy:
     bridge output dirs `.workbuddy/` / `.claude/` / `.cursor/`) are excluded from
     scanning.
 
-This script is READ-ONLY: it never writes `project-profile.yml`. It only produces a
+This script is READ-ONLY: it never writes `.ai/project-profile.yml`. It only produces a
 suggestion for a human to confirm, then the confirmed result is written into
 `.ai/project-profile.yml` (`stacks`) with an updated `last_verified`.
 
