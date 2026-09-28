@@ -4,11 +4,14 @@ Task Router 是每次任务开始前的**第一道决策**，只回答一个问�
 
 > **这个任务应该使用多强的工程流程？**
 
-它不解决问题，也不写代码。它决定本次任务走 Simple / Normal / Complex 哪条车道，需要哪些角色与技能，是否需要 durable specification，以及验证强度。目的是让「简单任务不被过度流程化，复杂任务不被轻率跳过」。
+它不解决问题，也不写代码。它决定本次任务走 Simple / Normal / Complex 哪条车道，需要哪些角色与技能，是否需要 durable specification，验证强度，以及**人工必须介入到多深（监督级别）**。目的是让「简单任务不被过度流程化，复杂任务不被轻率跳过」。
 
-## 0. 第 0 步：读项目画像，确定加载哪些能力包
+## 0. 第 0 步：读画像与能力档案
 
-**先读 `project-profile.yml`，再评估维度。** 因为"有哪些技能可用"由项目画像决定，不是由 Router 临时判断。
+**先读两份声明，再评估维度。** 因为"有哪些技能可用"由项目画像决定，"该被人工介入到多深"
+由能力档案决定——都不是 Router 临时判断的。
+
+### 0A 读 `project-profile.yml` —— 决定加载哪些能力包
 
 ```yaml
 # project-profile.yml
@@ -28,6 +31,39 @@ last_verified: 2026-09-13
 
 > 边界判据（内核 / 能力包怎么分）见 `.ai/references/packs.md`。简单说：能被 ≥2 个栈用到且与框架无关的东西在内核；只服务一个栈的在 pack。
 
+### 0B 读 `model-profile.yml`（+ `.ai/model-catalog.yml`）—— 决定监督级别
+
+车道回答"这个任务值得多强的流程"；监督级别回答"这个执行者值得多强的信任，人工必须介入到多深"。
+两者独立：Strict 验证 + OV0 是可能的。
+
+1. **先定 `stressed_axes`**：本任务真正压测哪几条轴。默认**全部六条**（最保守）；
+   只有在能给出理由时才收窄，且不得剔除相关轴：
+   - 跨模块 / 重构 / 迁移 → 必含 `long_context_topology`
+   - 存量代码改动（绝大多数）→ 必含 `change_minimality`、`instruction_adherence`
+   - 需要验证（所有任务）→ 必含 `tool_loop`、`verification_rigor`
+   - 写新代码 → 必含 `stack_correctness`
+2. **取轴评级**：按 `model-profile.yml` 中本 agent 块的 `rating_source` 决定来源——
+   `probe`（本项目探测，最高权威）/ `declaration`（人工声明）/ `none`（走 catalog 外部先验）。
+   取不到按 `low`；来源为榜单且 `evidence_grade: self_reported` 时该轴**封顶 medium**。
+   过期（`generated_at` 超出 `stale_after_days`）的 catalog 不用于提升信任。
+3. **算 `trust`**：`trust = min(各 stressed_axes 评级)`——链条强度等于最弱一环。
+   未登记 agent 用 `default_trust`（low）。
+4. **查矩阵得 `oversight`**（详细口径见 `.ai/references/model-capability.md` 第 4 节）：
+
+   | 暴露度 \ 可信度 | 高 | 中 | 低 |
+   | --- | --- | --- | --- |
+   | 低 | OV0 | OV0 | OV1 |
+   | 中 | OV1 | OV2 | OV3 |
+   | 高 | OV2 | OV3 | OV3+ |
+
+5. **施加硬地板**：人工审批 7 项与 stop condition 一律**至少 OV2**，
+   且不可逆操作仍须人类执行——**可信度不能解锁不可逆操作**。
+6. **写进结论**：`trust` / `oversight` / `stressed_axes` / `human_gates`，
+   并给出 `capability_reason`（引用命中的轴与来源）。
+
+> **禁止**：由模型自评能力并据此决定监督级别；用平均值代替 `min`；把榜单当结论；
+> 为降低监督级别而收窄 `stressed_axes`。详见 `model-capability.md` 第 0 节与第 9 节。
+
 ## 1. 核心原则
 
 1. **Simple Task → Simple Workflow**：不要因为用了 AI Agent，就把简单任务强行变成复杂流程。
@@ -38,6 +74,7 @@ last_verified: 2026-09-13
 6. **Implementation 必须有 Verification**：任何车道都不能跳过验证。
 7. **Verification 失败必须继续 Debug**，而不是宣称完成。
 8. **AI 负责执行，人负责关键决策与风险边界。**
+9. **执行者能力决定监督级别**：同一个任务，已探测可信的执行者可以自主跑完，未经验证的执行者必须被拆成小步逐步确认。可信度只能放宽**可逆、可验证**工作的自主度，不能解锁不可逆操作。
 
 > 一句话：**正确分流、最小必要流程、明确 specification、实际 verification、风险驱动测试。**
 
@@ -115,6 +152,13 @@ task_router:
   verification_level: basic | standard | strict
   packs: []                            # 本任务实际用到的能力包（取自 project-profile.yml 的 stacks）
   profile: ok | missing                # 画像是否存在；missing 时仅内核可用
+  # 第二条轴：执行者能力与监督级别（见 `.ai/references/model-capability.md`）
+  agent: "..."                         # 命中的 model-profile.yml agent 块（未命中写 unregistered）
+  trust: high | medium | low           # = min(stressed_axes 的轴评级)
+  stressed_axes: []                    # 本任务压测的轴；默认全部六条
+  oversight: OV0 | OV1 | OV2 | OV3 | OV3+
+  human_gates: []                      # 需要人工确认的具体节点
+  capability_reason: "..."             # 信任与监督级别的依据（引用轴与来源）
   roles: []                            # 需要哪些角色
   required_skills: []                  # 需要哪些技能（内核 + 已启用 pack 内）
   recommended_workflow: "..."          # 一句话说明走哪条车道
@@ -149,6 +193,16 @@ task_router:
 | 解决 Android 16 KB page alignment warning | complex | high | required | strict | 架构 + 开发 + 测试 + 性能（ELF / 多 ABI 验证） |
 | 修一个偶发 crash（有 stacktrace） | normal | medium | not_needed | standard | 开发（`debug` / `android-bugfix`，须复现 + 回归测试） |
 
+监督级别随可信度变化的同一任务（`trust` 由第 2 节算出，此处只演示矩阵效果）：
+
+| 任务 | 暴露度 | trust | oversight | human_gates |
+| --- | --- | --- | --- | --- |
+| 改登录按钮文案 | 低 | 高 / 中 | OV0 | 完成后审 diff |
+| 改登录按钮文案 | 低 | 低（未探测模型） | OV1 | 执行前批计划（≤5 行）+ 完成后审 diff |
+| 给 App 加图片缓存 | 中 | 中（仅榜单先验） | OV2 | 计划门 + 命中 stop condition 的每一步 |
+| 支付域迁移 | 高 | 高（已探测 + 本项目实测） | OV2 | 计划门 + 每一步 + 硬地板（迁移须人类执行） |
+| 支付域迁移 | 高 | 低 | OV3+ | 人类先定接口与边界；每步提案 + 证据后确认 |
+
 ## 8. 硬约束
 
 - **不确定就往高一级分流**，但不得"一切皆 Complex"制造 ceremony。
@@ -156,10 +210,16 @@ task_router:
 - 需求歧义时，**优先检查 repository**；repository 能回答的不要问用户（见 `.ai/references/prompt-templates.md`）。
 - 任何车道都不得省略验证；`strict` 车道不得省略 Test sign-off / Security / Performance 门禁。
 - 命中 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更）时，无论哪条车道一律上报人类。
+- **监督级别不得自评**：`trust` 只能来自 `model-profile.yml` 的 `probe` / `declaration`，或 `.ai/model-catalog.yml` 的外部先验；模型自述不属于任何一级。
+- **棘轮单向**：监督级别可自动**升**（命中 incident），但**降**必须由人类显式操作 + 新探测证据。
+- **硬地板不可放宽**：人工审批 7 项与 stop condition 至少 OV2；可信度不能解锁不可逆操作。
+- **不得为降低监督级别而收窄 `stressed_axes`**；收窄必须给出理由。
 
 ## 相关文件
 
 - `.ai/references/verification-standard.md` — 三级验证与证据层级、DoD。
+- `.ai/references/model-capability.md` — 六轴能力、可信度算法、监督级别 OV0–OV3+、棘轮规则。
+- `model-profile.yml` / `.ai/model-catalog.yml` — 本地能力真源与外部先验目录。
 - `.ai/references/anti-patterns.md` — 反模式与人工审批清单。
 - `.ai/references/prompt-templates.md` — 可复制的 Router / 标准 / 复杂任务 prompt。
 - `.ai/references/orchestration-contract.md` — Complex 车道的 brief / deliverable / role_signoff 契约。

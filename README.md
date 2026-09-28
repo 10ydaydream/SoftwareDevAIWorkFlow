@@ -23,6 +23,7 @@ AIWorkflow/
 ├── OpenSpec-Feature-Template.md      # OpenSpec 单 feature 模板（来自压缩包）
 ├── AGENTS.generic-template.md        # 通用 AGENTS.md 填空模板（非 Android 项目用，来自压缩包）
 ├── project-profile.yml               # ★ 项目画像：声明启用哪些技术栈（决定加载哪些能力包）
+├── model-profile.yml                 # ★ 执行者能力档案：六轴评级 / 探测证据 / incidents（决定监督级别 OV）
 ├── openspec/                       # OpenSpec 标准模板目录
 │   └── template/                   # context/proposal/design/api/data-model/test-plan/tasks/review
 ├── .ai/                          # 规则层 + 事实参考层
@@ -47,6 +48,7 @@ AIWorkflow/
 │   │   ├── handoff-template.md         # 未完成任务时的交接工件
 │   │   ├── prompt-templates.md         # Router / 标准 / 复杂任务 / Bugfix / Review prompt
 │   │   ├── packs.md                    # ★ 内核与能力包边界（全栈扩展方式 + 新增 pack 步骤）
+│   │   ├── model-capability.md         # ★ 模型能力六轴 + 监督级别 OV0–OV3+ + 棘轮规则
 │   │   ├── tool-compatibility.md       # 跨工具兼容性矩阵（角色模型生效范围与接入）
 │   │   ├── android-kotlin-defaults.md  # Android/Kotlin 详细默认规范（按需加载，AGENTS.md 仅留要点）
 │   │   └── role-first-example.md       # role-first 实例（登录流程 epic 拆分样例）
@@ -83,7 +85,11 @@ AIWorkflow/
 ├── .ai/scripts/
 │   ├── detect_arch.py            # 探测 MVI / MVVM（Android）
 │   ├── detect_stack.py           # ★ 探测技术栈，产出 project-profile.yml 的 stacks 建议
-│   └── gen_bridges.py            # 按画像生成桥接 + 剪除已停用 pack 的残留桥接
+│   ├── gen_bridges.py            # 按画像生成桥接 + 剪除已停用 pack 的残留桥接
+│   └── model_sync.py             # ★ 同步公开榜单，产出 model-catalog.yml（先验）
+├── .ai/model-sources.yml         # 榜单源登记 + 榜单指标 → 能力轴折算表
+├── .ai/model-benchmarks.local.yml  # 离线 / 手工基准覆盖（内网可用）
+├── .ai/model-catalog.yml         # ★ 自动生成：外部榜单先验目录（7 天周期刷新，勿手工编辑）
 ├── .cursor/                      # Cursor 项目规则入口
 │   └── rules/
 │       └── android-ai-agent.mdc
@@ -332,6 +338,33 @@ python .ai/scripts/gen_bridges.py
 - 推荐技能链：`task-router → requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning`。
 - 该栈若还没有 pack，按 `使用教程.md` 17.5 的八步新建 `.agent/skills-<stack>/`；边界判据见 `.ai/references/packs.md`。
 
+## 两条控制轴（谁决定流程强度、谁决定人工深度）
+
+本模板用**两条正交的轴**决定一次任务该被怎样执行：
+
+| 轴 | 回答的问题 | 工件 | 输出 |
+| --- | --- | --- | --- |
+| **任务暴露度** | 这个任务值得多强的流程 | `project-profile.yml` + `.ai/references/task-router.md` | 车道（Simple / Normal / Complex）+ `verification_level` |
+| **执行者可信度** | 这个执行者值得多强的信任，人工必须介入多深 | `model-profile.yml` + `.ai/references/model-capability.md` | `trust` + `oversight`（OV0–OV3+）+ `human_gates` |
+
+两轴相乘得监督级别。**Strict 验证 + OV0 是可能的**（高风险任务 + 已探测可信的执行者，仍需人工在完成后审 diff）——验证强度与人工介入方式是两个独立变量。
+
+三条不可违背的纪律：
+
+1. **模型不得自评能力**——评级只能来自本项目探测（`probe`）、人工声明（`declaration`）或外部榜单先验（封顶 `medium`）；自述不属于任何一级。
+2. **可信度是六条轴、不是标量**——`trust = min(stressed_axes)`，取最弱一环；六轴中只有三条能被公开榜单覆盖。
+3. **棘轮单向 + 硬地板**——异常自动升 OV，降 OV 需新探测证据 + 人类显式操作；人工审批 7 项与 stop condition 至少 OV2，**可信度不能解锁不可逆操作**。
+
+榜单同步：
+
+```bash
+python .ai/scripts/model_sync.py            # 抓榜单 → 生成 .ai/model-catalog.yml（建议 7 天一次）
+python .ai/scripts/model_sync.py --check    # 只看摘要，不写文件
+python .ai/scripts/model_sync.py --offline  # 内网 / 离线：只用 .ai/model-benchmarks.local.yml
+```
+
+榜单只覆盖 `stack_correctness` / `long_context_topology` / `tool_loop` 三条轴，且多为自报，因此**只能是先验**。完整口径见 `.ai/references/model-capability.md`，实操见 `使用教程.md` 第 18 节。
+
 ## 运行规则
 
 - AI 不得凭空创造接口、字段、导航路由、埋点事件、资源名或模块职责。
@@ -346,3 +379,4 @@ python .ai/scripts/gen_bridges.py
 - [MVI 设为默认范式 + 架构自动检测](docs/proposals/mvi-auto-adapter.md)：模块化（PBF）已达标的前提下，把 **MVI 提升为首选范式**（MVVM 兜底），用 `Intent / Processor / Reducer / Effect` 落地"极致单一职责"；新增 `.ai/scripts/detect_arch.py` 按"显式声明 > 源码信号 > 绿地默认 MVI"自动判定项目范式，结果落档 `project-rules.md` 的 `Architecture style = detected:MVI|MVVM`，后续会话直接读取、不重复检测。MVI / MVVM 双模**共享** PBF 模块化、门禁与 stop conditions，仅状态层契约切换；已稳定的 MVVM 老项目不强制重写。
 - [引入 Task Router 与风险驱动工作流](docs/proposals/task-router-and-risk-driven-workflow.md)：在七角色编排**之前**补一层**入口分流**——动手前先判 Simple / Normal / Complex、定验证级别（Basic / Standard / Strict）与是否需要 OpenSpec，避免"简单任务过度流程化、复杂任务漏验证"。同时补入证据层级（`Reasoning ≠ Evidence`）、Definition of Done、反模式清单、运行环境层人工审批清单与 Handoff 交接模板；不改既有技能层（13 Android + 9 通用）与三道门禁。
 - [全栈扩展采用「内核 + 能力包」组合式](docs/proposals/full-stack-composable-workflow.md)：把流程扩到 Android 之外时**不分叉 N 份模板**，而是"1 内核 + N 能力包 + 每项目一份薄画像"。判据：能被 ≥2 个栈用到且与框架无关 → 内核；只服务一个栈 → pack（`.agent/skills-<stack>/`）。新增 `project-profile.yml`（`stacks` 为唯一开关）、`.ai/scripts/detect_stack.py`（探测，只读）、`gen_bridges.py`（按画像条件生成 + 剪除停用 pack 的残留桥接），Task Router 增加"读画像 → 定 pack"第 0 步。下一个能力包：`skills-web`。
+- [引入「执行者能力 → 监督级别」第二条控制轴](docs/proposals/model-capability-oversight.md)：在任务轴之外补**执行者可信度**轴，两轴相乘得监督级别 OV0–OV3+（事后抽检 / 计划门 / 步门 / 小步门 / 人类先定边界）。核心纪律：**模型不得自评能力**（否则高估自己的模型会自我放行）；可信度分**六轴**且 `trust = min(stressed_axes)`；**棘轮单向**（异常自动升 OV，降需新探测证据 + 人类操作）；**硬地板**（7 项人工审批与 stop condition 至少 OV2，可信度不能解锁不可逆操作）。外部榜单经 `.ai/model-sources.yml` 登记、由 `.ai/scripts/model_sync.py` 按 7 天周期同步为 `.ai/model-catalog.yml`，用**百分位**（非绝对分数）折算、**自报来源封顶 medium**；榜单只覆盖六轴中的三条，故只能是先验。

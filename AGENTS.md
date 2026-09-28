@@ -42,6 +42,7 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - Task Router 任务分流规范（Simple / Normal / Complex 判据）
 - 内核与能力包边界 `.ai/references/packs.md`（全栈扩展方式）
 - 项目画像 `project-profile.yml`（声明本项目启用哪些技术栈 / 能力包）
+- 模型能力与监督级别 `.ai/references/model-capability.md` + 能力档案 `model-profile.yml`（声明执行者可信度与人工介入深度）
 - 验证标准与 Definition of Done（Basic / Standard / Strict + 证据层级）
 - 反模式与人工审批清单
 - 交接模板（Handoff）
@@ -61,12 +62,20 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 画像缺失或与代码事实不符时：跑 `.ai/scripts/detect_stack.py` 拿证据，交人类确认后写回。
 - 新增技术栈的正确做法是**加一个能力包**（`.agent/skills-<stack>/`），**不是**复制一份工作流模板。判据与步骤见 `.ai/references/packs.md`。
 
+## 执行者能力与监督级别（第二条控制轴）
+车道回答"任务值得多强的流程"，监督级别回答"执行者值得多强的信任、人工必须介入到多深"。判据与算法见 `.ai/references/model-capability.md`：
+- **read-model-profile**：动手前读 `model-profile.yml`；未登录的 agent 按 `default_trust: low` 处理。
+- **trust**：先定 `stressed_axes`（默认全部六条），再按 `probe` / `declaration` / 外部榜单先验取各轴评级，`trust = min(...)`；外部榜单（多为自报）封顶 `medium`。
+- **oversight**：`exposure × trust` → OV0（事后抽检）/ OV1（计划门）/ OV2（步门）/ OV3（小步门）/ OV3+（人类先定边界）。
+- **hard-floor**：人工审批 7 项与 stop condition 一律至少 OV2，不可逆操作仍须人类执行——可信度**不能**解锁不可逆操作。
+- **ratchet**：监督级别可自动升（命中 incident），降必须有新探测证据 + 人类显式操作。
+
 ## 任务分流（Task Router，动手前第一步）
-动手前先判断"本任务该用多强的工程流程"，避免简单任务过度流程化、复杂任务漏验证。判据与输出 schema 见 `.ai/references/task-router.md`（第 0 步：先读 `project-profile.yml` 确定加载哪些能力包）：
+动手前先判断"本任务该用多强的工程流程"，避免简单任务过度流程化、复杂任务漏验证。判据与输出 schema 见 `.ai/references/task-router.md`（第 0A 步：读 `project-profile.yml` 确定加载哪些能力包；第 0B 步：读 `model-profile.yml` 确定监督级别）：
 - **Simple**（单/少量文件、需求明确、不改架构、低风险）→ 直接执行：Inspect → Implement → Test → Verify。
 - **Normal**（多文件、需 exploration、需测试、可能有 design decision）→ 按需选 1-3 个专家技能，歧义先澄清，必要时 OpenSpec。
 - **Complex**（跨模块、architecture change、migration、高风险、多阶段）→ 交给 `android-orchestrator` 走完整七角色流水线。
-- 输出 `task_router` YAML（mode / risk / ambiguity / open_spec / verification_level / packs / profile / roles / required_skills / reason）。
+- 输出 `task_router` YAML（mode / risk / ambiguity / open_spec / verification_level / packs / profile / agent / trust / stressed_axes / oversight / human_gates / capability_reason / roles / required_skills / reason）。
 - 不确定的维度**往高一级估**；但**禁止"一切皆 Complex"**，也**禁止任何车道跳过验证**。
 
 ## 默认工作流
@@ -96,6 +105,10 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 人工审批门禁（运行环境层）：生产部署、数据库迁移、密钥轮换、安全策略变更、破坏性操作、发版、公共 API 破坏性变更，必须先 Prepare + Verify，再由人类 Approve 后才执行。详见 `.ai/references/anti-patterns.md`。
 - 交接纪律：任务未完成 / 被阻塞 / 需换上下文时，按 `.ai/references/handoff-template.md` 生成 Handoff，不得以"完成汇报"掩盖未完成状态。
 - 扩展纪律：支持新技术栈时**新增能力包**（`.agent/skills-<stack>/` + 画像 `stacks`），**禁止复制出第二份工作流模板**；pack 只能依赖内核，禁止 pack 之间互相依赖。判据见 `.ai/references/packs.md`。
+- 能力自评禁令：**不得由模型自评能力强弱并据此决定监督级别**。`trust` 只能来自 `model-profile.yml` 的 `probe` / `declaration`，或 `.ai/model-catalog.yml` 的外部先验；模型自述不属于任何一级证据。详见 `.ai/references/model-capability.md` 第 0 节。
+- 监督棘轮纪律：监督级别（OV）可随 incident 自动**升**，但**降**必须有新探测证据 + 人类显式操作；不得为降低 OV 而收窄 `stressed_axes` 或把榜单当结论。
+- 硬地板纪律：人工审批 7 项与 stop condition 一律至少 OV2，且不可逆操作仍须人类执行——**执行者可信度不能解锁不可逆操作**。
+- 能力档案维护：更换模型 / 工具 / harness，或发生 incident（门禁失败、回归、返工、幻觉、越界、假完成、越权）时，必须更新 `model-profile.yml` 的轴评级或 `incidents` 并填 `last_verified`。榜单目录由自动化按 7 天周期经 `.ai/scripts/model_sync.py` 刷新。
 
 
 示例：

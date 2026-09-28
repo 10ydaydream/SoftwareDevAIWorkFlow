@@ -7,6 +7,8 @@
 | 工件 | 作用 |
 | --- | --- |
 | `project-profile.yml` | 项目画像：声明本项目启用哪些技术栈（即加载哪些 pack） |
+| `model-profile.yml` | 模型能力档案：声明执行者（工具 + 模型 + harness）的六轴评级、探测证据与 incidents |
+| `.ai/model-catalog.yml` | 外部榜单先验目录（由 `.ai/scripts/model_sync.py` 按 7 天周期生成） |
 | `.ai/scripts/detect_stack.py` | 探测技术栈信号，产出画像建议（人类确认后写回） |
 | `.agent/skills-generic/` | 内核技能真源（全栈共享） |
 | `.agent/skills-<stack>/` | 能力包技能真源（按栈隔离；Android 沿用历史目录 `.agent/skills/`） |
@@ -37,6 +39,8 @@
 | 角色模型（七类角色、协作链、签收） | 内核 | 与栈无关 |
 | 编排契约（brief / deliverable / role_signoff） | 内核 | 与栈无关 |
 | "有哪些门禁"（Test / Security / Performance） | 内核 | 门禁**类型**是通用的 |
+| 能力轴 / 监督级别 / 棘轮规则（`model-capability.md`） | 内核 | 与栈无关 |
+| "本栈的校准任务样例"（探测某个模型在本栈是否可信） | **pack** | 探测题目必须用本栈的真实坑 |
 | "某门禁在本栈怎么执行" | **pack** | Android 的 Security 是 `@Keep`/密钥；后端的 Security 是注入/鉴权/CVE |
 | 需求→规格→拆分→实现→测试→评审→发布→沉淀 | 内核 | 通用技能链 |
 | PBF 分层**概念**（按功能而非按层分包） | 内核可提 | 概念跨栈成立 |
@@ -58,7 +62,7 @@
 | 层 | 内容 |
 | --- | --- |
 | 规则层 | `AGENTS.md` 的角色/工作流/硬约束；`.ai/rules/common-rules.md` |
-| 参考层 | `.ai/references/`：task-router、verification-standard、anti-patterns、handoff-template、prompt-templates、orchestration-contract、tool-compatibility、本文件 |
+| 参考层 | `.ai/references/`：task-router、model-capability、verification-standard、anti-patterns、handoff-template、prompt-templates、orchestration-contract、tool-compatibility、本文件 |
 | 技能层 | `.agent/skills-generic/`：task-router、requirement-analysis、openspec、task-breakdown、implementation、testing、review、debug、release、learning |
 | 清单 | `.ai/checklists/` |
 

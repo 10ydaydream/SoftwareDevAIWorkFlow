@@ -17,6 +17,7 @@ role: orchestrator
 ## 工作流
 
 0. **读项目画像**：读仓库根 `project-profile.yml`，得到启用的 `stacks`（＝本次可用的能力包白名单）。内核技能（`.agent/skills-generic/`）始终可用；**未启用的 pack 不要加载**。画像缺失时按"仅内核"处理，并在结论标注 `profile: missing`，提示人类补画像或运行 `.ai/scripts/detect_stack.py`。内核 / pack 边界判据见 `.ai/references/packs.md`。
+0b. **读能力档案定监督级别**：读 `model-profile.yml`（必要时 `.ai/model-catalog.yml` 外部先验），定 `stressed_axes` → 取各轴评级 → `trust = min(...)` → 查矩阵得 `oversight`，再施加硬地板。口径见 `.ai/references/model-capability.md`。**不得自评能力**：评级只能来自 `probe` / `declaration` / 外部先验。
 1. **评估维度**：Scope、Ambiguity、Architecture Impact、Risk、Reversibility、Test Complexity、Domain Complexity、Cross-module、Dependency Impact、Long-running。不确定的**往高一级估**。
 2. **定车道**：Simple / Normal / Complex（判据见 `.ai/references/task-router.md` 第 3 节）。
 3. **定 OpenSpec**：Not Needed / Optional / Required（判据见第 6 节，避免"一切皆 OpenSpec"）。
@@ -41,6 +42,12 @@ task_router:
   verification_level: basic | standard | strict
   packs: []                 # 本任务用到的能力包（取自 project-profile.yml）
   profile: ok | missing     # 画像缺失时仅内核可用
+  agent: "..."              # 命中的 model-profile.yml agent 块（未命中写 unregistered）
+  trust: high | medium | low
+  stressed_axes: []         # 本任务压测的轴；默认全部六条
+  oversight: OV0 | OV1 | OV2 | OV3 | OV3+
+  human_gates: []           # 需要人工确认的具体节点
+  capability_reason: "..."  # 信任与监督级别的依据（引用轴与来源）
   roles: []
   required_skills: []
   recommended_workflow: "..."
@@ -58,6 +65,10 @@ task_router:
 - 需求歧义时**优先检查 repository**，repository 能回答的不要问用户。
 - 命中项目 stop condition（新 public API、跨 feature 依赖、`:core:*` / 共享层下沉、schema / route / DI 变更）一律上报人类。
 - **只加载 `stacks` 内已启用的 pack**；任务需要未声明的栈时先上报人类改画像，不要临时跨界加载。
+- **监督级别不得自评**：`trust` 只能来自 `model-profile.yml` 的 `probe` / `declaration`，或 `catalog` 的外部先验；模型自述不属于任何一级。
+- **棘轮单向**：监督级别可自动升（命中 incident），降必须有新探测证据 + 人类显式操作。
+- **硬地板不可放宽**：人工审批 7 项与 stop condition 至少 OV2，可信度不能解锁不可逆操作。
+- **不得为降低监督级别而收窄 `stressed_axes`**；收窄必须给出理由。
 
 ## 相关技能
 
@@ -66,4 +77,5 @@ task_router:
 - `task-breakdown` — Complex 车道拆分任务。
 - `implementation` / `testing` / `review` — 各车道执行阶段。
 - `.ai/references/packs.md` — 内核 / 能力包边界与新增 pack 的步骤。
+- `.ai/references/model-capability.md` — 六轴能力、监督级别判定与棘轮规则。
 - Android 项目（`stacks` 含 `android`）Complex 车道改用：`.agent/skills/android-orchestrator/SKILL.md`（主 agent）。

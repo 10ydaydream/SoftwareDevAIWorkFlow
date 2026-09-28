@@ -14,6 +14,12 @@
 | 看到 stacktrace 就猜原因直接改 | 修错根因、引入新 bug | 走复现 → 收集证据 → 定位根因 → 回归测试 |
 | 直接重写模块 | 破坏既有约定、隐性依赖 | Inspect Before Modify、Prefer Existing Patterns、Minimal Change |
 | 为"以后可能复用"提前抽象 | 过度设计、伪解耦 | 共享下沉遵循 Rule of Three（≥3 个调用方才下沉） |
+| 模型自评能力并据此决定监督级别 | 循环信任；高估自己的模型会主动降低自身门禁 | 只读档不自评，评级来自 `probe` / `declaration` / 榜单先验（`model-capability.md` 第 0 节） |
+| 用可信度平均值决定监督级别 | 强项掩盖弱项，而弱轴恰是本任务要害 | `trust = min(stressed_axes)`，不用平均 |
+| 把模型榜单当结论 | 榜单只覆盖六轴中的三条，且多为自报 | 榜单封顶 `medium`，且只作先验 |
+| 用绝对分数阈值折算榜单 | 基准逐年通胀，阈值会随时间失效 | 用当场算出的百分位 |
+| 因为"模型很强"就放宽人工审批 | 可信度被当成解锁不可逆操作的钥匙 | 硬地板：7 项审批与 stop condition 至少 OV2 |
+| 源抓取失败时手工"补"数值 | 伪造证据，污染整条证据链 | 如实记 `failed`，保留上次 catalog 与 `default_trust: low` |
 
 ## 2. 最小变更原则
 
@@ -80,5 +86,6 @@ CI/CD 任务通常属于 Normal / Complex——涉及 Automation Risk、Environm
 ## 相关文件
 
 - `.ai/references/task-router.md` — 分流与风险分级。
+- `.ai/references/model-capability.md` — 执行者能力、监督级别与棘轮规则。
 - `.ai/references/verification-standard.md` — 证据层级与 DoD。
 - `AGENTS.md` — 硬约束、stop condition、Git 与工作区安全。

@@ -1,0 +1,24 @@
+# 手工 / 离线基准覆盖
+#
+# 用途：
+#   ① 内网或离线环境无法访问公开榜单时，手工填入（配合 model_sync.py --offline）
+#   ② 榜单未收录的模型（自建、微调、内部部署）
+#
+# 口径：
+#   - 指标名必须与 .ai/model-sources.yml 的 axis_map 一致（如 swe-bench-verified）
+#   - 数值口径与榜单一致：0..1 的通过率（90% 写 0.90）
+#   - as_of 必填；evidence_grade 取 self_reported | verified
+#   - 手工录入属于"人工声明"，权威性低于本项目实测，只作先验
+#
+# 编辑约定：只支持最小 YAML 子集（顶层键 → 一层嵌套的标量或行内列表）。
+# 顶层键格式：model_<任意 id>，块内 display_name 为模型显示名。
+
+local_version: 1
+
+# 示例（取消注释后生效）：
+# model_internal_ft_v1:
+#   display_name: Internal-FT-v1
+#   as_of: 2026-09-28
+#   evidence_grade: verified
+#   swe-bench-verified: 0.71
+#   terminal-bench-4.0: 0.52

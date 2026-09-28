@@ -64,6 +64,7 @@ Agent Reasoning           ← 最不可信，不能单独作为证据
 
 - Simple 车道可精简前三项之外的形式化，但「Diff reviewed + Build passed + 证据」不可省。
 - Complex 车道还须叠加 `orchestration-contract.md` 的 Gate checklist（Test sign-off / Security / Performance）。
+- **监督级别（oversight）叠加上去**：`verification_level` 决定验证**强度**，`oversight` 决定人工**介入方式**，两者独立。OV≥2 时「Verification evidence available」必须落到文件（可复现的命令与输出），不能只在对话里声明；OV3 时每一步各自满足一遍本清单，而不是整任务末尾满足一次。见 `.ai/references/model-capability.md`。
 
 ## 5. 统一汇报模板
 

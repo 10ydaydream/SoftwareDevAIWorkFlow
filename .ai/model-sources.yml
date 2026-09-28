@@ -1,0 +1,80 @@
+# 模型强弱榜单源登记 / Model benchmark sources
+#
+# 作用：声明"现网有哪些模型强弱榜单可用"，以及榜单指标 → 能力轴的折算关系。
+# 被 .ai/scripts/model_sync.py 读取，产出 .ai/model-catalog.yml（外部先验）。
+# 口径、证据等级与折算规则见 .ai/references/model-capability.md。
+#
+# 编辑约定：只支持最小 YAML 子集（顶层键 → 一层嵌套的标量或行内列表）。
+# 新增榜单 = 加一个 source_<id> 块，**不需要改脚本**。
+
+sources_version: 1
+
+# 刷新周期（天）：自动化按此周期重跑 model_sync.py（默认每周一次）
+refresh_interval_days: 7
+
+# 过期阈值（天）：catalog 超过这个天数未刷新即视为 stale，按最保守方向处理
+stale_after_days: 14
+
+# 榜单指标 → 能力轴的折算表（一个指标只折算到一条主轴）。
+#
+# 注意：六轴里只有三条能被公开榜单覆盖 ——
+#   stack_correctness / long_context_topology / tool_loop
+# 而 instruction_adherence / verification_rigor / change_minimality
+# **没有任何公开榜单能覆盖**，只能靠本项目实测（探测 + incidents）。
+# 这正是"榜单只能是先验、不能是结论"的根本原因。
+axis_map:
+  swe-bench-verified: stack_correctness
+  swe-bench-multilingual: stack_correctness
+  aider: stack_correctness
+  aider-polyglot: stack_correctness
+  fullstackbench-en: stack_correctness
+  swe-bench-pro: long_context_topology
+  swe-bench-multimodal: long_context_topology
+  swe-lancer: long_context_topology
+  multi-swe-bench: long_context_topology
+  deepswe-1.1: long_context_topology
+  nl2repo: long_context_topology
+  terminal-bench: tool_loop
+  terminal-bench-2: tool_loop
+  terminal-bench-3.0: tool_loop
+  terminal-bench-4.0: tool_loop
+  terminal-bench-2.1: tool_loop
+  mcp-atlas: tool_loop
+
+# 故意不映射的指标（会出现数据但不参与折算，脚本在报告中按数据量列出）：
+#   livecodebench / livecodebench-pro —— 竞赛编程，离工程实践远
+#   humaneval / evalplus / codegolf / nanogpt —— 过时或玩具级
+#   cybergym / exploitbench / exploitgym / sec-bench-pro —— 安全攻防，不属于本六轴
+#   benchcad / kernelgen / vision2web 等 —— 领域过窄，样本量不足以做百分位
+# 理由：混进主轴会稀释信号，而"多一个指标"并不等于"更准"。
+
+# ---- 榜单源 ----------------------------------------------------------------
+# kind 取值：
+#   next_rsc   解析 Next.js 页面内嵌的 RSC 载荷（self.__next_f）里的结构化 JSON
+#   yaml_list  解析 YAML 列表式榜单（如 Aider polyglot）
+#   local_file 本地文件（离线 / 手工覆盖），永远可用
+# benchmarks：参与折算的指标，逗号分隔；"*" 表示全部（再经 axis_map 过滤）
+# authority：aggregate（多指标聚合）/ single（单指标）/ manual（人工）
+
+source_llmstats:
+  kind: next_rsc
+  url: https://llm-stats.com/leaderboards/best-ai-for-coding
+  label: llm-stats coding aggregate
+  benchmarks: "*"
+  authority: aggregate
+
+source_aider:
+  kind: yaml_list
+  url: https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml
+  label: Aider Polyglot
+  benchmarks: aider-polyglot
+  authority: single
+  # 该榜单更新节奏慢，内容日期从条目 dirname（如 2025-10-03-...）解析
+  content_date_from: dirname
+
+source_manual:
+  kind: local_file
+  url: .ai/model-benchmarks.local.yml
+  label: 手工 / 离线覆盖
+  benchmarks: "*"
+  authority: manual

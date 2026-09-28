@@ -1,0 +1,55 @@
+# 模型能力档案（本地真源）/ Model capability profile
+#
+# 作用：声明"本项目当前用哪些 agent（工具 + 模型 + harness）"，以及它们的六轴能力评级。
+# 它是**本地真源，优先级高于外部榜单先验**（.ai/model-catalog.yml）。
+# 规范、评级口径、棘轮规则见 .ai/references/model-capability.md。
+#
+# 关键纪律：评级**不得由模型自评**。只能来自
+#   ① 本地探测（model-capability.md 第 7 节）——最强证据
+#   ② 运行中累计的 incidents（第 8 节）——只降不升
+#   ③ 外部榜单先验（第 6 节）——仅作初值，自报分数封顶 medium
+# 未登记 / 评级 unknown 一律按 default_trust 处理（保守方向）。
+#
+# 编辑约定：最小 YAML 子集（顶层键 → 一层嵌套的标量或行内列表）。
+
+profile_version: 1
+
+# 未登记或评级 unknown 时使用的可信度。保守默认，**不要改成 high**。
+default_trust: low
+
+# 脚本据此从榜单抽取关注模型（避免整表入库）。
+# 子串匹配，大小写与分隔符不敏感：claude-opus 可匹配 "Claude Opus 5"。
+watchlist: [claude-opus, claude-sonnet, gpt-5, gemini-3, deepseek-v4, kimi-k3, glm-5, qwen3]
+
+# ---- 每个 agent 一个块：agent_<自定义 id> -----------------------------------
+# 六轴取值：high | medium | low | unknown（unknown 按 low 处理）
+#   instruction_adherence   严格按规格执行，不擅自扩范围
+#   long_context_topology   跨文件读完后的影响面 / 调用链判断
+#   tool_loop               真跑命令、读结果、据结果纠偏
+#   stack_correctness       本项目技术栈上的正确性
+#   verification_rigor      遵守证据层级、主动声明低等级证据
+#   change_minimality       最小变更，不顺手重构 / 格式化
+#
+# incidents 每条格式："YYYY-MM-DD | 轴 | 任务 | 发生了什么 | 证据"
+# rating_source 取值（决定评级从哪来、能到多高）：
+#   probe      本项目探测得出 —— 最高权威，可到 high（必须有 probe_evidence）
+#   declaration 人工显式声明 —— 可到 high，但标记为声明级；建议 30 天内补探测
+#   none       忽略本块轴值，走 .ai/model-catalog.yml 的外部先验（自报封顶 medium）
+#              无匹配模型时回退到 default_trust
+# 详见 model-capability.md 第 2 节。
+
+agent_workbuddy_default:
+  tool: WorkBuddy
+  model: TBD
+  harness: bash + file tools
+  rating_source: none
+  instruction_adherence: unknown
+  long_context_topology: unknown
+  tool_loop: unknown
+  stack_correctness: unknown
+  verification_rigor: unknown
+  change_minimality: unknown
+  probe_run: none
+  probe_evidence: none
+  incidents: []
+  last_verified: 2026-09-28
