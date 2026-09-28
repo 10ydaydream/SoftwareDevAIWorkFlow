@@ -41,8 +41,8 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 混淆与 R8/ProGuard 安全规范
 - Task Router 任务分流规范（Simple / Normal / Complex 判据）
 - 内核与能力包边界 `.ai/references/packs.md`（全栈扩展方式）
-- 项目画像 `project-profile.yml`（声明本项目启用哪些技术栈 / 能力包）
-- 模型能力与监督级别 `.ai/references/model-capability.md` + 能力档案 `model-profile.yml`（声明执行者可信度与人工介入深度）
+- 项目画像 `.ai/project-profile.yml`（声明本项目启用哪些技术栈 / 能力包）
+- 模型能力与监督级别 `.ai/references/model-capability.md` + 能力档案 `.ai/model-profile.yml`（声明执行者可信度与人工介入深度）
 - 验证标准与 Definition of Done（Basic / Standard / Strict + 证据层级）
 - 反模式与人工审批清单
 - 交接模板（Handoff）
@@ -52,26 +52,29 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 子 agent 任务契约（编排模式必读）
 - 跨工具兼容性矩阵（角色模型在各 AI 工具的生效范围与接入）
 - role-first 实例（登录流程 epic 拆分 + brief/deliverable/门禁样例）
-- `.agent/skills-generic/**/SKILL.md` / 内核技能（跨项目，始终可用）
-- `.agent/skills-<stack>/**/SKILL.md` / 已启用能力包技能（按 `project-profile.yml` 加载）
+- `.ai/skills/kernel/**/SKILL.md` / 内核技能（跨项目，始终可用）
+- `.ai/skills/packs/<stack>/**/SKILL.md` / 已启用能力包技能（按 `.ai/project-profile.yml` 加载）
 - `.cursor/rules/*.mdc` / Cursor project rules
 ## 加载范围：内核 + 已启用的能力包
-- **内核**（`.agent/skills-generic/` + `.ai/rules/` + `.ai/references/` + AGENTS.md）**始终加载**。
-- **能力包**按仓库根 `project-profile.yml` 的 `stacks` 加载；**未启用的 pack 不要加载**，其桥接文件通常也不存在。
+- **`.ai/` 是本工作流的唯一复制单元**：规则层、事实参考层、技能真源、画像、脚本、文档全部在 `.ai/` 内。根目录只保留 `AGENTS.md` 与「本项目实际使用的工具」的桥接产物。
+- **内核**（`.ai/skills/kernel/` + `.ai/rules/` + `.ai/references/` + AGENTS.md）**始终加载**。
+- **能力包**按 `.ai/project-profile.yml` 的 `stacks` 加载；**未启用的 pack 不要加载**，其桥接文件通常也不存在。
+- **工具范围**按同一画像的 `tools` 决定（`workbuddy` / `cursor` / `claude` / `codex` / `windsurf` / `aider` / `copilot` / `gemini`）；未列出的工具其桥接文件不应存在，**不要为它临时创建配置**。
 - 需要未声明的技术栈时：先上报人类修改画像（并更新 `last_verified`），再继续；不要临时跨界。
 - 画像缺失或与代码事实不符时：跑 `.ai/scripts/detect_stack.py` 拿证据，交人类确认后写回。
-- 新增技术栈的正确做法是**加一个能力包**（`.agent/skills-<stack>/`），**不是**复制一份工作流模板。判据与步骤见 `.ai/references/packs.md`。
+- 新增技术栈的正确做法是**加一个能力包**（`.ai/skills/packs/<stack>/`），**不是**复制一份工作流模板。判据与步骤见 `.ai/references/packs.md`。
+- 改动技能 / 画像（`stacks`、`tools`）后**必须重跑** `.ai/scripts/gen_bridges.py` 刷新桥接并剪除已停用项。
 
 ## 执行者能力与监督级别（第二条控制轴）
 车道回答"任务值得多强的流程"，监督级别回答"执行者值得多强的信任、人工必须介入到多深"。判据与算法见 `.ai/references/model-capability.md`：
-- **read-model-profile**：动手前读 `model-profile.yml`；未登录的 agent 按 `default_trust: low` 处理。
+- **read-model-profile**：动手前读 `.ai/model-profile.yml`；未登录的 agent 按 `default_trust: low` 处理。
 - **trust**：先定 `stressed_axes`（默认全部六条），再按 `probe` / `declaration` / 外部榜单先验取各轴评级，`trust = min(...)`；外部榜单（多为自报）封顶 `medium`。
 - **oversight**：`exposure × trust` → OV0（事后抽检）/ OV1（计划门）/ OV2（步门）/ OV3（小步门）/ OV3+（人类先定边界）。
 - **hard-floor**：人工审批 7 项与 stop condition 一律至少 OV2，不可逆操作仍须人类执行——可信度**不能**解锁不可逆操作。
 - **ratchet**：监督级别可自动升（命中 incident），降必须有新探测证据 + 人类显式操作。
 
 ## 任务分流（Task Router，动手前第一步）
-动手前先判断"本任务该用多强的工程流程"，避免简单任务过度流程化、复杂任务漏验证。判据与输出 schema 见 `.ai/references/task-router.md`（第 0A 步：读 `project-profile.yml` 确定加载哪些能力包；第 0B 步：读 `model-profile.yml` 确定监督级别）：
+动手前先判断"本任务该用多强的工程流程"，避免简单任务过度流程化、复杂任务漏验证。判据与输出 schema 见 `.ai/references/task-router.md`（第 0A 步：读 `.ai/project-profile.yml` 确定加载哪些能力包；第 0B 步：读 `.ai/model-profile.yml` 确定监督级别）：
 - **Simple**（单/少量文件、需求明确、不改架构、低风险）→ 直接执行：Inspect → Implement → Test → Verify。
 - **Normal**（多文件、需 exploration、需测试、可能有 design decision）→ 按需选 1-3 个专家技能，歧义先澄清，必要时 OpenSpec。
 - **Complex**（跨模块、architecture change、migration、高风险、多阶段）→ 交给 `android-orchestrator` 走完整七角色流水线。
@@ -104,11 +107,11 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 最小变更纪律：优先 smallest correct change，而非 largest clean rewrite；不因"更干净"而重写模块或做无关重构；存量项目先做 archaeology（识别隐性依赖、遗留约定、隐式契约）再动手。
 - 人工审批门禁（运行环境层）：生产部署、数据库迁移、密钥轮换、安全策略变更、破坏性操作、发版、公共 API 破坏性变更，必须先 Prepare + Verify，再由人类 Approve 后才执行。详见 `.ai/references/anti-patterns.md`。
 - 交接纪律：任务未完成 / 被阻塞 / 需换上下文时，按 `.ai/references/handoff-template.md` 生成 Handoff，不得以"完成汇报"掩盖未完成状态。
-- 扩展纪律：支持新技术栈时**新增能力包**（`.agent/skills-<stack>/` + 画像 `stacks`），**禁止复制出第二份工作流模板**；pack 只能依赖内核，禁止 pack 之间互相依赖。判据见 `.ai/references/packs.md`。
-- 能力自评禁令：**不得由模型自评能力强弱并据此决定监督级别**。`trust` 只能来自 `model-profile.yml` 的 `probe` / `declaration`，或 `.ai/model-catalog.yml` 的外部先验；模型自述不属于任何一级证据。详见 `.ai/references/model-capability.md` 第 0 节。
+- 扩展纪律：支持新技术栈时**新增能力包**（`.ai/skills/packs/<stack>/` + 画像 `stacks`），**禁止复制出第二份工作流模板**；pack 只能依赖内核，禁止 pack 之间互相依赖。判据见 `.ai/references/packs.md`。
+- 能力自评禁令：**不得由模型自评能力强弱并据此决定监督级别**。`trust` 只能来自 `.ai/model-profile.yml` 的 `probe` / `declaration`，或 `.ai/model-catalog.yml` 的外部先验；模型自述不属于任何一级证据。详见 `.ai/references/model-capability.md` 第 0 节。
 - 监督棘轮纪律：监督级别（OV）可随 incident 自动**升**，但**降**必须有新探测证据 + 人类显式操作；不得为降低 OV 而收窄 `stressed_axes` 或把榜单当结论。
 - 硬地板纪律：人工审批 7 项与 stop condition 一律至少 OV2，且不可逆操作仍须人类执行——**执行者可信度不能解锁不可逆操作**。
-- 能力档案维护：更换模型 / 工具 / harness，或发生 incident（门禁失败、回归、返工、幻觉、越界、假完成、越权）时，必须更新 `model-profile.yml` 的轴评级或 `incidents` 并填 `last_verified`。榜单目录由自动化按 7 天周期经 `.ai/scripts/model_sync.py` 刷新。
+- 能力档案维护：更换模型 / 工具 / harness，或发生 incident（门禁失败、回归、返工、幻觉、越界、假完成、越权）时，必须更新 `.ai/model-profile.yml` 的轴评级或 `incidents` 并填 `last_verified`。榜单目录由自动化按 7 天周期经 `.ai/scripts/model_sync.py` 刷新。
 
 
 示例：
@@ -156,7 +159,7 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 要点
 - 只有在 spec 存在后才拆分（先跑 `android-requirements`，由 **产品** 角色定义 done）：brief（含 `role` 字段）→ requirements（EARS 验收标准）→ design → tasks，并附 需求→模块→测试 追溯矩阵。
 - 每个子任务携带一份 **brief**（scope、acceptance criteria、constraints、context refs），并返回契约规定的 **deliverable**，禁止自由文本。
-- 子 agent 可在不同 AI 工具运行。按子任务难度选模型：推理重的（需求、架构、复杂 bug）用最强模型，样板/测试/文档用更快或更便宜的模型。所有工具读取同一份 `AGENTS.md` + `.ai/` + `.agent/skills/`。
+- 子 agent 可在不同 AI 工具运行。按子任务难度选模型：推理重的（需求、架构、复杂 bug）用最强模型，样板/测试/文档用更快或更便宜的模型。所有工具读取同一份 `AGENTS.md` + `.ai/` + `.ai/skills/packs/android/`。
 - 任何命中 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/deep-link 变更、DI 变更）的子任务，先上报人类再继续。
 ## 跨工具角色约束
 - 任何改动都先归入七类角色之一（产品 / 架构 / 开发 / 测试 / 发布 / 安全 / 性能）；大任务由 `android-orchestrator` 按"先定角色、再定技能"拆分。

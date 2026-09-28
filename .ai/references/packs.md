@@ -6,13 +6,14 @@
 
 | 工件 | 作用 |
 | --- | --- |
-| `project-profile.yml` | 项目画像：声明本项目启用哪些技术栈（即加载哪些 pack） |
-| `model-profile.yml` | 模型能力档案：声明执行者（工具 + 模型 + harness）的六轴评级、探测证据与 incidents |
+| `.ai/project-profile.yml` | 项目画像：声明启用哪些技术栈（加载哪些 pack）与哪些 AI 工具（生成哪些桥接） |
+| `.ai/model-profile.yml` | 模型能力档案：声明执行者（工具 + 模型 + harness）的六轴评级、探测证据与 incidents |
 | `.ai/model-catalog.yml` | 外部榜单先验目录（由 `.ai/scripts/model_sync.py` 按 7 天周期生成） |
 | `.ai/scripts/detect_stack.py` | 探测技术栈信号，产出画像建议（人类确认后写回） |
-| `.agent/skills-generic/` | 内核技能真源（全栈共享） |
-| `.agent/skills-<stack>/` | 能力包技能真源（按栈隔离；Android 沿用历史目录 `.agent/skills/`） |
-| `gen_bridges.py` | 按画像把「内核 + 启用的 pack」桥接到各工具 |
+| `.ai/skills/kernel/` | 内核技能真源（全栈共享） |
+| `.ai/skills/packs/<stack>/` | 能力包技能真源（按栈隔离；Android 为 `.ai/skills/packs/android/`） |
+| `.ai/bridges/<tool>/` | **手写桥接源**（WorkBuddy 薄壳、Cursor 手写规则），由脚本复制到根目录 |
+| `gen_bridges.py` | 按画像的 `stacks` + `tools` 把「内核 + 启用的 pack」桥接到各工具，并剪除不再需要的桥接 |
 
 ---
 
@@ -63,7 +64,7 @@
 | --- | --- |
 | 规则层 | `AGENTS.md` 的角色/工作流/硬约束；`.ai/rules/common-rules.md` |
 | 参考层 | `.ai/references/`：task-router、model-capability、verification-standard、anti-patterns、handoff-template、prompt-templates、orchestration-contract、tool-compatibility、本文件 |
-| 技能层 | `.agent/skills-generic/`：task-router、requirement-analysis、openspec、task-breakdown、implementation、testing、review、debug、release、learning |
+| 技能层 | `.ai/skills/kernel/`：task-router、requirement-analysis、openspec、task-breakdown、implementation、testing、review、debug、release、learning |
 | 清单 | `.ai/checklists/` |
 
 ---
@@ -74,11 +75,11 @@
 
 | pack | 目录 | 应包含 |
 | --- | --- | --- |
-| **android**（已有，13 技能） | `.agent/skills/` | PBF 分包细则、Kotlin/Compose 约束、混淆 `@Keep`、模块边界、UI/数据/网络分层、需求(EARS)/验收/E2E、发布构建、安全与隐私、性能与启动 |
-| **web**（下一个优先） | `.agent/skills-web/` | 组件边界、状态管理、a11y、i18n、bundle/性能预算、E2E（Playwright） |
-| **backend** | `.agent/skills-backend/` | API 契约与版本化、幂等与重试、事务与并发边界、DB 迁移门禁（向前兼容 + 回滚脚本）、契约测试、可观测性 |
-| **native** | `.agent/skills-native/` | ABI/ELF/16KB 对齐、符号可见性与 SONAME、崩溃符号化、NDK/CMake 版本矩阵 |
-| **cicd** | `.agent/skills-cicd/` | trigger 条件、环境变量、凭据、target job、dry-run、日志验证、产物与回滚 |
+| **android**（已有，13 技能） | `.ai/skills/packs/android/` | PBF 分包细则、Kotlin/Compose 约束、混淆 `@Keep`、模块边界、UI/数据/网络分层、需求(EARS)/验收/E2E、发布构建、安全与隐私、性能与启动 |
+| **web**（下一个优先） | `.ai/skills/packs/web/` | 组件边界、状态管理、a11y、i18n、bundle/性能预算、E2E（Playwright） |
+| **backend** | `.ai/skills/packs/backend/` | API 契约与版本化、幂等与重试、事务与并发边界、DB 迁移门禁（向前兼容 + 回滚脚本）、契约测试、可观测性 |
+| **native** | `.ai/skills/packs/native/` | ABI/ELF/16KB 对齐、符号可见性与 SONAME、崩溃符号化、NDK/CMake 版本矩阵 |
+| **cicd** | `.ai/skills/packs/cicd/` | trigger 条件、环境变量、凭据、target job、dry-run、日志验证、产物与回滚 |
 
 > **不要一次把 5 个 pack 都写出来**。pack 应随真实项目增量补齐，否则就是"为以后可能复用而提前抽象"——正是本仓库 Rule of Three 反对的。没有真实项目时，只保留约定与判据（本文件），不建空目录。
 
@@ -87,50 +88,69 @@
 ## 5. 目录与命名约定
 
 ```text
-.agent/
-├── skills-generic/          # 内核技能真源（全栈共享）
-├── skills/                  # android 能力包（历史目录名，保持零迁移）
-├── skills-web/              # 按约定新增：.agent/skills-<stack>/
-├── skills-backend/          # 同上
-└── ...
+.ai/                         # ★ 唯一复制单元：把 .ai/ 拷到项目根即接入整套工作流
+├── skills/
+│   ├── kernel/              # 内核技能真源（全栈共享，始终加载）
+│   └── packs/
+│       ├── android/         # android 能力包
+│       ├── web/             # 新增 pack 一律用 .ai/skills/packs/<stack>/
+│       ├── backend/         # 同上
+│       └── ...
+├── bridges/                 # 手写桥接源（脚本复制到根目录）
+│   ├── workbuddy/<skill>/SKILL.md
+│   └── cursor/*.mdc
+├── project-profile.yml      # 项目画像（stacks + tools）
+├── rules/ references/ checklists/ prompts/
+├── scripts/                 # detect_stack / detect_arch / gen_bridges / model_sync / zh_primary
+├── openspec/template/       # 规格模板
+└── docs/                    # 使用教程、方法论文档、proposals/（ADR）
 ```
 
-- **新增 pack 一律用 `.agent/skills-<stack>/`**，可被脚本按约定自动发现，无需在画像里逐项登记。
-- 历史目录 `.agent/skills/` 是唯一的例外，其映射写在画像的 `pack_dirs` 里。
-- **不改名 `.agent/skills/` → `.agent/skills-android/`**：改名会牵动 README / 使用教程 / 桥接脚本 / 薄壳 / ADR 的大量路径引用，收益与风险不成比例；用画像映射即可达到同样效果。
+- **新增 pack 一律用 `.ai/skills/packs/<stack>/`**，可被脚本按约定自动发现，无需在画像里登记。
+- 画像的 `pack_dirs` 是**可选的覆盖项**，只给"目录名不符合约定"的 pack 用；按约定命名的 pack 不要登记。
 - pack 内技能沿用既有 `SKILL.md` 形态（frontmatter 至少含 `name`、`description`、`role`），桥接脚本按 frontmatter 读取，无需额外清单文件。
+- 手写桥接源只放 `.ai/bridges/<tool>/`，**不要再直接编辑根目录的 `.workbuddy/skills/` 或 `.cursor/rules/` 手写规则**——那是脚本的产出物，切换 `tools` 时会被剪枝覆盖。
+
+> 历史说明：本模板早期把技能真源放在 `.agent/skills-generic/` 与 `.agent/skills*/`。现已全部收进
+> `.ai/skills/kernel/` 与 `.ai/skills/packs/<stack>/`，使 `.ai/` 成为单一复制单元（见
+> `.ai/docs/proposals/consolidate-into-ai-directory.md`）。这样也顺带退役了过去"android 用
+> `.agent/skills` 历史目录"的特例。
 
 ---
 
-## 6. 项目画像 `project-profile.yml`
+## 6. 项目画像 `.ai/project-profile.yml`
 
-放在**项目仓库根**（与 `AGENTS.md` 平级），随项目版本管理。
+放在 `.ai/` 内（随 `.ai/` 一起复制），随项目版本管理。它回答两个问题：**加载哪些能力包**（`stacks`）与**给哪些工具生成桥接**（`tools`）。
 
 ```yaml
-profile_version: 1
+profile_version: 2
 
 # 本项目启用的技术栈：内核始终加载，这里只声明需要哪些 pack
 stacks: [android]
 
+# 启用的 AI 工具：只生成这里列出的桥接，其余不生成
+# 可用 id：workbuddy | cursor | claude | codex | windsurf | aider | copilot | gemini
+tools: [workbuddy, cursor]
+
 # 内核位置（通常不用改）
-kernel_skills_dir: .agent/skills-generic
+kernel_skills_dir: .ai/skills/kernel
 
-# pack 目录映射：仅登记"不符合 .agent/skills-<stack>/ 约定"的历史目录
-pack_dirs:
-  android: .agent/skills
+# pack 目录映射：默认即 .ai/skills/packs/<stack>/，符合约定时留空
+pack_dirs: {}
 
-# 画像校准时间（含事实变化后必须更新）
-last_verified: 2026-09-13
+# 画像校准时间（事实变化后必须更新）
+last_verified: 2026-09-28
 ```
 
 字段说明：
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
-| `profile_version` | 是 | 当前为 `1`，格式变更时递增 |
+| `profile_version` | 是 | 当前为 `2`，格式变更时递增 |
 | `stacks` | 是 | 启用的 pack 列表；多栈项目（如 Android + 后端）写 `[android, backend]` |
-| `kernel_skills_dir` | 否 | 默认 `.agent/skills-generic` |
-| `pack_dirs` | 否 | 仅用于登记历史/不规则目录名；按约定命名的 pack 无需登记 |
+| `tools` | 否 | 启用的工具 id 列表；**缺省＝全部启用**（仅模板仓库/展示用）。真实项目只填用到的 |
+| `kernel_skills_dir` | 否 | 默认 `.ai/skills/kernel` |
+| `pack_dirs` | 否 | 仅用于覆盖不规则目录名；按约定命名的 pack 无需登记 |
 | `last_verified` | 是 | 与知识沉淀门禁一致，事实变化后必须更新 |
 
 > 只支持**最小 YAML 子集**（顶层键值、行内列表 `[a, b]`、一层嵌套映射），以便脚本在不引入依赖的前提下解析。不要使用锚点、多行字符串、深层嵌套。
@@ -139,30 +159,55 @@ last_verified: 2026-09-13
 
 ## 7. 加载机制：怎么让"条件加载"真的生效
 
-**关键原则：不靠 AI 自觉判断"这个项目是什么类型"** —— 那一定会出错（漏加载或全加载）。用「显式声明 + 脚本校验 + 文件类型限定」三重保障：
+**关键原则：不靠 AI 自觉判断"这个项目是什么类型 / 该用哪个工具"** —— 那一定会出错（漏加载或全加载）。用「显式声明 + 脚本校验 + 文件类型限定」三重保障：
 
-1. **显式声明**：项目画像 `stacks` 是唯一开关。Task Router 的第一步就是读它（见 `.ai/references/task-router.md` 第 0 步），只加载 `stacks` 内的 pack 技能。
-2. **脚本校验**：`gen_bridges.py` 只按 `stacks` 生成桥接文件——未启用的 pack 根本不会出现在任何工具里，从物理上杜绝"多加载"。
+1. **显式声明**：画像的 `stacks` 与 `tools` 是唯一开关。Task Router 的第一步就是读它（见 `.ai/references/task-router.md` 第 0 步），只加载 `stacks` 内的 pack 技能，只信任 `tools` 内的工具桥接。
+2. **脚本校验**：`gen_bridges.py` 只按 `stacks` 生成 pack 桥接、只按 `tools` 生成工具桥接——未启用的 pack / 工具根本不会出现在磁盘上，从物理上杜绝"多加载"。切换后还会**剪除**上次生成、本次已出范围的桥接（含空目录）。
 3. **文件类型限定**：各工具桥接自带触发域（如 Cursor `.mdc` 的 `globs` 用 `**/*.kt,**/*.kts` 只挂在 Kotlin 文件上）。即便生成，也只在相关文件上生效——这是**最省力的等效条件加载**，无需运行时判断。
+
+### 7.1 根目录只剩"工具强制路径"
+
+不是所有文件都能搬进 `.ai/`——下列路径由工具本身规定，只能留在项目根：
+
+| 工具 | 强制的根路径 | 能否搬进 `.ai/` |
+| --- | --- | --- |
+| 所有工具 | `AGENTS.md` | ❌ 通用规则入口，必须在根 |
+| WorkBuddy | `.workbuddy/skills/` | ❌ 换为复制型桥接（源在 `.ai/bridges/workbuddy/`） |
+| Cursor | `.cursor/rules/` | ❌ 同上（手写规则源在 `.ai/bridges/cursor/`） |
+| Claude Code | `.claude/commands/`、`CLAUDE.md` | ❌ |
+| Codex CLI | `agents.toml` | ❌ |
+| Windsurf | `.windsurfrules` | ❌ |
+| Aider | `.aider.conf.yml` | ❌ |
+| GitHub Copilot | `.github/copilot-instructions.md` | ❌ |
+| Gemini | `GEMINI.md` | ❌ |
+
+所以"最小化项目根"的手段不是搬运，而是**少生成**：把 `tools` 收窄到实际用到的工具。
+
+| 画像 | 项目根新增内容 | 根目录条目数（不含 `.gitignore`） |
+| --- | --- | --- |
+| `tools: [workbuddy]` | `.workbuddy/` | 4：`.ai/`、`.workbuddy/`、`AGENTS.md`、`README.md` |
+| `tools: [cursor, claude]` | `.cursor/`、`.claude/`、`CLAUDE.md` | 5 |
+| 全部 8 个工具 | 8 项工具产物 | 12 |
 
 ---
 
 ## 8. 新增一个 pack 的步骤
 
-以 `skills-web` 为例：
+以 `web` 为例：
 
 1. **判据自检**：确认要写的内容"只服务 web 栈"（否则应进内核）。
-2. **建目录**：`.agent/skills-web/<skill-name>/SKILL.md`，frontmatter 含 `name` / `description` / `role`。
+2. **建目录**：`.ai/skills/packs/web/<skill-name>/SKILL.md`，frontmatter 含 `name` / `description` / `role`。
 3. **只写差异**：pack 技能写"web 专属判据 + 门禁执行方式 + 事实模板"，不要复述内核的技能链。
-4. **挂画像**：在目标项目 `project-profile.yml` 的 `stacks` 加入 `web`。
-5. **刷桥接**：重跑 `.ai/scripts/gen_bridges.py`（会自动发现 `.agent/skills-web/`）。
-6. **补薄壳**：如需在 WorkBuddy 触发，在 `.workbuddy/skills/` 加同名薄壳（指向 `.agent/skills-web/`）。
-7. **同步索引**：更新 `README.md` / `使用教程.md` 的目录树、计数与技能链。
-8. **留痕**：在 `docs/proposals/` 记录该 pack 的边界决策，并在 README 的"架构决策记录"登记。
+4. **挂画像**：在 `.ai/project-profile.yml` 的 `stacks` 加入 `web`。
+5. **刷桥接**：重跑 `.ai/scripts/gen_bridges.py`（会自动发现 `.ai/skills/packs/web/`）。
+6. **补薄壳**：如需在 WorkBuddy 触发，在 `.ai/bridges/workbuddy/` 加同名薄壳（指向 `.ai/skills/packs/web/`），再重跑脚本把它复制到 `.workbuddy/skills/`。
+7. **加触发域**：若该栈需要新的文件类型触发域，在 `gen_bridges.py` 的 `PACK_GLOBS` 补一项。
+8. **同步索引**：更新 `README.md` / `.ai/docs/使用教程.md` 的目录树、计数与技能链。
+9. **留痕**：在 `.ai/docs/proposals/` 记录该 pack 的边界决策，并在 README 的"架构决策记录"登记。
 
 ---
 
-## 9. 四个坑
+## 9. 五个坑
 
 | 坑 | 后果 | 规避 |
 | --- | --- | --- |
@@ -170,6 +215,9 @@ last_verified: 2026-09-13
 | **内核被侵蚀** | "两个栈都能用"的东西不断流入，内核变成 `utils` | 用第 2 节的唯一判据，>1 栈且框架无关才进内核 |
 | **门禁只定义不落地** | 内核说"有 Security 门禁"，但没有任何栈给出执行方式 → 门禁形同虚设 | 内核定义门禁**类型**，每个 pack **必须**给出该类门禁在本栈的执行清单 |
 | **提前建空 pack** | 违反 Rule of Three，维护成本 > 收益 | pack 随真实项目增量补齐；没有项目时只保留约定与判据 |
+| **直接编辑根目录的桥接产物** | 手写的 `.workbuddy/skills/*/SKILL.md`、`.cursor/rules/android-ai-agent.mdc` 会在下次切 `tools` 或重跑脚本时被剪枝/覆盖，改动静默丢失 | 手写内容只放 `.ai/bridges/<tool>/`，根目录的桥接一律由脚本产出 |
+
+> 前四个坑是"组合式"本身的代价，第五个是"桥接可剪枝"带来的新代价——用**单一真源在 `.ai/`** 这条纪律覆盖即可。
 
 ---
 
@@ -187,6 +235,7 @@ last_verified: 2026-09-13
 
 - `.ai/references/task-router.md` — 第 0 步读画像并选 pack。
 - `.ai/scripts/detect_stack.py` — 探测技术栈，产出画像建议。
-- `.ai/scripts/gen_bridges.py` — 按画像生成桥接。
+- `.ai/scripts/gen_bridges.py` — 按画像的 `stacks` + `tools` 生成/剪除桥接。
 - `.ai/references/tool-compatibility.md` — 各工具的桥接与触发域。
 - `.ai/references/orchestration-contract.md` — pack 内技能子任务的返回契约。
+- `.ai/docs/proposals/consolidate-into-ai-directory.md` — 为什么全部收进 `.ai/` 与工具开关的决策留档。

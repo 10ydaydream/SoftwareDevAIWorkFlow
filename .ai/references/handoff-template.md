@@ -53,4 +53,4 @@
 
 - `.ai/references/orchestration-contract.md` — Complex 车道子 agent 的 deliverable / report。
 - `.ai/references/verification-standard.md` — 完成时的汇报模板。
-- `.agent/skills-generic/learning/SKILL.md` — 任务闭环后把决策沉淀回项目文档。
+- `.ai/skills/kernel/learning/SKILL.md` — 任务闭环后把决策沉淀回项目文档。

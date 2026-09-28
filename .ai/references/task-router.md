@@ -11,27 +11,29 @@ Task Router 是每次任务开始前的**第一道决策**，只回答一个问�
 **先读两份声明，再评估维度。** 因为"有哪些技能可用"由项目画像决定，"该被人工介入到多深"
 由能力档案决定——都不是 Router 临时判断的。
 
-### 0A 读 `project-profile.yml` —— 决定加载哪些能力包
+### 0A 读 `.ai/project-profile.yml` —— 决定加载哪些能力包 / 信任哪些工具桥接
 
 ```yaml
-# project-profile.yml
-stacks: [android]              # 启用的能力包；内核始终加载
-kernel_skills_dir: .agent/skills-generic
-pack_dirs:
-  android: .agent/skills
-last_verified: 2026-09-13
+# .ai/project-profile.yml
+stacks: [android]                            # 启用的能力包；内核始终加载
+tools: [workbuddy, cursor]                   # 本项目实际使用的 AI 工具；缺省＝全开
+kernel_skills_dir: .ai/skills/kernel
+pack_dirs: {}                                # 仅在 pack 目录名不符合约定时登记
+last_verified: 2026-09-28
 ```
 
 读取顺序与动作：
 
-1. **没有画像文件**：按"仅内核"处理（`stacks: []`），并在结论里标注 `profile: missing`，提示人类补画像或运行 `.ai/scripts/detect_stack.py`。
-2. **有画像**：`stacks` 就是本次可用的能力包白名单。只加载这些 pack 的技能 + 内核技能；**不要加载未启用的 pack**（未启用的 pack 通常连桥接文件都不存在，见 `.ai/references/packs.md` 第 7 节）。
-3. **任务涉及多个栈**（如 Android + 后端）：`stacks` 里已声明的 pack 都可以用；若任务需要未声明的栈，先**上报人类**改画像，不要临时跨界。
-4. **不要靠猜测判断项目类型**：画像缺失或与代码事实明显不符时，用 `.ai/scripts/detect_stack.py` 探测并把结果交人类确认，再写回画像并更新 `last_verified`。
+1. **没有画像文件**：按"仅内核 + 不假设任何工具"处理（`stacks: []`），并在结论里标注 `profile: missing`，提示人类补画像或运行 `.ai/scripts/detect_stack.py`。
+2. **有画像**：`stacks` 是本次可用的能力包白名单。只加载这些 pack 的技能 + 内核技能；**不要加载未启用的 pack**（未启用的 pack 通常连桥接文件都不存在，见 `.ai/references/packs.md` 第 7 节）。
+3. **工具范围同理**：`tools` 是本项目实际使用的工具白名单。未列入的工具**其桥接文件不应存在**，不要为它临时创建配置；发现磁盘上有未列入工具的桥接目录（如没勾 `cursor` 却有 `.cursor/`），说明画像与事实不符 → 上报人类并提示重跑 `.ai/scripts/gen_bridges.py`。
+4. **任务涉及多个栈**（如 Android + 后端）：`stacks` 里已声明的 pack 都可以用；若任务需要未声明的栈，先**上报人类**改画像，不要临时跨界。
+5. **不要靠猜测判断项目类型**：画像缺失或与代码事实明显不符时，用 `.ai/scripts/detect_stack.py` 探测并把结果交人类确认，再写回画像并更新 `last_verified`。
 
 > 边界判据（内核 / 能力包怎么分）见 `.ai/references/packs.md`。简单说：能被 ≥2 个栈用到且与框架无关的东西在内核；只服务一个栈的在 pack。
+> 为什么"工具也要显式声明"：工具配置只能在项目根的固定路径生效（`.cursor/rules/`、`.workbuddy/skills/` …），多开一个工具就在项目根多留一份产物；显式声明是让项目根保持干净的唯一手段（见 `packs.md` 第 7.1 节）。
 
-### 0B 读 `model-profile.yml`（+ `.ai/model-catalog.yml`）—— 决定监督级别
+### 0B 读 `.ai/model-profile.yml`（+ `.ai/model-catalog.yml`）—— 决定监督级别
 
 车道回答"这个任务值得多强的流程"；监督级别回答"这个执行者值得多强的信任，人工必须介入到多深"。
 两者独立：Strict 验证 + OV0 是可能的。
@@ -42,7 +44,7 @@ last_verified: 2026-09-13
    - 存量代码改动（绝大多数）→ 必含 `change_minimality`、`instruction_adherence`
    - 需要验证（所有任务）→ 必含 `tool_loop`、`verification_rigor`
    - 写新代码 → 必含 `stack_correctness`
-2. **取轴评级**：按 `model-profile.yml` 中本 agent 块的 `rating_source` 决定来源——
+2. **取轴评级**：按 `.ai/model-profile.yml` 中本 agent 块的 `rating_source` 决定来源——
    `probe`（本项目探测，最高权威）/ `declaration`（人工声明）/ `none`（走 catalog 外部先验）。
    取不到按 `low`；来源为榜单且 `evidence_grade: self_reported` 时该轴**封顶 medium**。
    过期（`generated_at` 超出 `stale_after_days`）的 catalog 不用于提升信任。
@@ -150,10 +152,11 @@ task_router:
   architecture_impact: none | low | high
   open_spec: not_needed | optional | required
   verification_level: basic | standard | strict
-  packs: []                            # 本任务实际用到的能力包（取自 project-profile.yml 的 stacks）
+  packs: []                            # 本任务实际用到的能力包（取自 .ai/project-profile.yml 的 stacks）
+  tools: []                            # 本项目启用的 AI 工具（取自同文件的 tools；缺省＝全开）
   profile: ok | missing                # 画像是否存在；missing 时仅内核可用
-  # 第二条轴：执行者能力与监督级别（见 `.ai/references/model-capability.md`）
-  agent: "..."                         # 命中的 model-profile.yml agent 块（未命中写 unregistered）
+  # 第二条轴：执行者能力与监督级别（见 .ai/references/model-capability.md）
+  agent: "..."                         # 命中的 .ai/model-profile.yml agent 块（未命中写 unregistered）
   trust: high | medium | low           # = min(stressed_axes 的轴评级)
   stressed_axes: []                    # 本任务压测的轴；默认全部六条
   oversight: OV0 | OV1 | OV2 | OV3 | OV3+
@@ -210,7 +213,7 @@ task_router:
 - 需求歧义时，**优先检查 repository**；repository 能回答的不要问用户（见 `.ai/references/prompt-templates.md`）。
 - 任何车道都不得省略验证；`strict` 车道不得省略 Test sign-off / Security / Performance 门禁。
 - 命中 `AGENTS.md` stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更）时，无论哪条车道一律上报人类。
-- **监督级别不得自评**：`trust` 只能来自 `model-profile.yml` 的 `probe` / `declaration`，或 `.ai/model-catalog.yml` 的外部先验；模型自述不属于任何一级。
+- **监督级别不得自评**：`trust` 只能来自 `.ai/model-profile.yml` 的 `probe` / `declaration`，或 `.ai/model-catalog.yml` 的外部先验；模型自述不属于任何一级。
 - **棘轮单向**：监督级别可自动**升**（命中 incident），但**降**必须由人类显式操作 + 新探测证据。
 - **硬地板不可放宽**：人工审批 7 项与 stop condition 至少 OV2；可信度不能解锁不可逆操作。
 - **不得为降低监督级别而收窄 `stressed_axes`**；收窄必须给出理由。
@@ -219,9 +222,9 @@ task_router:
 
 - `.ai/references/verification-standard.md` — 三级验证与证据层级、DoD。
 - `.ai/references/model-capability.md` — 六轴能力、可信度算法、监督级别 OV0–OV3+、棘轮规则。
-- `model-profile.yml` / `.ai/model-catalog.yml` — 本地能力真源与外部先验目录。
+- `.ai/model-profile.yml` / `.ai/model-catalog.yml` — 本地能力真源与外部先验目录。
 - `.ai/references/anti-patterns.md` — 反模式与人工审批清单。
 - `.ai/references/prompt-templates.md` — 可复制的 Router / 标准 / 复杂任务 prompt。
 - `.ai/references/orchestration-contract.md` — Complex 车道的 brief / deliverable / role_signoff 契约。
-- `.agent/skills-generic/task-router/SKILL.md` — 本规范的可触发技能形态。
+- `.ai/skills/kernel/task-router/SKILL.md` — 本规范的可触发技能形态。
 - `AGENTS.md` — 角色模型、硬约束与 stop condition。

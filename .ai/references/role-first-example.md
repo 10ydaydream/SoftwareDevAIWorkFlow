@@ -1,7 +1,7 @@
 # 实例：以「登录流程」跑通 role-first 拆分
 配套文件：
 - `AGENTS.md` — 七类角色模型与跨工具角色约束（强制）。
-- `.agent/skills/android-orchestrator/SKILL.md` — role-first 路由表。
+- `.ai/skills/packs/android/android-orchestrator/SKILL.md` — role-first 路由表。
 - `.ai/references/orchestration-contract.md` — brief / deliverable / report 的 schema。
 
 ---
@@ -179,7 +179,7 @@ final_status: BLOCKED          # 安全门禁未过，整体阻塞，回流 desi
 ```
 
 ---
-- **子任务契约是纯 YAML/Markdown**：brief 与 deliverable 不依赖任何工具私有格式。无论子任务跑在 WorkBuddy、Claude Code、Codex、Cursor、Gemini 还是 Copilot，只要该 agent 加载了 `AGENTS.md` 与 `.agent/skills/*`，就能读懂并按 schema 返回。
+- **子任务契约是纯 YAML/Markdown**：brief 与 deliverable 不依赖任何工具私有格式。无论子任务跑在 WorkBuddy、Claude Code、Codex、Cursor、Gemini 还是 Copilot，只要该 agent 加载了 `AGENTS.md` 与 `.ai/skills/packs/android/*`，就能读懂并按 schema 返回。
 - **并行 vs 串行**：有 sub-agent 能力的工具（WorkBuddy / Claude Code / Codex）可把 T-001~T-005 真并行 spawn；无该能力的工具由单一 agent 按角色链**顺序扮演**（同一 agent 依次充当 dev → security → performance → test，每段都按对应 skill 的 SKILL.md 执行），门禁结论同样写进 `role_signoff`。
 
 ---

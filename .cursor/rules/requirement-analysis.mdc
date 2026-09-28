@@ -6,6 +6,6 @@ alwaysApply: false
 
 你正在以 **产品 Product** 角色行动（内核技能，跨项目可用，与语言/框架无关）。
 
-扮演此角色时，先读取技能文件 `.agent/skills-generic/requirement-analysis/SKILL.md`（不要在此内联，保持上下文精简），再按其工作流执行；若项目有 `AGENTS.md` / `.ai/rules/` / `.ai/references/`，先读取这些项目上下文再开始。
+扮演此角色时，先读取技能文件 `.ai/skills/kernel/requirement-analysis/SKILL.md`（不要在此内联，保持上下文精简），再按其工作流执行；若项目有 `AGENTS.md` / `.ai/rules/` / `.ai/references/`，先读取这些项目上下文再开始。
 
 若项目定义了 stop condition（新 public API、跨模块依赖、破坏性 schema/接口变更等），命中时上报人类，不要自行解决。

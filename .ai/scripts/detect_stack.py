@@ -23,12 +23,13 @@ Signal policy:
     never auto-enable a pack - extension counts are too easy to misread.
   - Evidence is deduplicated (one example per signal kind) so the output stays
     readable in large multi-module repos.
-  - Vendored third-party sources and AIWorkflow's own `.ai/` / `.agent/` machinery
-    are excluded from scanning.
+  - Vendored third-party sources and AIWorkflow's own machinery (`.ai/`, and the
+    bridge output dirs `.workbuddy/` / `.claude/` / `.cursor/`) are excluded from
+    scanning.
 
 This script is READ-ONLY: it never writes `project-profile.yml`. It only produces a
 suggestion for a human to confirm, then the confirmed result is written into
-`project-profile.yml` (`stacks`) with an updated `last_verified`.
+`.ai/project-profile.yml` (`stacks`) with an updated `last_verified`.
 
 Why human confirmation is required: guessing the stack from signals alone can be wrong
 (e.g. a repo with `package.json` may be a backend service, a web app, or both). The
@@ -36,9 +37,9 @@ profile is the single source of truth for which capability packs are loaded, so 
 be an explicit declaration - never inferred at runtime.
 
 Referenced by:
-    - .ai/references/packs.md       (Kernel & Packs)
-    - .ai/references/task-router.md (Step 0: read project profile)
-    - project-profile.yml           (stacks field)
+    - .ai/references/packs.md         (Kernel & Packs)
+    - .ai/references/task-router.md   (Step 0: read project profile)
+    - .ai/project-profile.yml         (stacks field)
 
 Keep it dependency-free (standard library only) so it runs in any environment.
 Mirrors the design of .ai/scripts/detect_arch.py.
@@ -60,7 +61,7 @@ IGNORE_DIRS = {
     # AIWorkflow 模板自身的机制目录：里面的脚本/配置不代表"项目技术栈"，
     # 否则模板仓库会被自己的 .ai/scripts/*.py 误判成 backend。
     # 注意：不能忽略 .github —— .github/workflows 是 cicd 的强信号。
-    ".ai", ".agent", ".workbuddy", ".claude", ".cursor",
+    ".ai", ".workbuddy", ".claude", ".cursor",
     # 三方 vendored 源码：不代表本项目技术栈（如 libs/opencv/.../thirdparty/opencv/*.hpp）
     "thirdparty", "third_party", "3rdparty",
 }
@@ -241,11 +242,11 @@ def main() -> None:
         print("suggested profile (low confidence - weak signals only):")
         print("  stacks: [%s]   # confirm before enabling" % ", ".join(candidates.keys()))
     else:
-        print("note: no known stack signal found. Fill `stacks` in project-profile.yml")
+        print("note: no known stack signal found. Fill `stacks` in .ai/project-profile.yml")
         print("      manually, or add a new capability pack if this is a new stack.")
 
     print("note: this script is read-only. Confirm the result, then write `stacks` into")
-    print("      project-profile.yml and update `last_verified` (see .ai/references/packs.md).")
+    print("      .ai/project-profile.yml and update `last_verified` (see .ai/references/packs.md).")
 
 
 if __name__ == "__main__":

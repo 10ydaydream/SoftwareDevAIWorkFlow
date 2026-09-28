@@ -1,6 +1,6 @@
 # Aider config — AIWorkflow (kernel + enabled packs)
 # 让 aider 始终读取规则与技能入口；角色技能在对话里用 @ 引用。
-# 生成范围由 project-profile.yml 的 `stacks` 决定。
+# 生成范围由 .ai/project-profile.yml 的 `stacks` / `tools` 决定。
 
 read:
   - AGENTS.md
@@ -10,25 +10,25 @@ read:
   - .ai/references/verification-standard.md
 
 # 触发某角色时，在对话中 @ 对应技能，例如：
-#   @.agent/skills/android-security/SKILL.md 评审本次改动的 security 门禁
+#   @.ai/skills/packs/android/android-security/SKILL.md 评审本次改动的 security 门禁
 # 角色 → 技能（Android 能力包）：
-#   产品 product        -> .agent/skills/android-requirements/SKILL.md
-#   架构 architecture   -> .agent/skills/android-architecture/SKILL.md
+#   产品 product        -> .ai/skills/packs/android/android-requirements/SKILL.md
+#   架构 architecture   -> .ai/skills/packs/android/android-architecture/SKILL.md
 #   开发 dev            -> android-feature-dev / android-ui-platform / android-data-network / android-refactor / android-bugfix
 #   测试 test           -> android-test-gen / android-e2e-acceptance
-#   发布 release        -> .agent/skills/android-quality-release/SKILL.md
-#   安全 security       -> .agent/skills/android-security/SKILL.md
-#   性能 performance    -> .agent/skills/android-performance/SKILL.md
-#   编排 orchestrator   -> .agent/skills/android-orchestrator/SKILL.md
+#   发布 release        -> .ai/skills/packs/android/android-quality-release/SKILL.md
+#   安全 security       -> .ai/skills/packs/android/android-security/SKILL.md
+#   性能 performance    -> .ai/skills/packs/android/android-performance/SKILL.md
+#   编排 orchestrator   -> .ai/skills/packs/android/android-orchestrator/SKILL.md
 
 # 内核技能 / Kernel Track（跨项目，与语言/框架无关）：
-#   编排 Task Router -> .agent/skills-generic/task-router/SKILL.md
-#   产品 Product -> .agent/skills-generic/requirement-analysis/SKILL.md
-#   产品 Product -> .agent/skills-generic/openspec/SKILL.md
-#   架构 Tech Lead -> .agent/skills-generic/task-breakdown/SKILL.md
-#   开发 Dev -> .agent/skills-generic/implementation/SKILL.md
-#   测试 Test -> .agent/skills-generic/testing/SKILL.md
-#   测试 Test -> .agent/skills-generic/review/SKILL.md
-#   开发 Dev -> .agent/skills-generic/debug/SKILL.md
-#   发布 DevOps -> .agent/skills-generic/release/SKILL.md
-#   知识 Knowledge -> .agent/skills-generic/learning/SKILL.md
+#   编排 Task Router -> .ai/skills/kernel/task-router/SKILL.md
+#   产品 Product -> .ai/skills/kernel/requirement-analysis/SKILL.md
+#   产品 Product -> .ai/skills/kernel/openspec/SKILL.md
+#   架构 Tech Lead -> .ai/skills/kernel/task-breakdown/SKILL.md
+#   开发 Dev -> .ai/skills/kernel/implementation/SKILL.md
+#   测试 Test -> .ai/skills/kernel/testing/SKILL.md
+#   测试 Test -> .ai/skills/kernel/review/SKILL.md
+#   开发 Dev -> .ai/skills/kernel/debug/SKILL.md
+#   发布 DevOps -> .ai/skills/kernel/release/SKILL.md
+#   知识 Knowledge -> .ai/skills/kernel/learning/SKILL.md

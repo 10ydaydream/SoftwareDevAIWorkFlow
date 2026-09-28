@@ -4,7 +4,11 @@ __pycache__/
 *.pyc
 *.log
 
-# 桥接生成清单（由 gen_bridges.py 维护，用于剪除已停用能力包的残留桥接）
+# 桥接生成清单（由 gen_bridges.py 维护，用于剪除已停用 pack / 工具 的残留桥接）
 .ai/bridges-manifest.json
 
-# 注：proposal-*.md 与 docs/proposals/*.md 属于架构决策留档，保持纳入版本管理（不忽略）
+# 注：以下内容属于"要入库的工作资产"，不要忽略：
+#   - .ai/                     工作流包本体（含 .ai/bridges/ 手写桥接源）
+#   - .ai/docs/proposals/*.md  架构决策留档（ADR）
+#   - 根目录各工具产物（.cursor/ .claude/ .workbuddy/ agents.toml ...）由其所属工具按需入库；
+#     若某工具在画像 tools 中被移除，重跑 gen_bridges.py 会剪除它，无需手工维护 .gitignore。

@@ -6,6 +6,6 @@ alwaysApply: true
 
 你正在以 AIWorkflow 七角色模型中的 **开发 Dev** 角色行动。
 
-扮演此角色时，先读取技能文件 `.agent/skills/android-feature-dev/SKILL.md`（不要在此内联，保持上下文精简；仅当任务需要该角色时才加载），再按其流程执行当前任务，并依据 `.ai/references/orchestration-contract.md` 的 deliverable 结构返回结果（当你的角色是 Test / Security / Performance 时，须含 `role_signoff` 门禁结论）。
+扮演此角色时，先读取技能文件 `.ai/skills/packs/android/android-feature-dev/SKILL.md`（不要在此内联，保持上下文精简；仅当任务需要该角色时才加载），再按其流程执行当前任务，并依据 `.ai/references/orchestration-contract.md` 的 deliverable 结构返回结果（当你的角色是 Test / Security / Performance 时，须含 `role_signoff` 门禁结论）。
 
 若命中 AGENTS.md 的 stop condition（新 public API、跨 feature 依赖、`:core:*` 下沉、schema/route/DI 变更），上报人类，不要自行解决。

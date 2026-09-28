@@ -25,19 +25,19 @@ alwaysApply: true
 
 ## 内核技能 / Kernel Track（跨项目，与语言/框架无关）
 
-下列技能位于 `.agent/skills-generic/`，适用于任意项目，流程与具体栈无关：
+下列技能位于 `.ai/skills/kernel/`，适用于任意项目，流程与具体栈无关：
 
 | 角色 | 内核技能 |
 |---|---|
-| 编排 Task Router | `.agent/skills-generic/task-router/SKILL.md` |
-| 产品 Product | `.agent/skills-generic/requirement-analysis/SKILL.md` |
-| 产品 Product | `.agent/skills-generic/openspec/SKILL.md` |
-| 架构 Tech Lead | `.agent/skills-generic/task-breakdown/SKILL.md` |
-| 开发 Dev | `.agent/skills-generic/implementation/SKILL.md` |
-| 测试 Test | `.agent/skills-generic/testing/SKILL.md` |
-| 测试 Test | `.agent/skills-generic/review/SKILL.md` |
-| 开发 Dev | `.agent/skills-generic/debug/SKILL.md` |
-| 发布 DevOps | `.agent/skills-generic/release/SKILL.md` |
-| 知识 Knowledge | `.agent/skills-generic/learning/SKILL.md` |
+| 编排 Task Router | `.ai/skills/kernel/task-router/SKILL.md` |
+| 产品 Product | `.ai/skills/kernel/requirement-analysis/SKILL.md` |
+| 产品 Product | `.ai/skills/kernel/openspec/SKILL.md` |
+| 架构 Tech Lead | `.ai/skills/kernel/task-breakdown/SKILL.md` |
+| 开发 Dev | `.ai/skills/kernel/implementation/SKILL.md` |
+| 测试 Test | `.ai/skills/kernel/testing/SKILL.md` |
+| 测试 Test | `.ai/skills/kernel/review/SKILL.md` |
+| 开发 Dev | `.ai/skills/kernel/debug/SKILL.md` |
+| 发布 DevOps | `.ai/skills/kernel/release/SKILL.md` |
+| 知识 Knowledge | `.ai/skills/kernel/learning/SKILL.md` |
 
 内核技能链：`task-router` → `requirement-analysis` → `openspec` → `task-breakdown` → `implementation` → `testing` → `review` → `release` → `learning`。

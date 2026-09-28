@@ -1,0 +1,44 @@
+# 项目画像 / Project Profile
+#
+# 作用：声明本项目启用哪些技术栈（= 加载哪些「能力包」）与哪些 AI 工具
+#       （= 生成哪些桥接文件），是条件加载的唯一开关。
+# 规则与判据见 .ai/references/packs.md。
+#
+# 用法：
+#   1. 把 .ai/ 复制到目标项目仓库根（这是唯一的复制单元）。
+#   2. 用 .ai/scripts/detect_stack.py 探测技术栈信号，人工确认后填入 stacks。
+#   3. 按实际使用的工具填 tools（只填用到的，别全开——这是项目根保持干净的关键）。
+#   4. 事实变化后更新 last_verified，并重跑 .ai/scripts/gen_bridges.py。
+#
+# 注意：只支持最小 YAML 子集（顶层键值 / 行内列表 / 一层嵌套），不要用锚点或多行字符串。
+
+profile_version: 2
+
+# 启用的技术栈。内核（.ai/skills/kernel/ + .ai/rules/ + .ai/references/）始终加载，
+# 此处只声明需要哪些能力包。多栈项目示例：stacks: [android, backend]
+stacks: [android]
+
+# 启用的 AI 工具：只生成这里列出的工具桥接，其余一律不生成（并剪除历史残留）。
+# 可用 id：workbuddy | cursor | claude | codex | windsurf | aider | copilot | gemini
+# 留空/删除本行 = 全部启用（模板仓库 / 演示用；真实项目不建议）。
+#
+# 各工具在仓库根产生的文件：
+#   workbuddy -> .workbuddy/skills/          cursor  -> .cursor/rules/
+#   claude    -> .claude/commands/ + CLAUDE.md   codex -> agents.toml
+#   windsurf  -> .windsurfrules              aider   -> .aider.conf.yml
+#   copilot   -> .github/copilot-instructions.md  gemini -> GEMINI.md
+#
+# 只用一个工具时的效果（根目录最干净）：.ai/ + AGENTS.md + 该工具的产物。
+tools: [workbuddy, cursor, claude, codex, windsurf, aider, copilot, gemini]
+
+# 内核技能真源位置（通常不用改）
+kernel_skills_dir: .ai/skills/kernel
+
+# 能力包目录映射：默认约定即 .ai/skills/packs/<stack>/，符合约定时**不需要**登记。
+# 只有目录名不符合约定的历史 pack 才在这里覆盖，例如：
+# pack_dirs:
+#   legacystack: vendor/legacy-skills
+pack_dirs: {}
+
+# 画像校准时间：项目事实（技术栈、模块、契约）变化后必须更新
+last_verified: 2026-09-28
