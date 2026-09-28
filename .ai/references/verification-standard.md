@@ -58,7 +58,7 @@ Agent Reasoning           ← 最不可信，不能单独作为证据
 [ ] Build passed
 [ ] No obvious regression
 [ ] Diff reviewed
-[ ] Documentation updated if needed   # 含 .ai/references/* 与 specs/
+[ ] Documentation updated if needed   # 含 .ai/references/* 与 .ai/specs/
 [ ] Verification evidence available   # 可复现的命令与输出
 ```
 

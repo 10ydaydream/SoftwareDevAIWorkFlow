@@ -17,7 +17,7 @@ role: knowledge
 
 1. **识别可沉淀内容**：关键决策与理由（ADR）、解决方案、踩坑、约定补充。
 2. **更新事实层**：项目地图、API 契约、约定、模块边界（如 `.ai/references/` 体系）。
-3. **存档规格**：把本次 `openspec/<feature>/` 或 `specs/<feature>/` 作为可检索事实留存。
+3. **存档规格**：把本次 `.ai/openspec/<feature>/` 或 `.ai/specs/<feature>/` 作为可检索事实留存。
 4. **记录经验教训**：什么有效、什么无效、下次如何更快。
 
 ## 输入

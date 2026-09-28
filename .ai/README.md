@@ -54,6 +54,7 @@ python .ai/scripts/gen_bridges.py
 │   └── cursor/*.mdc                 # Cursor 手写规则
 ├── scripts/                # detect_stack / detect_arch / gen_bridges / model_sync / zh_primary
 ├── openspec/template/      # 8 个规格模板（context/proposal/design/api/data-model/test-plan/tasks/review）
+├── specs/<feature>/        # ★ 运行时生成（android-requirements）；内核等价路径为 openspec/<feature>/
 ├── model-sources.yml       # 外部榜单登记 + 榜单指标 → 能力轴折算表
 ├── model-benchmarks.local.yml  # 离线/内网手工基准覆盖
 ├── model-catalog.yml       # 自动生成的榜单先验（勿手工编辑）

@@ -35,7 +35,7 @@ role: product
 
 ## 输出
 
-- `openspec/<feature>/` 下的一组规格文件（或项目约定的 `specs/<feature>/`）。
+- `.ai/openspec/<feature>/` 下的一组规格文件（或项目约定的 `.ai/specs/<feature>/`）。
 
 ## 硬约束
 

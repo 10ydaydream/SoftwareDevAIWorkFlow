@@ -1,6 +1,6 @@
 # Handoff 交接模板
 
-任务**未完成**、被阻塞、或需要换上下文 / 换 agent / 换工具继续时，使用本模板生成 `Handoff.md`（放在任务工作目录或 `specs/<feature>/` 下）。
+任务**未完成**、被阻塞、或需要换上下文 / 换 agent / 换工具继续时，使用本模板生成 `Handoff.md`（放在任务工作目录或 `.ai/specs/<feature>/` 下）。
 
 目的：让下一个 agent 快速恢复 context，不必重读全部历史对话。
 
@@ -18,7 +18,7 @@
 # Handoff
 
 ## Goal
-{本任务的目标与验收标准（引用 specs/<feature>/ 或 issue）}
+{本任务的目标与验收标准（引用 .ai/specs/<feature>/ 或 issue）}
 
 ## Completed
 - {已完成的部分，含产物路径}

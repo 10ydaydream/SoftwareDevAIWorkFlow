@@ -27,8 +27,8 @@ constraints:
   - 遵循 AGENTS.md 硬约束与 project-rules.md
   - 不新增 public symbol（除非先确认）
 context_refs:
-  - specs/login-flow/requirements.md
-  - specs/login-flow/design.md
+  - .ai/specs/login-flow/requirements.md
+  - .ai/specs/login-flow/design.md
 stop_conditions:               # 命中即停止并上报，不自行决定
   - 新增 public API
   - 新增跨 feature 依赖

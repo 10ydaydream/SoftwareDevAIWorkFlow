@@ -19,7 +19,7 @@ Use this skill as the verification gate for user-facing or cross-module Android 
 3. Agent 自查结果；选择器错了就自纠并重跑；通过后在 CI 中保存为**永久测试**。
 
 ## 工作流
-1. 读取 `specs/<feature>/requirements.md`（或任务验收标准）与 `tasks.md`。
+1. 读取 `.ai/specs/<feature>/requirements.md`（或任务验收标准）与 `tasks.md`。
 2. 映射：每条 acceptance criterion（EARS/Given-When-Then）→ 至少一个测试用例；缺口标红。
 3. 选层：核心旅程用 Espresso/Maestro；OEM 碎片化用设备云；视觉用 Maestro visual；性能用 Profiler。
 4. 优先复用项目既有 fakes/fixtures/rules/断言风格（见 `android-test-gen`）。

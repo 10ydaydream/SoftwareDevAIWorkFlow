@@ -103,6 +103,7 @@
 ├── rules/ references/ checklists/ prompts/
 ├── scripts/                 # detect_stack / detect_arch / gen_bridges / model_sync / zh_primary
 ├── openspec/template/       # 规格模板
+├── specs/<feature>/         # ★ 运行时生成（android-requirements）；内核等价路径为 openspec/<feature>/
 └── docs/                    # 使用教程、方法论文档、proposals/（ADR）
 ```
 

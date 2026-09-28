@@ -69,5 +69,5 @@ Final status:
 ## 本仓库实例（中文导读）
 
 - 已实例化为可直接复制使用的目录：`.ai/openspec/template/`（含 8 个带占位符的模板文件）。
-- Android 项目的实际规格存放约定见 `android-requirements` 技能：`specs/<feature>/`（brief/requirements/design/tasks/traceability）。
+- Android 项目的实际规格存放约定见 `android-requirements` 技能：`.ai/specs/<feature>/`（brief/requirements/design/tasks/traceability）。
 - 通用流程：先跑 `requirement-analysis` 或 `openspec` 技能产出上述工件，再交给 `task-breakdown` / `implementation` 消费。

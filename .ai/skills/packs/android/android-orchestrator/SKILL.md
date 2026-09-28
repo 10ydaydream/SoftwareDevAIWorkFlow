@@ -10,7 +10,7 @@ role: orchestrator
 - 它是**编排层**：以 **role-first** 把大任务拆分——先按七类资深角色（产品、架构、开发、测试、发布、安全、性能）切分，再为每类角色选对应专家技能——把范围明确的子任务派发给正确的 角色+技能（可在 sub-agent / 独立上下文 / 不同 AI 工具中运行），并在一道验证门禁后汇总结果，强制 Test sign-off 与安全/性能门禁。
 - 它**工具无关**。任何能读取 `AGENTS.md` 的 AI 编码工具都能充当编排层或子 agent。若有多个工具可用，推理重的子任务（需求、架构、复杂 bug）用最强模型，样板/测试脚手架/文档用更快或更便宜的模型（见 README「模型选择建议」）。
 1. **加载上下文。** 阅读 `AGENTS.md`、`.ai/rules/`、相关 `.ai/references/`，以及 `.ai/references/orchestration-contract.md`。
-2. **Phase 0 — 范围与规格（若未给定）。** 任何非平凡任务先跑 `android-requirements`（或接受既有规格）。产出/确认 `specs/<feature>/requirements.md`（+ `design.md`、`tasks.md`）。规格的验收标准明确前不要拆分。
+2. **Phase 0 — 范围与规格（若未给定）。** 任何非平凡任务先跑 `android-requirements`（或接受既有规格）。产出/确认 `.ai/specs/<feature>/requirements.md`（+ `design.md`、`tasks.md`）。规格的验收标准明确前不要拆分。
 3. **Phase 1 — 拆分（role-first）。** 把规格拆成原子子任务。**先给每个子任务定 `role`**（七类角色之一），再为该角色选专家技能（见 角色→技能 路由表）。每个子任务范围有限（模块/文件）、验收标准明确（优先 EARS）、约束与上下文引用已列出。遵循角色链与依赖（开发等产品在+架构；测试等开发；安全/性能可并行）。拆分规则与角色链见 `.ai/references/orchestration-contract.md`。
 4. **Phase 2 — 派发。** 每个子任务按契约 schema 组装一份 **sub-task brief**，交给对应的专家技能（在 sub-agent / 独立上下文 / 最合适的 AI 工具中执行）。每个子 agent 必须返回 **sub-agent deliverable** 结构，而非自由文本。
 5. **Phase 3 — 汇总。** 收集各子 agent 的 deliverable。集中做跨面检查：PBF / module-map 违规、新增 public 符号 / 跨 feature 依赖 / `:core:*` 下沉（按 `AGENTS.md` stop condition 上报）、混淆 `@Keep` 影响、子 agent 间重复工作。合并为一份 **orchestration report**。

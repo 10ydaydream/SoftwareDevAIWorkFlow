@@ -79,7 +79,7 @@ docs/
 | `AGENTS.md` | `AGENTS.md`（Android）/ `.ai/AGENTS.generic-template.md`（通用填空） | 规则总入口 |
 | `Rules` | `.ai/rules/` + 各工具入口（`.cursor/`、`.github/`、`CLAUDE.md`、`GEMINI.md`、`.windsurfrules`、`.aider.conf.yml`） | 约束层 |
 | `Skills` | `.ai/skills/kernel/`（内核真源）+ `.ai/skills/packs/<stack>/`（能力包真源，android 已就位）+ `.ai/bridges/workbuddy/`（薄壳源） | 可复用任务流程层 |
-| `OpenSpec` | `.ai/openspec/template/`（模板）+ 项目内 `specs/<feature>/`（实例） | 规格驱动真相来源 |
+| `OpenSpec` | `.ai/openspec/template/`（模板）+ `.ai/specs/<feature>/`（Android 实例）/ `.ai/openspec/<feature>/`（内核实例） | 规格驱动真相来源 |
 | `docs/` | `README.md`、`.ai/README.md`、`.ai/docs/使用教程.md`、本文件、方法论文档 | 说明文档 |
 
 桥接文件（由 `.ai/scripts/gen_bridges.py` 按画像的 `tools` 生成，改技能或改画像后重跑刷新）：

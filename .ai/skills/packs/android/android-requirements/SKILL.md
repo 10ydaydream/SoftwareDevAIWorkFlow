@@ -28,7 +28,7 @@ Use this skill before implementation of any non-trivial feature, epic, or cross-
 ## 工件结构
 
 ```text
-specs/
+.ai/specs/
   <feature>/
     brief.md          # 产品意图 + 范围
     requirements.md   # 结构化需求 + EARS 验收标准

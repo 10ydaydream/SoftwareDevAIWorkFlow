@@ -183,7 +183,7 @@ task_router:
 - 改 typo、改颜色、修明显的 null pointer、改 log 文案。
 
 > 对应反模式：**所有任务都写 OpenSpec**（文档开销、低 ROI）。详见 `.ai/references/anti-patterns.md`。
-> android 能力包的等价物：`android-requirements` 产出 `specs/<feature>/`；内核的等价物：`openspec` 产出 `openspec/<feature>/`。
+> android 能力包的等价物：`android-requirements` 产出 `.ai/specs/<feature>/`；内核的等价物：`openspec` 产出 `.ai/openspec/<feature>/`。
 
 ## 7. 分流示例
 

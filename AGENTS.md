@@ -9,8 +9,8 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 5. 与现有项目风格保持一致
 ## 角色与职责
 ### 角色边界与权威
-| 产品 Product | 把模糊输入转成可测规格，定义"完成" | `specs/<f>/requirements.md`（EARS 验收标准）、需求→模块→测试 追溯矩阵 | **唯一可定义 done 的角色** |
-| 架构 Tech Lead | 设计、模块边界、技术选型、依赖方向 | `specs/<f>/design.md`、module-map 更新 | 模块边界 / 跨 feature 依赖的最终裁决 |
+| 产品 Product | 把模糊输入转成可测规格，定义"完成" | `.ai/specs/<f>/requirements.md`（EARS 验收标准）、需求→模块→测试 追溯矩阵 | **唯一可定义 done 的角色** |
+| 架构 Tech Lead | 设计、模块边界、技术选型、依赖方向 | `.ai/specs/<f>/design.md`、module-map 更新 | 模块边界 / 跨 feature 依赖的最终裁决 |
 | 开发 Dev | 按 spec 实现，遵循 PBF 与项目约定 | 代码、单元/局部测试 | 实现方式自决，但须遵守 stop conditions |
 | 测试 Test | 设计测试、执行验证、独立签收质量 | 测试套件、`test_signoff` | **质量否决权**：未签收不得视为 done |
 | 发布 DevOps | 构建、CI/CD、发布、灰度、回滚预案 | 可发布产物、流水线配置 | 发布节奏与回滚决策 |

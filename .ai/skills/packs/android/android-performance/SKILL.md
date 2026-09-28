@@ -16,7 +16,7 @@ Use this skill for startup/jank/memory/battery/network regressions, before/after
 - 发布前性能门禁（Phase 5 或按需）。
 
 ## 工作流
-1. **Budget first.** 与产品/架构确认预算（冷启动 < X ms、滚动 ≥ 60fps、内存峰值 < Y MB、APK/方法数限制等），写入/更新 `specs/<feature>/` 或参考文档。
+1. **Budget first.** 与产品/架构确认预算（冷启动 < X ms、滚动 ≥ 60fps、内存峰值 < Y MB、APK/方法数限制等），写入/更新 `.ai/specs/<feature>/` 或参考文档。
 2. **Measure.** 在真机/模拟器（优先真机）用 Android Profiler / Perfetto 采集：CPU、内存、电量、网络；frame timing 看 jank/掉帧。
 3. **Benchmark.** 用 Jetpack Microbenchmark（小函数/UI 片段）与 Macrobenchmark（启动、滚动、动画）建立基线；生成并集成 Baseline Profile（R8 + Dex 布局 + 预编译）。
 4. **Leak & stability.** 用 LeakCanary / StrictMode 查内存泄漏与主线程违规；检查 ANR（主线程阻塞、锁竞争、过大初始化）。
@@ -34,7 +34,7 @@ metrics:
   memory_peak_mb: 180
 blockers:
   - "滚动帧率 58fps 低于预算 60fps（Macrobenchmark 实测）"
-baseline_updated: specs/<feature>/performance-budget.md
+baseline_updated: .ai/specs/<feature>/performance-budget.md
 ```
 
 ## 参考

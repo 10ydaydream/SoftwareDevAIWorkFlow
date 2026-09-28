@@ -16,5 +16,5 @@
 
 ## Links / 关联
 - PRD / Issue / 设计稿链接
-- 相关规格：`openspec/<other-feature>/`
+- 相关规格：`.ai/openspec/<other-feature>/`
 - 决策记录（ADR）

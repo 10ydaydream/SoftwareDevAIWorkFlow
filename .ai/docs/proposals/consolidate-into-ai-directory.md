@@ -137,3 +137,28 @@ python -m py_compile .ai/scripts/detect_stack.py .ai/scripts/gen_bridges.py .ai/
 - **`.ai/` 变重**：单一目录承载了全部资产，体量集中。可接受——它本来就是版本化的工程资产，而且"一个目录"是复制安全性的前提。
 - **根目录出现"产物目录"**：`.cursor/` `.workbuddy/` 等现在是产物，**不能直接编辑**。已写入 `AGENTS.md`、`.ai/README.md`、`packs.md` 第五个坑、使用教程 17.6；这类纪律性约束需要持续靠文档和评审维持，没有机制能强制。
 - **`tools` 缺省＝全开**是为了向后兼容与模板仓库演示。真实项目若忘记收窄，就退化回"项目根被塞满"的旧问题——只能靠文档引导，不在脚本层强制（强制会让模板仓库自己无法全量生成）。
+
+## 6. 追加：规格产出目录一并收进 `.ai/`
+
+初版收口只搬了"模板资产"，**运行时产出**仍落在项目根：内核 `openspec` 技能写 `openspec/<feature>/`、Android 能力包 `android-requirements` 写 `specs/<feature>/`。这两者与"项目根只留工具强制路径"直接冲突——接入后第一次跑需求分析，根目录就多出一个 `specs/`。
+
+### 6.1 决策
+
+| 旧位置（运行时产出） | 新位置 |
+| --- | --- |
+| `openspec/<feature>/`（内核 `openspec` 技能） | `.ai/openspec/<feature>/` |
+| `specs/<feature>/`（Android `android-requirements` 技能） | `.ai/specs/<feature>/` |
+
+两条路径**保留各自的名称**（不改名为同一个），理由：`openspec/` 与 `specs/` 的字段集不同（前者是 proposal/design/api/data-model/specs/test-plan/tasks/review，后者是 brief/requirements/design/tasks/traceability），共用目录名会掩盖这个差异。代价是"同一概念两条路径"，已在 `.ai/docs/使用教程.md` 第 10 节写明：**同一项目内保持一致**，要让两者共用规格根则统一改成 `.ai/openspec/<feature>/`（需同步改 `android-requirements` SKILL 与 `orchestration-contract.md`）。
+
+`.ai/specs/standards/`（可选的项目级约定 constitution / steering）也随之进入 `.ai/`，项目根不再需要任何自定义目录。
+
+### 6.2 为什么不能只改一半
+
+只改内核路径、留着 `specs/` 在根，等于"按模板主用途（Android）接入时根目录仍被污染"——收口目标对主场景失效。反过来只改 Android 路径同样不成立，因为非 Android 项目走内核链。
+
+### 6.3 连带影响
+
+- 规格随 `.ai/` 一起复制：新项目从模板复制 `.ai/` 时，会带上模板仓库自己的 `.ai/specs/<feature>/`。这是**已知副作用**，与 `.ai/model-profile.yml`（执行者档案同样是项目级状态）一致——接入后按需清理即可，不做自动化。
+- 涉及文件：技能真源 `kernel/openspec`、`kernel/learning`、`packs/android/{android-requirements,android-orchestrator,android-e2e-acceptance,android-performance}`；参考层 `task-router`、`orchestration-contract`、`role-first-example`、`handoff-template`、`prompt-templates`、`verification-standard`、`openspec/template/context`；入口 `AGENTS.md`、`README.md`、`.ai/README.md`、`.ai/docs/**`。
+

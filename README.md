@@ -89,6 +89,7 @@ AIWorkflow/
 │   │   ├── gen_bridges.py          # ★ 按 stacks + tools 生成桥接 + 剪除出范围的残留
 │   │   └── zh_primary.py           # 中文优先校验
 │   ├── openspec/template/          # 8 个规格模板（context/proposal/design/api/data-model/test-plan/tasks/review）
+│   ├── specs/<feature>/            # ★ 运行时生成（android-requirements）；内核等价路径为 openspec/<feature>/
 │   ├── model-sources.yml           # 榜单源登记 + 榜单指标 → 能力轴折算表
 │   ├── model-benchmarks.local.yml  # 离线 / 手工基准覆盖（内网可用）
 │   ├── model-catalog.yml           # ★ 自动生成：外部榜单先验目录（7 天周期刷新，勿手工编辑）
@@ -149,7 +150,7 @@ task-router → requirement-analysis → openspec → task-breakdown → impleme
 ### 提效要点
 
 1. **复用而非重写**：内核技能与 Android 技能共享同一调度入口与桥接机制，新增一种项目类型只需补"能力包"，不必重建整套流程。
-2. **规格即真相**：所有实现先有 `openspec/` 或 `specs/<feature>/`，避免 AI 直接由需求跳到代码。
+2. **规格即真相**：所有实现先有 `.ai/openspec/<feature>/` 或 `.ai/specs/<feature>/`，避免 AI 直接由需求跳到代码。
 3. **一处维护**：技能真源只在 `.ai/skills/**`，薄壳与各工具桥接由脚本产出，避免多份内容漂移。
 
 ## 任务分流：先定流程强度，再动手 / Task Router
@@ -205,7 +206,7 @@ python .ai/scripts/gen_bridges.py
 
 推荐以编排模式跑完整开发流程（需求 → 设计 → 实现 → 验证 → 交付），大任务由 `android-orchestrator` 主 agent 统一编排。**进入编排前先跑 `task-router` 分流**：Simple / Normal 走轻量车道，不进入以下编排；只有 Complex 才继续。
 
-0. **需求与规格（android-requirements）**：把 PRD/截图/Figma/用户故事等多模态输入，整理为 `specs/<feature>/` 下的 brief → requirements（EARS 验收标准）→ design → tasks，并生成 需求→模块→测试 追溯矩阵。这是所有后续子任务的真相来源。
+0. **需求与规格（android-requirements）**：把 PRD/截图/Figma/用户故事等多模态输入，整理为 `.ai/specs/<feature>/` 下的 brief → requirements（EARS 验收标准）→ design → tasks，并生成 需求→模块→测试 追溯矩阵。这是所有后续子任务的真相来源。
 1. **编排与拆分（android-orchestrator）**：大任务按「先定角色、再定技能」（role-first）拆为原子子任务，每个子任务带 `role` 字段，派发给对应资深角色的最合适 specialist skill / 子 agent，携带 scope + 验收标准 + 约束 + 上下文引用（契约见 `.ai/references/orchestration-contract.md`）。
 2. **上下文加载**：子 agent 必须先阅读 `AGENTS.md`、相关 `rules`、`references` 和目标模块代码，再开始设计。
 3. **技术设计**：子 agent 输出简短实现计划，列出预计修改文件，并说明模块边界、依赖或业务风险。
@@ -214,7 +215,7 @@ python .ai/scripts/gen_bridges.py
 6. **验证执行（android-e2e-acceptance）**：分层验证——单元/Robolectric、集成、功能/E2E（Espresso/Maestro）、真机/设备云（Firebase Test Lab Robo、BrowserStack 等）、视觉回归、性能（Android Profiler）；涉及设备能力补充真机/模拟器验证；每条验收标准映射到测试。
 7. **汇总与门禁（android-orchestrator）**：主 agent 聚合子 agent deliverable，中心化检查 PBF/module-map 违规、混淆 `@Keep`、重复实现，按门禁清单核对；任一未过则回到 spec/design。
 8. **PR 交付**：AI 按 `.ai/checklists/pr-review.md` 生成变更摘要、测试证据、风险和回滚说明。
-9. **知识沉淀**：当实现改变项目事实时，更新 `module-map.md`、`api-contracts.md`、`conventions.md`，以及新增的 `specs/<feature>/`。
+9. **知识沉淀**：当实现改变项目事实时，更新 `module-map.md`、`api-contracts.md`、`conventions.md`，以及新增的 `.ai/specs/<feature>/`。
 
 ## AI 提供商适配
 
@@ -263,7 +264,7 @@ python .ai/scripts/gen_bridges.py
 本模板默认"同一份项目知识，多种 AI 工具读取"。在 2026 的主流用法里，这进一步升级为"可协同、可编排"：
 
 - **编排层**：`android-orchestrator` 作为主 agent，把大型/跨模块/跨 feature 任务拆为原子子任务，按契约（`.ai/references/orchestration-contract.md`）派发给各 specialist skill，再汇总成统一报告与门禁结论。
-- **需求先行**：先用 `android-requirements` 产出规格驱动的 `specs/<feature>/`（brief/requirements/design/tasks/traceability），作为所有子任务的真相来源与"完成"定义。
+- **需求先行**：先用 `android-requirements` 产出规格驱动的 `.ai/specs/<feature>/`（brief/requirements/design/tasks/traceability），作为所有子任务的真相来源与"完成"定义。
 - **端到端验证**：`android-e2e-acceptance` 提供分层测试策略与 agentic QA 闭环（Maestro MCP / Appium MCP 在模拟器上自写自跑自纠，Firebase Test Lab Robo 做发布前广覆盖），把每条验收标准映射到测试。
 - **多工具各司其职**：同一份 `AGENTS.md` + `.ai/` 被不同工具读取；编排时按子任务难度选模型，但产物（spec、deliverable、报告）格式统一，可跨工具汇总。
 - **七类资深角色**：编排按「产品 → 架构 → 开发 → 测试 →（发布 / 安全 / 性能）」的协作链拆分与签收。测试独立签收质量（质量否决权），安全与性能设门禁（高危 / 超预算一票否决）。
@@ -319,7 +320,7 @@ python .ai/scripts/gen_bridges.py
 
 - 复制 `.ai/AGENTS.generic-template.md` 并改名为 `AGENTS.md`，把 `[TBD]` 替换为项目真实信息（技术栈、构建、测试、部署、架构规则）。
 - 把 `.ai/project-profile.yml` 的 `stacks` 改为目标栈（如 `[backend]`），`tools` 填实际使用的工具。
-- 复制 `.ai/openspec/template/` 到目标仓库（可改名 `openspec/` 或 `specs/`），作为规格起点。
+- 规格以 `.ai/openspec/template/` 为模板就地实例化到 `.ai/openspec/<feature>/`（内核路径）或 `.ai/specs/<feature>/`（android 路径），**不再需要往项目根复制规格目录**。
 - 桥接由 `gen_bridges.py` 按新画像重新生成，无需手工搬运。
 - 推荐技能链：`task-router → requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning`。
 - 该栈若还没有 pack，按 `.ai/references/packs.md` 第 8 节的九步新建 `.ai/skills/packs/<stack>/`。
@@ -362,7 +363,7 @@ python .ai/scripts/model_sync.py --offline  # 内网 / 离线：只用 .ai/model
 
 本目录沉淀**已落地**的架构与流程决策，作为后续 AI 任务与人工 Review 的权威依据（避免决策散落在一次性聊天里）。当前记录：
 
-- [把工作流收进 `.ai/` 单一复制单元 + 工具开关](.ai/docs/proposals/consolidate-into-ai-directory.md)：`.agent/skills-generic/` → `.ai/skills/kernel/`、`.agent/skills*/` → `.ai/skills/packs/<stack>/`，画像 / ADR / 教程 / 规格模板 / 方法论文档一并入 `.ai/`，`.agent/` 与根级 `docs/`、`openspec/` 不再存在；新增画像字段 `tools`（缺省＝全开），`gen_bridges.py` 只生成启用工具的桥接并剪除出范围的残留（含空目录）；手写桥接（WorkBuddy 薄壳、Cursor 手写规则）真源移入 `.ai/bridges/`，根目录产物一律由脚本产出。目标：复制 `.ai/` 即接入，项目根只留工具强制路径。
+- [把工作流收进 `.ai/` 单一复制单元 + 工具开关](.ai/docs/proposals/consolidate-into-ai-directory.md)：`.agent/skills-generic/` → `.ai/skills/kernel/`、`.agent/skills*/` → `.ai/skills/packs/<stack>/`，画像 / ADR / 教程 / 规格模板 / 方法论文档一并入 `.ai/`，`.agent/` 与根级 `docs/`、`openspec/` 不再存在；新增画像字段 `tools`（缺省＝全开），`gen_bridges.py` 只生成启用工具的桥接并剪除出范围的残留（含空目录）；手写桥接（WorkBuddy 薄壳、Cursor 手写规则）真源移入 `.ai/bridges/`，根目录产物一律由脚本产出。目标：复制 `.ai/` 即接入，项目根只留工具强制路径。后续追加（同文 §6）：**运行时产出也收进 `.ai/`**——内核 `openspec/<feature>/` → `.ai/openspec/<feature>/`、Android `specs/<feature>/` → `.ai/specs/<feature>/`，避免接入后第一次跑需求分析就在项目根冒出规格目录。
 - [MVI 设为默认范式 + 架构自动检测](.ai/docs/proposals/mvi-auto-adapter.md)：模块化（PBF）已达标的前提下，把 **MVI 提升为首选范式**（MVVM 兜底），用 `Intent / Processor / Reducer / Effect` 落地"极致单一职责"；新增 `.ai/scripts/detect_arch.py` 按"显式声明 > 源码信号 > 绿地默认 MVI"自动判定项目范式，结果落档 `project-rules.md` 的 `Architecture style = detected:MVI|MVVM`，后续会话直接读取、不重复检测。MVI / MVVM 双模**共享** PBF 模块化、门禁与 stop conditions，仅状态层契约切换；已稳定的 MVVM 老项目不强制重写。
 - [引入 Task Router 与风险驱动工作流](.ai/docs/proposals/task-router-and-risk-driven-workflow.md)：在七角色编排**之前**补一层**入口分流**——动手前先判 Simple / Normal / Complex、定验证级别（Basic / Standard / Strict）与是否需要 OpenSpec，避免"简单任务过度流程化、复杂任务漏验证"。同时补入证据层级（`Reasoning ≠ Evidence`）、Definition of Done、反模式清单、运行环境层人工审批清单与 Handoff 交接模板；不改既有技能层与三道门禁。
 - [全栈扩展采用「内核 + 能力包」组合式](.ai/docs/proposals/full-stack-composable-workflow.md)：把流程扩到 Android 之外时**不分叉 N 份模板**，而是"1 内核 + N 能力包 + 每项目一份薄画像"。判据：能被 ≥2 个栈用到且与框架无关 → 内核；只服务一个栈 → pack（`.ai/skills/packs/<stack>/`）。新增画像（`stacks` 为加载开关）、`.ai/scripts/detect_stack.py`（探测，只读）、`gen_bridges.py`（按画像条件生成 + 剪除停用 pack 的残留桥接），Task Router 增加"读画像 → 定 pack"第 0 步。下一个能力包：`web`。

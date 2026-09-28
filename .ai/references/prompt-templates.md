@@ -57,7 +57,7 @@ Task: {task}
 请以 android-orchestrator 作为主 agent，使用完整 engineering workflow：
 
 1. Repository exploration（Progressive Disclosure，不要一上来扫全仓）
-2. Requirement analysis（先跑 android-requirements，产出 specs/<feature>/）
+2. Requirement analysis（先跑 android-requirements，产出 .ai/specs/<feature>/）
 3. Identify ambiguity（歧义先澄清）
 4. Design（模块边界、依赖方向、风险）
 5. Implementation plan（role-first 拆分：一子任务=一角色=一技能）

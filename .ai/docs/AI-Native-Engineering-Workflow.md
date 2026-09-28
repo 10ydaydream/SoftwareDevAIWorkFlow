@@ -125,13 +125,13 @@ Build an AI engineering system where AI acts as:
 | --- | --- | --- |
 | 0 任务分流 | `task-router`（Simple / Normal / Complex + 验证级别） | `task-router` (.ai/skills/kernel) |
 | 1 需求分析 | `android-requirements` (.ai/skills/packs/android) | `requirement-analysis` (.ai/skills/kernel) |
-| 2 规格设计 | `specs/<feature>/` (brief/requirements/design/tasks/traceability) | `openspec/` + `.ai/openspec/template/` |
+| 2 规格设计 | `.ai/specs/<feature>/` (brief/requirements/design/tasks/traceability) | `.ai/openspec/<feature>/` + `.ai/openspec/template/` |
 | 3 任务拆分 | `android-orchestrator` (role-first) | `task-breakdown` (.ai/skills/kernel) |
 | 4 实现 | `android-feature-dev` / `ui-platform` / `data-network` / `refactor` / `bugfix` | `implementation` |
 | 5 验证 | `android-test-gen` / `android-e2e-acceptance` | `testing` |
 | 6 评审 | `android-architecture` / `android-security` / `android-performance` | `review` |
 | 7 交付 | `android-quality-release` | `release` |
-| 8 知识沉淀 | `.ai/references/` 更新 + `specs/<feature>/` 存档 | `learning` |
+| 8 知识沉淀 | `.ai/references/` 更新 + `.ai/specs/<feature>/` 存档 | `learning` |
 
 - 内核技能真源：`.ai/skills/kernel/`（跨项目、与语言/框架无关，始终加载）。
 - OpenSpec 标准模板：`.ai/openspec/template/`（`.ai/docs/OpenSpec-Feature-Template.md` 的实例化）。

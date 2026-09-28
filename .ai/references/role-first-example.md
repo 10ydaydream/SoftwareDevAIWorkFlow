@@ -38,8 +38,8 @@ scope:
   feature_root: feature/auth
   files_to_read:
     - .ai/references/module-map.md
-    - specs/login-flow/requirements.md
-    - specs/login-flow/design.md
+    - .ai/specs/login-flow/requirements.md
+    - .ai/specs/login-flow/design.md
 acceptance_criteria:
   - "WHEN 登录成功, THE SYSTEM SHALL 持久化 token 并在重启后保持登录态"
   - "IF token 临近过期, THE SYSTEM SHALL 静默刷新且不中断用户"
@@ -48,7 +48,7 @@ constraints:
   - 禁止明文存储 token（命中即被 Security 门禁阻塞）
   - 不新增 public symbol
 context_refs:
-  - specs/login-flow/requirements.md#REQ-4
+  - .ai/specs/login-flow/requirements.md#REQ-4
 stop_conditions:
   - 新增跨 feature 依赖（:core:session 不得反向依赖 feature）
 output_contract: deliverable
@@ -119,7 +119,7 @@ verification:
   not_run_reason: null
 risks: "仅 Pixel 7 真机；低端机未覆盖"
 artifacts: []
-knowledge_updates: "baseline 写入 specs/login-flow/perf-baseline.json"
+knowledge_updates: "baseline 写入 .ai/specs/login-flow/perf-baseline.json"
 open_escalations: []
 role_signoff:
   gate: performance
@@ -138,7 +138,7 @@ verification:
   result: "E2E 5/5 passed; 单元 21 passed"
   not_run_reason: null
 risks: "OAuth 真机回写在 CI 需后端 stub"
-artifacts: [specs/login-flow/e2e/login_flow.yaml]
+artifacts: [.ai/specs/login-flow/e2e/login_flow.yaml]
 knowledge_updates: none
 open_escalations: []
 role_signoff:
@@ -165,7 +165,7 @@ verification_matrix:
   e2e_acceptance: {cmd: "maestro + connected", result: "5/5", coverage_vs_criteria: "REQ-1~5 全覆盖"}
 cross_cutting_violations:
   - "T-002 与 T-004 均引用 SessionStore，命名一致，无冲突"
-knowledge_updates: [module-map.md, specs/login-flow/perf-baseline.json]
+knowledge_updates: [module-map.md, .ai/specs/login-flow/perf-baseline.json]
 residual_risks:
   - "okhttp CVE 待升级（B1 已回流，人类拍板）"
   - "低端机冷启动未覆盖"
