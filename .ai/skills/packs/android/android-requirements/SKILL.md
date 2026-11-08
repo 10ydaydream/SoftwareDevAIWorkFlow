@@ -12,6 +12,8 @@ Use this skill before implementation of any non-trivial feature, epic, or cross-
 - 截图、设计稿（Figma 链接）、交互原型、竞品参考。
 - 现有仓库事实（用 `AGENTS.md` + `.ai/references/*` 核对，不凭空补全）。
 
+> **同时有 PRD + 交互图 + UI 稿时，先按 `.ai/references/spec-inputs.md` 走一遍**（材料切片 → 权威顺序 → 三张抽取表 → 缺口清单 → 带来源标注的产出物）。那份文件解决"材料之间冲突、材料有缺口"的问题；本技能解决"怎么组织成规格"。跳过前者直接写 requirements.md，冲突与缺口会被静默推断掉。
+
 ## 工作流
 1. **Brief（产品意图）**：用 1 段话写清问题、成功指标、范围（in/out of scope）。技术细节留到 design。
 2. **Specify → requirements.md**：把 brief 展开为结构化需求。每条需求配 **EARS** 验收标准（见下）。显式列出约束（"必须/禁止/不能"）与待确认问题（TBD → 交给人类决策，AI 不臆测）。

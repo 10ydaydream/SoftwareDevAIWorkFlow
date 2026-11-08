@@ -46,6 +46,8 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 验证标准与 Definition of Done（Basic / Standard / Strict + 证据层级）
 - 反模式与人工审批清单
 - 交接模板（Handoff）
+- 目标准入 Goal Brief（七字段 + 八类场景模板 + 变体速查 + 日常最小用法与返工归因）
+- 规格输入 Spec Inputs（PRD + 交互图 + UI 稿的切片 / 权威顺序 / 三张表 / 缺口清单 / 来源标注）
 - Prompt 模板（Router / 标准 / 复杂任务，复制即用）
 - Android 与 Kotlin 详细默认规范（按需加载）
 - 关键类地图 key-classes.md（按需加载，AGENTS 仅留索引）
@@ -103,6 +105,7 @@ The seven roles / 七类角色：产品 Product、架构 Tech Lead、开发 Dev�
 - 默认使用中文回复用户，仅专业术语可保留英文，不得默认用英文回复。
 - 类地图与模块地图按需加载：`key-classes.md`、`module-map.md` 仅在任务涉及对应模块 / 类时读取，不整文件塞入每个会话的上下文；`AGENTS.md` 仅保留索引要点。
 - 知识沉淀门禁：新增模块 / feature，或某 public-surface 类职责发生偏移时，必须同步更新 `module-map.md`（含 Public Surface Registry 的 Purpose）与 `key-classes.md`，并填写 `last verified` 日期，未更新不得视为 done。
+- 目标准入纪律：收到任务描述后，先按 `.ai/references/goal-brief.md` 检查字段完整性（必填集按车道取，Simple 只需 `目标 + 一句 out of scope`）。**`边界` 或 `验收` 缺失时先追问（≤3 个问题），不得用假设补齐、不得直接动手**；字段齐全则直接执行，不做形式化确认——准入不是仪式，只拦真缺失。
 - 证据纪律（Definition of Done）：不得在没有执行证据的情况下宣称完成（`Reasoning ≠ Evidence`）。证据优先级为 实际测试 > 实际构建 > 运行时复现 > 静态分析 > 代码检查 > Agent 推理；只能给出低等级证据时必须显式声明证据等级较低，并说明未运行验证的原因与剩余风险。详见 `.ai/references/verification-standard.md`。
 - 最小变更纪律：优先 smallest correct change，而非 largest clean rewrite；不因"更干净"而重写模块或做无关重构；存量项目先做 archaeology（识别隐性依赖、遗留约定、隐式契约）再动手。
 - 人工审批门禁（运行环境层）：生产部署、数据库迁移、密钥轮换、安全策略变更、破坏性操作、发版、公共 API 破坏性变更，必须先 Prepare + Verify，再由人类 Approve 后才执行。详见 `.ai/references/anti-patterns.md`。

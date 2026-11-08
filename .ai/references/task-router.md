@@ -84,6 +84,8 @@ last_verified: 2026-09-28
 
 Router 先评估以下维度，再给结论。不确定的维度宁可往高估一级（保守分流）。
 
+评估的**输入**来自 `.ai/references/goal-brief.md` 的七字段（目标 / 动因 / 现状 / 边界 / 验收 / 约束 / 停止点）。字段缺失本身就是信号：**关键字段（边界、验收）缺失时，`ambiguity` 不得低于 `medium`**；`边界` 完全缺失时不得分流到 Simple。
+
 | 维度 | 说明 | 高信号（倾向 Complex） |
 | --- | --- | --- |
 | Scope | 修改范围 | 跨模块、跨 feature、跨仓库 |
@@ -220,6 +222,7 @@ task_router:
 
 ## 相关文件
 
+- `.ai/references/goal-brief.md` — 目标描述七字段（本文件评估维度的输入）。
 - `.ai/references/verification-standard.md` — 三级验证与证据层级、DoD。
 - `.ai/references/model-capability.md` — 六轴能力、可信度算法、监督级别 OV0–OV3+、棘轮规则。
 - `.ai/model-profile.yml` / `.ai/model-catalog.yml` — 本地能力真源与外部先验目录。

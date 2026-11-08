@@ -39,7 +39,7 @@ python .ai/scripts/gen_bridges.py
 ├── AGENTS.generic-template.md  # 非 Android 项目的 AGENTS.md 填空模板（改名即用）
 ├── rules/                  # 约束层：common-rules（内核） + project-rules（项目特化）
 ├── references/             # 事实参考层 + 内核规范
-│   ├── task-router.md verification-standard.md anti-patterns.md
+│   ├── goal-brief.md spec-inputs.md task-router.md verification-standard.md anti-patterns.md
 │   ├── handoff-template.md prompt-templates.md orchestration-contract.md
 │   ├── model-capability.md packs.md tool-compatibility.md
 │   └── architecture.md package-structure.md module-map.md key-classes.md

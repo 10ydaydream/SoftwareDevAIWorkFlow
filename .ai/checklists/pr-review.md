@@ -21,6 +21,7 @@
 - Dependencies 是否符合 `module-map.md`？
 - 新 abstraction 是否由真实复用或复杂度降低支撑？
 - 是否避免 unrelated churn？
+- 改动是否越过 goal brief 的 `out of scope`？越界部分是否已拆到独立 PR？
 
 ## Package Structure
 

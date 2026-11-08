@@ -2,6 +2,8 @@
 
 配合 `.ai/references/task-router.md` 使用。所有模板都可用中文 + English 技术术语的混合形式。
 
+> **`{task}` / `{constraints}` 怎么填**：按 `.ai/references/goal-brief.md` 的七字段写。模板规定的是流程，goal brief 规定的是"任务本身描述到什么程度"。缺字段先用第 5.2 节的提问限额澄清，不要用假设补齐。
+
 ## 1. Task Router（分流）模板
 
 任务开始前先跑这一条，拿到 `mode / risk / verification_level` 结论再动手。
@@ -128,6 +130,7 @@ Native / NDK 场景补充：`Crash → tombstone → backtrace → symbols → .
 
 ## 相关文件
 
+- `.ai/references/goal-brief.md` — 目标描述七字段与四类场景模板（填 `{task}` 的依据）。
 - `.ai/references/task-router.md` — 分流维度与输出 schema。
 - `.ai/references/verification-standard.md` — 汇报模板与 DoD。
 - `.ai/prompts/common.prompt.md` / `.ai/prompts/project.prompt.md` — 项目级 prompt 基线。

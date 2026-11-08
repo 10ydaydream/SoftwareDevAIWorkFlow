@@ -50,6 +50,8 @@ AIWorkflow/
 │   │   ├── architecture.md  package-structure.md  module-map.md  key-classes.md
 │   │   ├── api-contracts.md  conventions.md  obfuscation.md  android-kotlin-defaults.md
 │   │   ├── orchestration-contract.md   # 子 agent 任务契约（brief/deliverable/report）
+│   │   ├── goal-brief.md               # ★ 目标准入（七字段 + 八类场景模板 + 变体速查）
+│   │   ├── spec-inputs.md              # ★ 规格输入（PRD + 交互图 + UI 稿 → 可执行规格 + 缺口清单）
 │   │   ├── task-router.md              # 任务分流（Simple/Normal/Complex + 验证级别 + OpenSpec 判据）
 │   │   ├── verification-standard.md    # 三级验证 + 证据层级 + Definition of Done + 汇报模板
 │   │   ├── anti-patterns.md            # 反模式 + 人工审批清单 + Git 安全
@@ -164,6 +166,7 @@ task-router → requirement-analysis → openspec → task-breakdown → impleme
 | **Complex** | 跨模块、architecture change、migration、高风险、多阶段 | 交给 `android-orchestrator` 走完整七角色流水线（**Strict** 验证） |
 
 - 判据与 `task_router` YAML 输出 schema：`.ai/references/task-router.md`；可触发技能：`.ai/skills/kernel/task-router/`（WorkBuddy 等工具可用 `/task-router`）。
+- **目标怎么写才能被准确理解**（七字段 + 四类场景模板与样例）：`.ai/references/goal-brief.md`。
 - 验证强度分级（Basic / Standard / Strict）、证据层级（`Reasoning ≠ Evidence`）、Definition of Done、统一汇报模板：`.ai/references/verification-standard.md`。
 - 不做什么（反模式）、运行环境层的人工审批清单、Git 危险操作：`.ai/references/anti-patterns.md`。
 - 未完成任务时的交接工件：`.ai/references/handoff-template.md`；可复制的 prompt：`.ai/references/prompt-templates.md`。

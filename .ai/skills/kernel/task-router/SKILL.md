@@ -21,6 +21,10 @@ role: orchestrator
    - `tools`（＝本项目实际使用的 AI 工具白名单）。未列入的工具**其桥接文件不应存在**，也不要为它临时创建配置；若发现磁盘上有未列入工具的桥接目录，说明画像与事实不符，上报人类并提示重跑 `.ai/scripts/gen_bridges.py`。
    画像缺失时按"仅内核 + 不假设任何工具"处理，并在结论标注 `profile: missing`，提示人类补画像或运行 `.ai/scripts/detect_stack.py`。内核 / pack 边界判据见 `.ai/references/packs.md`。
 0b. **读能力档案定监督级别**：读 `.ai/model-profile.yml`（必要时 `.ai/model-catalog.yml` 外部先验），定 `stressed_axes` → 取各轴评级 → `trust = min(...)` → 查矩阵得 `oversight`，再施加硬地板。口径见 `.ai/references/model-capability.md`。**不得自评能力**：评级只能来自 `probe` / `declaration` / 外部先验。
+0c. **字段完整性检查（目标准入）**：按 `.ai/references/goal-brief.md` 检查任务描述。必填集随预估车道走——Simple = `目标 + 边界`；Normal = 再加 `现状 + 验收`；Complex = 全部七项。
+   - `边界` 或 `验收` 缺失 → `ambiguity` 不得低于 `medium`；`边界` 完全缺失 → 不得判为 Simple。
+   - **先自查再问人**：`现状` / 现有实现 / 调用链这类信息能从 repository 读出来的自己读，不要拿去问。只有 `边界`、`验收`、`停止点` 问人才有价值。
+   - 追问不超过 3 个问题，禁止用假设补齐未知项。
 1. **评估维度**：Scope、Ambiguity、Architecture Impact、Risk、Reversibility、Test Complexity、Domain Complexity、Cross-module、Dependency Impact、Long-running。不确定的**往高一级估**。
 2. **定车道**：Simple / Normal / Complex（判据见 `.ai/references/task-router.md` 第 3 节）。
 3. **定 OpenSpec**：Not Needed / Optional / Required（判据见第 6 节，避免"一切皆 OpenSpec"）。
