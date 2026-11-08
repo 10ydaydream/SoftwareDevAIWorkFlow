@@ -1,0 +1,21 @@
+# 自动化执行记录：刷新模型能力外部先验目录
+
+任务：运行 `.ai/scripts/model_sync.py`，刷新 `.ai/model-catalog.yml`，并输出源状态 / 未匹配 / 未映射 / 新鲜度 / 人工关注五项报告。
+
+## 2026-11-02 09:17
+- 3/3 源 ok（llmstats 288→297、aider 68 content_as_of 仍 2025-10-03、manual 0）；catalog generated_at 更新，间隔 7 天符合周期，唯一被改文件。
+- watchlist 8/8 命中，23 条（+1：Kimi K3.1 Pro），unmatched_patterns 为空。
+- 关键新发现：脚本 `scored[:3]` 按「映射指标平均百分位」截断，导致单指标打满的 Aider 陈旧条目挤掉多轴新模型。gpt-5 模式 19 候选只留 3 条全来自 Aider（其余 GPT-5.5/5.6 Sol/5.1 Codex 等 11 条 ≥2 轴候选被丢弃），gpt-5 因此只剩 stack_correctness 一条先验。全 8 模式 85 候选仅留 23，45 条 ≥2 轴候选被截断。
+- watchlist 存在命名盲区：Claude Mythos / Claude Fable / GPT-6 / MiniMax M 等 57 个 ≥3 映射指标模型无覆盖。
+- 指标 ID 裂变：swe-lancer 与 swe-lancer-(ic-diamond-subset)、terminal-bench-4.0 与 -aa、frontiercode-1.1 与 -extended 被拆成多条分布。
+- Aider 陈旧 388→395 天；上轮建议（frontierswe / frontiercode-1.1 入 axis_map）仍未采纳。
+- 未改任何配置文件，未执行 git 操作。
+
+## 2026-10-26 09:06
+- 3/3 源全部 ok（llmstats 288 模型、aider 68 模型 content_as_of=2025-10-03、manual 0 模型）。
+- catalog generated_at 由 2026-09-28T22:26 → 2026-10-26T09:06，唯一被修改的文件。
+- watchlist 8/8 命中，unmatched_patterns 为空；22 条模型入目录。
+- 关键发现：Aider 榜停在 2025-10-03（388 天），5/22 目录条目仅来自该源，`gpt-5` 模式全部命中都只来自它。
+- 上两次刷新间隔 28 天，超过 stale_after_days=14，中间约漏 3 次周更。
+- 未映射指标增长最快的：scicode 24→31、program-bench 11→16、frontiercode-1.1 20→23；新增 posttrainbench/pinchbench/swe-marathon。
+- 结论与建议：建议评估新增 `frontierswe` → long_context_topology、`frontiercode-1.1` → stack_correctness；livecodebench 保持不映射。均需人工决策，未改 model-sources.yml。
