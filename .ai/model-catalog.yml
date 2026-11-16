@@ -9,7 +9,7 @@
 # 目录过期（见 stale_after_days）按最保守方向处理。
 
 catalog_version: 1
-generated_at: 2026-11-02T09:17:25+0800
+generated_at: 2026-11-16T09:11:43+0800
 refresh_interval_days: 7
 stale_after_days: 14
 default_trust: low
@@ -19,7 +19,7 @@ sources:
     status: ok
     label: llm-stats coding aggregate
     kind: next_rsc
-    models: 297
+    models: 306
   - id: source_aider
     status: ok
     label: Aider Polyglot
@@ -44,11 +44,11 @@ models:
       swe-bench-pro: 0.899
       terminal-bench-4.0: 0.664
     percentiles:
-      deepswe-1.1: 0.86
-      swe-bench-multilingual: 1.0
-      swe-bench-multimodal: 1.0
-      swe-bench-pro: 1.0
-      terminal-bench-4.0: 0.9677
+      deepswe-1.1: 0.8519
+      swe-bench-multilingual: 0.9808
+      swe-bench-multimodal: 0.875
+      swe-bench-pro: 0.9844
+      terminal-bench-4.0: 0.9189
     axis_prior:
       long_context_topology: high
       stack_correctness: high
@@ -63,9 +63,9 @@ models:
       swe-bench-verified: 0.876
       terminal-bench-2: 0.694
     percentiles:
-      mcp-atlas: 0.7179
-      swe-bench-pro: 0.8254
-      swe-bench-verified: 0.9675
+      mcp-atlas: 0.6744
+      swe-bench-pro: 0.8125
+      swe-bench-verified: 0.968
       terminal-bench-2: 0.8333
     axis_prior:
       long_context_topology: high
@@ -102,10 +102,10 @@ models:
       swe-bench-pro: 0.813
       terminal-bench-4.0: 0.706
     percentiles:
-      deepswe-1.1: 0.7
-      swe-bench-multilingual: 0.98
-      swe-bench-multimodal: 0.7143
-      swe-bench-pro: 0.9841
+      deepswe-1.1: 0.6852
+      swe-bench-multilingual: 0.9615
+      swe-bench-multimodal: 0.625
+      swe-bench-pro: 0.9688
       terminal-bench-4.0: 1.0
     axis_prior:
       long_context_topology: high
@@ -160,9 +160,9 @@ models:
       terminal-bench-2.1: 0.894
       terminal-bench-4.0: 0.191
     percentiles:
-      deepswe-1.1: 0.8
-      terminal-bench-2.1: 0.9434
-      terminal-bench-4.0: 0.1613
+      deepswe-1.1: 0.7963
+      terminal-bench-2.1: 0.9464
+      terminal-bench-4.0: 0.1351
     axis_prior:
       long_context_topology: high
       tool_loop: medium
@@ -174,7 +174,7 @@ models:
       swe-bench-verified: 0.762
       terminal-bench-2: 0.542
     percentiles:
-      swe-bench-verified: 0.6992
+      swe-bench-verified: 0.696
       terminal-bench-2: 0.4444
     axis_prior:
       stack_correctness: medium
@@ -189,9 +189,9 @@ models:
       swe-bench-pro: 0.551
       terminal-bench-2: 0.762
     percentiles:
-      deepswe-1.1: 0.08
-      mcp-atlas: 0.8718
-      swe-bench-pro: 0.3175
+      deepswe-1.1: 0.0741
+      mcp-atlas: 0.8372
+      swe-bench-pro: 0.3125
       terminal-bench-2: 0.9259
     axis_prior:
       long_context_topology: low
@@ -204,8 +204,8 @@ models:
       nl2repo: 0.615
       terminal-bench-2.1: 0.879
     percentiles:
-      nl2repo: 0.92
-      terminal-bench-2.1: 0.8491
+      nl2repo: 0.8889
+      terminal-bench-2.1: 0.8214
     axis_prior:
       long_context_topology: high
       tool_loop: high
@@ -218,9 +218,9 @@ models:
       nl2repo: 0.682
       terminal-bench-4.0: 0.423
     percentiles:
-      deepswe-1.1: 0.94
+      deepswe-1.1: 0.9444
       nl2repo: 1.0
-      terminal-bench-4.0: 0.6129
+      terminal-bench-4.0: 0.5946
     axis_prior:
       long_context_topology: high
       tool_loop: medium
@@ -235,11 +235,11 @@ models:
       terminal-bench-3.0: 0.3
       terminal-bench-4.0: 0.312
     percentiles:
-      deepswe-1.1: 0.86
-      nl2repo: 0.96
-      terminal-bench-2.1: 0.9811
+      deepswe-1.1: 0.8519
+      nl2repo: 0.9259
+      terminal-bench-2.1: 0.9821
       terminal-bench-3.0: 1.0
-      terminal-bench-4.0: 0.3548
+      terminal-bench-4.0: 0.3243
     axis_prior:
       long_context_topology: high
       tool_loop: high
@@ -250,7 +250,7 @@ models:
     benchmarks:
       terminal-bench-4.0: 0.657
     percentiles:
-      terminal-bench-4.0: 0.9355
+      terminal-bench-4.0: 0.8919
     axis_prior:
       tool_loop: high
   Kimi K3:
@@ -262,9 +262,9 @@ models:
       mcp-atlas: 0.842
       terminal-bench-2.1: 0.883
     percentiles:
-      deepswe-1.1: 0.62
-      mcp-atlas: 0.9487
-      terminal-bench-2.1: 0.8868
+      deepswe-1.1: 0.6111
+      mcp-atlas: 0.907
+      terminal-bench-2.1: 0.8571
     axis_prior:
       long_context_topology: medium
       tool_loop: high
@@ -280,10 +280,10 @@ models:
       terminal-bench-4.0: 0.418
     percentiles:
       deepswe-1.1: 0.5
-      nl2repo: 0.8
-      terminal-bench-2.1: 0.8679
+      nl2repo: 0.7407
+      terminal-bench-2.1: 0.8393
       terminal-bench-3.0: 0.75
-      terminal-bench-4.0: 0.5806
+      terminal-bench-4.0: 0.5676
     axis_prior:
       long_context_topology: medium
       tool_loop: medium
@@ -296,30 +296,26 @@ models:
       nl2repo: 0.563
       terminal-bench-2.1: 0.843
     percentiles:
-      deepswe-1.1: 0.42
-      nl2repo: 0.72
-      terminal-bench-2.1: 0.717
+      deepswe-1.1: 0.4074
+      nl2repo: 0.6667
+      terminal-bench-2.1: 0.6964
     axis_prior:
       long_context_topology: medium
       tool_loop: medium
-  GLM-5.2:
+  GLM-5:
     matched_pattern: glm-5
     evidence_grade: self_reported
     origin: [source_llmstats]
     benchmarks:
-      deepswe-1.1: 0.44
-      mcp-atlas: 0.768
-      nl2repo: 0.489
-      swe-bench-pro: 0.621
-      terminal-bench-2.1: 0.827
+      mcp-atlas: 0.678
+      swe-bench-verified: 0.778
+      terminal-bench-2: 0.562
     percentiles:
-      deepswe-1.1: 0.16
-      mcp-atlas: 0.6923
-      nl2repo: 0.6
-      swe-bench-pro: 0.7302
-      terminal-bench-2.1: 0.6226
+      mcp-atlas: 0.3488
+      swe-bench-verified: 0.792
+      terminal-bench-2: 0.4815
     axis_prior:
-      long_context_topology: medium
+      stack_correctness: high
       tool_loop: medium
   Qwen3 235B A22B:
     matched_pattern: qwen3
@@ -343,16 +339,16 @@ models:
       swe-bench-verified: 0.804
       terminal-bench-2: 0.697
     percentiles:
-      mcp-atlas: 0.6667
-      nl2repo: 0.48
-      swe-bench-multilingual: 0.82
-      swe-bench-pro: 0.6825
-      swe-bench-verified: 0.9024
+      mcp-atlas: 0.6279
+      nl2repo: 0.4444
+      swe-bench-multilingual: 0.8077
+      swe-bench-pro: 0.6719
+      swe-bench-verified: 0.896
       terminal-bench-2: 0.8519
     axis_prior:
       long_context_topology: medium
       stack_correctness: high
-      tool_loop: high
+      tool_loop: medium
   Qwen3.8 Max:
     matched_pattern: qwen3
     evidence_grade: self_reported
@@ -363,10 +359,10 @@ models:
       swe-bench-pro: 0.677
       terminal-bench-2.1: 0.866
     percentiles:
-      deepswe-1.1: 0.28
-      nl2repo: 0.68
-      swe-bench-pro: 0.9206
-      terminal-bench-2.1: 0.7925
+      deepswe-1.1: 0.2593
+      nl2repo: 0.6296
+      swe-bench-pro: 0.9062
+      terminal-bench-2.1: 0.7679
     axis_prior:
       long_context_topology: medium
       tool_loop: high
@@ -375,19 +371,20 @@ unmapped_benchmarks:   # 有数据但未折算（见 model-sources.yml 的 axis_
   livecodebench: 77
   aider-polyglot-1try: 68
   humaneval: 65
-  scicode: 36
-  frontiercode-1.1: 24
+  scicode: 37
+  frontiercode-1.1: 25
   cybergym: 21
+  program-bench: 18
+  claw-eval: 16
   frontierswe: 16
-  program-bench: 16
-  claw-eval: 14
   deepswe: 14
+  terminal-bench-science-0.1: 13
+  exploitgym: 11
+  skillsbench: 11
   aider-polyglot-edit: 10
-  exploitgym: 10
+  exploitbench: 10
   posttrainbench: 10
-  skillsbench: 10
-  terminal-bench-science-0.1: 10
-  exploitbench: 9
+  swe-atlas-codebase-qna: 9
   swe-marathon: 9
   benchcad: 8
   benchcad-with-python-tool: 8
