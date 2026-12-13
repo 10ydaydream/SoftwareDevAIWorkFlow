@@ -8,6 +8,7 @@
 
 ## 内核技能（跨项目，始终可用）
 
+- 架构 Tech Lead：`.ai/skills/kernel/api-contract-first/SKILL.md`
 - 编排 Task Router：`.ai/skills/kernel/task-router/SKILL.md`
 - 产品 Product：`.ai/skills/kernel/requirement-analysis/SKILL.md`
 - 产品 Product：`.ai/skills/kernel/openspec/SKILL.md`

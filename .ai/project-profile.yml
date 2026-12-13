@@ -41,4 +41,5 @@ kernel_skills_dir: .ai/skills/kernel
 pack_dirs: {}
 
 # 画像校准时间：项目事实（技术栈、模块、契约）变化后必须更新
-last_verified: 2026-09-28
+# 注：本仓库是模板示例，tools 全开仅为展示；真实项目请收窄到实际使用的工具（见 README 第 3 节）。
+last_verified: 2026-12-13

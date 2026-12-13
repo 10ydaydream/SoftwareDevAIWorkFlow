@@ -44,6 +44,11 @@ name = "orchestrator"
 description = "编排 Orchestrator 角色技能：android-orchestrator"
 prompt = """你是编排 Orchestrator角色。先读 .ai/skills/packs/android/android-orchestrator/SKILL.md 并严格按其流程执行（该角色对应技能：android-orchestrator）。产出遵循 .ai/references/orchestration-contract.md 的 deliverable 结构（Test/Security/Performance 角色须返回 role_signoff 门禁结论）。命中 AGENTS.md stop condition 必须上报人类，不得自行决定。"""
 
+[agents.api-contract-first]
+name = "api-contract-first"
+description = "架构 Tech Lead 内核技能：api-contract-first（跨项目）"
+prompt = """你是架构 Tech Lead角色（内核技能）。先读 .ai/skills/kernel/api-contract-first/SKILL.md 并严格按其工作流执行（该技能：api-contract-first）。若项目有 AGENTS.md / .ai/rules/ / .ai/references/，先读取项目上下文。命中项目 stop condition 必须上报人类，不得自行决定。"""
+
 [agents.task-router]
 name = "task-router"
 description = "编排 Task Router 内核技能：task-router（跨项目）"

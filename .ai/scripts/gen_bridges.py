@@ -97,6 +97,7 @@ SKILLS = {
 # Generic (kernel) skills: name -> (role_key, role_name_zh, short_desc)
 # 这些技能与语言/框架无关，适用于后端/前端/iOS/数据/基础设施等任意项目。
 GENERIC_SKILLS = {
+    "api-contract-first":   ("architecture","架构 Tech Lead",      "跨栈契约先行:scope/两阶段commit/契约测试"),
     "task-router":          ("orchestrator","编排 Task Router",    "任务分流:Simple/Normal/Complex + 验证级别"),
     "requirement-analysis": ("product",     "产品 Product",        "把模糊需求转成可测工程需求"),
     "openspec":             ("product",     "产品 Product",        "生成 feature 规格(proposal/design/specs/tasks)"),

@@ -81,7 +81,9 @@
 | **native** | `.ai/skills/packs/native/` | ABI/ELF/16KB 对齐、符号可见性与 SONAME、崩溃符号化、NDK/CMake 版本矩阵 |
 | **cicd** | `.ai/skills/packs/cicd/` | trigger 条件、环境变量、凭据、target job、dry-run、日志验证、产物与回滚 |
 
-> **不要一次把 5 个 pack 都写出来**。pack 应随真实项目增量补齐，否则就是"为以后可能复用而提前抽象"——正是本仓库 Rule of Three 反对的。没有真实项目时，只保留约定与判据（本文件），不建空目录。
+> **不要一次把 5 个 pack 都写出来**。pack 应随真实项目增量补齐，否则就是"为以后可能复用而提前抽象"——正是本仓库 Rule of Three 反对的。没有真实项目时，只保留约定与判据（本文件），不建空目录。backend / web 的优先落项见下表"应包含"，各写 3–6 个只含差异的技能即可，不要复述内核。
+
+> **跨栈任务的契约流程属于内核，不属于任何 pack**：`.ai/skills/kernel/api-contract-first/SKILL.md` 定义 scope 声明、契约先行、两阶段 commit 与契约测试；各 pack 只补"本栈怎么执行契约测试"。检查项如何变成阻断，见 `.ai/references/enforcement-layer.md`。
 
 ---
 

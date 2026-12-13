@@ -34,6 +34,7 @@ python .ai/scripts/gen_bridges.py
 
 ```text
 .ai/
+├── content-ownership.yml   # ★ 归属清单：模板初始(template_owned) vs 项目特有(project_owned)
 ├── project-profile.yml     # ★ 项目画像：声明 stacks（加载哪些能力包）与 tools（生成哪些桥接）
 ├── model-profile.yml       # ★ 执行者能力档案：六轴评级 / 探测证据 / incidents（决定人工介入深度）
 ├── AGENTS.generic-template.md  # 非 Android 项目的 AGENTS.md 填空模板（改名即用）
@@ -41,13 +42,15 @@ python .ai/scripts/gen_bridges.py
 ├── references/             # 事实参考层 + 内核规范
 │   ├── goal-brief.md spec-inputs.md task-router.md verification-standard.md anti-patterns.md
 │   ├── handoff-template.md prompt-templates.md orchestration-contract.md
-│   ├── model-capability.md packs.md tool-compatibility.md
+│   ├── model-capability.md packs.md tool-compatibility.md enforcement-layer.md
+│   ├── ← 以上 template_owned（升级可覆盖）；以下 project_owned（升级保留）→
 │   └── architecture.md package-structure.md module-map.md key-classes.md
 │       api-contracts.md conventions.md obfuscation.md android-kotlin-defaults.md …
+│       （归属以 content-ownership.yml 为准；新增项目事实请写入 .ai/project/）
 ├── checklists/             # self-review / pr-review
 ├── prompts/                # common.prompt.md / project.prompt.md
 ├── skills/                 # ★ 技能真源（唯一）
-│   ├── kernel/             # 内核技能（10 个，跨项目，始终加载）
+│   ├── kernel/             # 内核技能（11 个，跨项目，始终加载）
 │   └── packs/<stack>/      # 能力包技能（android 13 个；新栈按约定新增）
 ├── bridges/                # 手写桥接源（脚本复制到项目根）
 │   ├── workbuddy/<skill>/SKILL.md   # WorkBuddy 薄壳（含人工打磨的中文触发描述）
@@ -86,7 +89,8 @@ python .ai/scripts/gen_bridges.py
 3. **改完必刷桥接**：动了技能、`stacks` 或 `tools` 后重跑 `python .ai/scripts/gen_bridges.py`。首行应显示正确的 `profile: stacks = [...]` 与 `tools: [...]`。
 4. **画像与事实对齐**：`stacks` 是显式声明，不靠 AI 猜。事实变化后更新 `last_verified`。
 5. **新增技术栈＝加一个能力包**（`.ai/skills/packs/<stack>/`），**不是**复制第二份工作流模板。判据见 `.ai/references/packs.md`。
-6. **换行符**：本仓库入库文本统一 **CRLF**（含脚本产出）。手写新文件后确认一次。
+6. **模板内容 vs 项目内容**：归属以 `.ai/content-ownership.yml` 为准；升级只覆盖 `template_owned`，项目事实（`project_owned`）必须保留。新增项目特有文件写入 `.ai/project/`。判据见 `.ai/docs/proposals/template-vs-project-content.md`。
+7. **换行符**：本仓库入库文本统一 **CRLF**（含脚本产出）。手写新文件后确认一次。
 
 ## 5. 与旧版布局的差异
 
@@ -97,3 +101,5 @@ python .ai/scripts/gen_bridges.py
 - [`docs/使用教程.md`](docs/使用教程.md) — 从复制到交付的完整实操（含第 1 步「复制 → 校准画像 → 生成桥接」）。
 - [`references/packs.md`](references/packs.md) — 内核/能力包边界、`tools` 与根目录收敛、新增 pack 步骤。
 - [`references/tool-compatibility.md`](references/tool-compatibility.md) — 各工具接入方式与触发域。
+- [`references/enforcement-layer.md`](references/enforcement-layer.md) — rules 软 / hooks+CI 硬的检查点定义。
+- [`content-ownership.yml`](content-ownership.yml) — 模板初始 / 项目特有内容归属清单。

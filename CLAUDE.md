@@ -20,6 +20,7 @@
 
 | 角色 | 命令 |
 |---|---|
+| 架构 Tech Lead | `/api-contract-first` |
 | 编排 Task Router | `/task-router` |
 | 产品 Product | `/requirement-analysis` |
 | 产品 Product | `/openspec` |

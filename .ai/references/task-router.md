@@ -27,7 +27,7 @@ last_verified: 2026-09-28
 1. **没有画像文件**：按"仅内核 + 不假设任何工具"处理（`stacks: []`），并在结论里标注 `profile: missing`，提示人类补画像或运行 `.ai/scripts/detect_stack.py`。
 2. **有画像**：`stacks` 是本次可用的能力包白名单。只加载这些 pack 的技能 + 内核技能；**不要加载未启用的 pack**（未启用的 pack 通常连桥接文件都不存在，见 `.ai/references/packs.md` 第 7 节）。
 3. **工具范围同理**：`tools` 是本项目实际使用的工具白名单。未列入的工具**其桥接文件不应存在**，不要为它临时创建配置；发现磁盘上有未列入工具的桥接目录（如没勾 `cursor` 却有 `.cursor/`），说明画像与事实不符 → 上报人类并提示重跑 `.ai/scripts/gen_bridges.py`。
-4. **任务涉及多个栈**（如 Android + 后端）：`stacks` 里已声明的 pack 都可以用；若任务需要未声明的栈，先**上报人类**改画像，不要临时跨界。
+4. **任务涉及多个栈**（如 Android + 后端）：`stacks` 里已声明的 pack 都可以用；若任务需要未声明的栈，先**上报人类**改画像，不要临时跨界。在路由结论里显式写出 `scope: [android, backend, web]`（本次实际涉及的栈），不得只写"多栈"含糊带过。**只要 scope 含 ≥2 个栈且变更触及对外契约（API / schema / 事件 / 深链），必须加载内核技能 `api-contract-first`**：先锁契约再两端实现，采用契约骨架与实现分离的两阶段 commit，并用契约测试作为 Test 签收证据（见 `.ai/skills/kernel/api-contract-first/SKILL.md`）。
 5. **不要靠猜测判断项目类型**：画像缺失或与代码事实明显不符时，用 `.ai/scripts/detect_stack.py` 探测并把结果交人类确认，再写回画像并更新 `last_verified`。
 
 > 边界判据（内核 / 能力包怎么分）见 `.ai/references/packs.md`。简单说：能被 ≥2 个栈用到且与框架无关的东西在内核；只服务一个栈的在 pack。

@@ -19,6 +19,7 @@
 - 子任务产出遵循 `.ai/references/orchestration-contract.md` 的 deliverable 结构（Test/Security/Performance 含 `role_signoff`）。
 
 ## 内核技能 / Kernel Track（跨项目，与语言/框架无关）
+- **架构 Tech Lead** → `@.ai/skills/kernel/api-contract-first/SKILL.md`
 - **编排 Task Router** → `@.ai/skills/kernel/task-router/SKILL.md`
 - **产品 Product** → `@.ai/skills/kernel/requirement-analysis/SKILL.md`
 - **产品 Product** → `@.ai/skills/kernel/openspec/SKILL.md`

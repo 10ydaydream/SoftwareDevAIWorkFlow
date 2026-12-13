@@ -68,7 +68,7 @@ AIWorkflow/
 │   │   ├── common.prompt.md
 │   │   └── project.prompt.md
 │   ├── skills/                     # ★ 技能真源（唯一）
-│   │   ├── kernel/                 # 内核技能 10 个（跨项目，始终加载）
+│   │   ├── kernel/                 # 内核技能 11 个（跨项目，始终加载）
 │   │   │   ├── task-router/        # ★ 任务分流：读画像 → 车道 + 验证级别 + 监督级别
 │   │   │   ├── requirement-analysis/  openspec/  task-breakdown/  implementation/
 │   │   │   ├── testing/  review/  debug/  release/  learning/
@@ -131,7 +131,7 @@ AIWorkflow/
 | `.ai/docs/OpenSpec-Feature-Template.md` | 压缩包 | OpenSpec 单 feature 工件模板说明 |
 | `.ai/AGENTS.generic-template.md` | 压缩包 | 内核版 `AGENTS.md` 填空模板（非 Android 项目复制改名即用） |
 | `.ai/openspec/template/` | 由模板实例化 | 8 个可直接复制的规格模板 |
-| `.ai/skills/kernel/` | 压缩包 `.agents-skills-template.md` + 本次整合 | **10 个内核技能真源**（与语言/框架无关，始终加载） |
+| `.ai/skills/kernel/` | 压缩包 `.agents-skills-template.md` + 本次整合 | **11 个内核技能真源**（与语言/框架无关，始终加载） |
 | `.ai/bridges/workbuddy/<kernel>/` | 本次新增 | 内核技能的 WorkBuddy 薄壳源（脚本复制到 `.workbuddy/skills/`） |
 
 ### 内核技能链（任意项目可直接用）
@@ -247,7 +247,7 @@ python .ai/scripts/gen_bridges.py
 | WorkBuddy | `.workbuddy/skills/<skill>/SKILL.md`（13 Android + 10 内核 = 23 个薄壳） | 技能按描述自动触发；源在 `.ai/bridges/workbuddy/` |
 | Cursor | `.cursor/rules/<skill>.mdc`（23 个）+ `android-role-routing.mdc` + `android-ai-agent.mdc` | 编辑 Android 文件时按角色自动加载；内核技能按需加载 |
 | Claude Code | `.claude/commands/<skill>.md`（23 个）+ `CLAUDE.md` | 斜杠命令 `/android-security`、`/requirement-analysis` |
-| Codex CLI | `agents.toml`（18 个 `[agents.*]`） | Multi-Agent v2 角色 agent + 10 个内核技能 agent |
+| Codex CLI | `agents.toml`（18 个 `[agents.*]`） | Multi-Agent v2 角色 agent + 11 个内核技能 agent |
 | Windsurf | `.windsurfrules` | 规则自动加载（含内核技能段） |
 | Aider | `.aider.conf.yml` | 始终读 AGENTS.md + `@` 引用技能 |
 | GitHub Copilot | `.github/copilot-instructions.md` | 仓库 instructions 自动加载 |

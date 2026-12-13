@@ -22,6 +22,7 @@ read:
 #   编排 orchestrator   -> .ai/skills/packs/android/android-orchestrator/SKILL.md
 
 # 内核技能 / Kernel Track（跨项目，与语言/框架无关）：
+#   架构 Tech Lead -> .ai/skills/kernel/api-contract-first/SKILL.md
 #   编排 Task Router -> .ai/skills/kernel/task-router/SKILL.md
 #   产品 Product -> .ai/skills/kernel/requirement-analysis/SKILL.md
 #   产品 Product -> .ai/skills/kernel/openspec/SKILL.md
