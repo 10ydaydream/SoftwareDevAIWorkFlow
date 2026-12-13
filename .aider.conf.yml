@@ -1,11 +1,11 @@
 # Aider config — AIWorkflow (kernel + enabled packs)
 # 让 aider 始终读取规则与技能入口；角色技能在对话里用 @ 引用。
-# 生成范围由 .ai/project-profile.yml 的 `stacks` / `tools` 决定。
+# 生成范围由 .ai/project/project-profile.yml 的 `stacks` / `tools` 决定。
 
 read:
   - AGENTS.md
   - .ai/rules/common-rules.md
-  - .ai/rules/project-rules.md
+  - .ai/project/rules/project-rules.md
   - .ai/references/task-router.md
   - .ai/references/verification-standard.md
 

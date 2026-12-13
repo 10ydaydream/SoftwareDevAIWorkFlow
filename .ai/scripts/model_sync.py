@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """AIWorkflow 模型能力先验同步 / Model capability prior sync
 
-读 .ai/model-sources.yml 登记的公开榜单，抽取 .ai/model-profile.yml 关注模型
+读 .ai/model-sources.yml 登记的公开榜单，抽取 .ai/project/model-profile.yml 关注模型
 （watchlist）的基准分数，按**百分位**折算成六轴能力先验，产出 .ai/model-catalog.yml。
 
 设计约束：
@@ -35,7 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))          # .../10_Projects/AIWorkflow
 
 SOURCES_FILE = ".ai/model-sources.yml"
-PROFILE_FILE = ".ai/model-profile.yml"
+PROFILE_FILE = ".ai/project/model-profile.yml"
+LEGACY_PROFILE_FILE = ".ai/model-profile.yml"   # 老项目升级兼容：新位置优先
 CATALOG_FILE = ".ai/model-catalog.yml"
 
 TZ = timezone(timedelta(hours=8))
@@ -366,7 +367,7 @@ def emit_catalog(now, refresh_days, stale_after, default_trust,
     add("# 生成者：.ai/scripts/model_sync.py")
     add("# 源登记：.ai/model-sources.yml    口径：.ai/references/model-capability.md")
     add("#")
-    add("# 读法：本文件只是**外部先验**。本项目实测证据（.ai/model-profile.yml 的探测与")
+    add("# 读法：本文件只是**外部先验**。本项目实测证据（.ai/project/model-profile.yml 的探测与")
     add("# incidents）优先于本文件。折算 trust 时，evidence_grade 为 self_reported 的")
     add("# 轴先验封顶 medium（此处 axis_prior 不封顶，以保留选型所需的区分度）。")
     add("# 目录过期（见 stale_after_days）按最保守方向处理。")
@@ -416,7 +417,7 @@ def emit_catalog(now, refresh_days, stale_after, default_trust,
     add("notes:")
     add("  - 榜单仅覆盖 stack_correctness / long_context_topology / tool_loop 三条轴。")
     add("  - instruction_adherence / verification_rigor / change_minimality 无公开榜单，")
-    add("    只能靠 .ai/model-profile.yml 的探测与 incidents 评定，不能从本文件推断。")
+    add("    只能靠 .ai/project/model-profile.yml 的探测与 incidents 评定，不能从本文件推断。")
     add("  - 本文件不构成对某个模型的「结论」，只提供冷启动先验。")
     return "\n".join(L) + "\n"
 
@@ -429,6 +430,11 @@ def main() -> int:
 
     src_path = os.path.join(ROOT, SOURCES_FILE)
     prof_path = os.path.join(ROOT, PROFILE_FILE)
+    if not os.path.isfile(prof_path):
+        legacy = os.path.join(ROOT, LEGACY_PROFILE_FILE)
+        if os.path.isfile(legacy):
+            print("note: %s not found, falling back to %s" % (PROFILE_FILE, LEGACY_PROFILE_FILE))
+            prof_path = legacy
     if not os.path.isfile(src_path):
         print("error: missing %s" % SOURCES_FILE, file=sys.stderr)
         return 1
@@ -538,7 +544,7 @@ def main() -> int:
     else:
         print("wrote %s" % CATALOG_FILE)
     print("note: 榜单只是先验。唯一能提升可信度的是本项目实测（探测 + incidents），")
-    print("      见 .ai/model-profile.yml 与 .ai/references/model-capability.md 第 7、8 节。")
+    print("      见 .ai/project/model-profile.yml 与 .ai/references/model-capability.md 第 7、8 节。")
     return 0 if ok_count else 1
 
 

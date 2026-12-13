@@ -37,7 +37,7 @@ scope:
   modules: [":feature:auth:impl", ":core:session"]
   feature_root: feature/auth
   files_to_read:
-    - .ai/references/module-map.md
+    - .ai/project/references/module-map.md
     - .ai/specs/login-flow/requirements.md
     - .ai/specs/login-flow/design.md
 acceptance_criteria:

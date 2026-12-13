@@ -1,116 +1,89 @@
-# ADR：模板初始内容与项目特有内容的分区管理
+# ADR：项目特有内容用 `.ai/project/` 硬隔离（取代清单软隔离）
 
-> 状态：已决策（渐进迁移）。背景：AIWorkflow 从模板仓库复制到真实项目后，模板升级与项目事实回写会同时修改 `.ai/`，若无边界就会互相覆盖。
+> 状态：已落地。背景：AIWorkflow 从模板仓库复制到真实项目后，模板升级与项目事实回写会同时修改 `.ai/`；升级的执行者可能是 AI agent，不一定会读归属清单。
 
 ## 0. 一句话结论
 
-按**内容归属**分区，而不是按文件类型分区：`.ai/` 内所有内容标注为 `template-owned`（模板初始，升级可覆盖）或 `project-owned`（项目特有，升级必须保留）；用清单文件 `.ai/content-ownership.yml` 作为唯一判据，**目标态**是把项目区物理收敛到 `.ai/project/`，当前采用清单标记 + 渐进迁移，不做一次性大搬迁。
+按**路径**硬隔离：`.ai/project/` 存放全部项目特有内容（镜像 `.ai/` 原目录结构），其余 `.ai/` 内容为模板区。升级时整块替换模板区、`project/` 一个字节不碰，由 `.ai/scripts/upgrade.py` 保证。**路径即规则，不依赖执行者读清单。**
 
-## 1. 现状问题
+## 1. 决策推导（第一性原理）
 
-当前 `.ai/references/` 是平铺目录，里面同时放着两类文件：
+升级的本质是批量文件替换。要让它安全，核心问题是："靠什么判断哪些文件该被覆盖？"
 
-| 类 | 文件举例 | 复制后的行为 |
+| 判断依据 | 机制 | 风险 |
 | --- | --- | --- |
-| 模板初始（跨项目稳定） | `task-router.md`、`goal-brief.md`、`verification-standard.md`、`packs.md`、`orchestration-contract.md` | 每次模板升级应覆盖为新版 |
-| 项目特有（每项目不同） | `api-contracts.md`、`architecture.md`、`module-map.md`、`key-classes.md`、`conventions.md`、`obfuscation.md`、`package-structure.md`、`android-kotlin-defaults.md` | 升级时**必须保留**项目已填内容 |
+| 内容判断 | 归属清单 / 语义标注 | 每次升级都要读清单、做判断；AI agent 可能直接 `cp -a` 覆盖 |
+| 路径判断 | 目录边界 | 任何复制操作天然尊重边界；连最笨的 `cp` 也安全 |
 
-另有 `project-profile.yml`、`model-profile.yml`、`rules/project-rules.md`、`prompts/project.prompt.md`、`model-benchmarks.local.yml`、`specs/<feature>/` 也属于项目特有，但分散在不同目录，仅靠"按需加载"和 TBD 标记区分。
+**清单是软隔离——工具不读就白搭；目录是硬隔离——执行者是谁都安全。** 本仓库升级场景的执行者包含 AI agent，因此选硬隔离。
 
-**风险**：模板升级用 `cp -a` 整目录覆盖时，项目事实被静默冲掉；反过来，项目特化改动合并回模板时会污染模板。
+## 2. 目录结构（镜像式）
 
-## 2. 为什么不做一次性物理迁移
-
-统计过影响面：上述项目事实类文件共有 **107 处路径引用**，分布在根 `AGENTS.md`、README、教程、skills、rules、prompts 与根级桥接产物中。一次性挪进 `.ai/project/` 会同时改动上百处引用，而收益只是目录更整齐——与"一处维护、低漂移"的目标不符，且违反本仓库反对的大爆炸式重构。
-
-因此采用**清单优先、渐进收敛**：先让归属变得机器可判，再按真实升级需求逐步迁移。
-
-## 3. 决策
-
-### 3.1 唯一判据
-
-> **跨项目稳定、改了要推给所有项目 → `template-owned`；每项目不同、改了只影响本项目 → `project-owned`。**
-
-同一文件里两种内容并存时（如 `project-rules.md` 的通用骨架 + 项目事实），`project-owned` 优先，并在升级时走"对比合并"而非覆盖——与教程第 1 步的既有约定一致。
-
-### 3.2 清单 `.ai/content-ownership.yml`
-
-```yaml
-ownership_version: 1
-
-template_owned:
-  - AGENTS.generic-template.md
-  - rules/common-rules.md
-  - references/task-router.md
-  - references/goal-brief.md
-  - references/verification-standard.md
-  - references/packs.md
-  - references/orchestration-contract.md
-  - references/enforcement-layer.md
-  - references/tool-compatibility.md
-  - skills/
-  - scripts/
-  - checklists/
-  - prompts/common.prompt.md
-  - openspec/template/
-  - docs/
-  - bridges/
-
-project_owned:
-  - project-profile.yml
-  - model-profile.yml
-  - rules/project-rules.md
-  - prompts/project.prompt.md
-  - references/api-contracts.md
-  - references/architecture.md
-  - references/module-map.md
-  - references/key-classes.md
-  - references/conventions.md
-  - references/obfuscation.md
-  - references/package-structure.md
-  - references/android-kotlin-defaults.md
-  - model-benchmarks.local.yml
-  - specs/
-
-# 目标态：新项目特有文件一律写入 .ai/project/，升级时整目录保留。
-target_project_dir: .ai/project/
+```text
+.ai/
+├── project/                      # ★ 硬隔离：升级永不触碰
+│   ├── project-profile.yml       # 项目画像（stacks / tools）
+│   ├── model-profile.yml         # 执行者能力档案（每项目实测）
+│   ├── model-benchmarks.local.yml
+│   ├── rules/project-rules.md    # 项目规则与事实
+│   ├── prompts/project.prompt.md # 项目 Overlay
+│   ├── references/               # 9 个事实文件（api-contracts / architecture / ...）
+│   └── specs/<feature>/          # 运行时产物
+├── rules/common-rules.md         # 以下全部 template-owned，升级可覆盖
+├── references/                   # 跨项目稳定的内核规范（12 个）
+├── skills/kernel/ + packs/<stack>/
+├── scripts/  checklists/  prompts/common.prompt.md
+├── openspec/template/  docs/  bridges/
+└── model-sources.yml  model-catalog.yml   # 榜单先验，随模板更新
 ```
 
-清单只支持最小 YAML 子集（顶层键 + 行内/逐行列表），与 `project-profile.yml` 的解析口径一致。
+选镜像结构而非平铺：路径替换机械可验证（`references/x.md` → `project/references/x.md`），文件同目录互引保持不变，新增项目内容落点明确。
 
-### 3.3 升级规则
+## 3. 升级机制
 
-1. 从模板升级时，只覆盖 `template_owned` 列出的路径；`project_owned` 路径**从不覆盖**。
-2. 清单本身是 `template-owned`；若新增了项目特有文件，项目侧可在清单追加，但模板升级会提示冲突并要求人工确认。
-3. 新增项目特有文件时**一律写入 `.ai/project/`**，不再往 `.ai/references/` 平铺目录里加。
-4. `project_owned` 文件的变更必须纳入知识沉淀门禁（更新 `last_verified`），与教程第 17 节一致。
-5. 模板仓库自身是模板示例：其中 `project_owned` 文件保留的是**默认值/TBD**，不代表任何真实项目事实。
+```bash
+# 在目标项目根执行
+python .ai/scripts/upgrade.py /path/to/AIWorkflow          # 真实升级
+python .ai/scripts/upgrade.py /path/to/AIWorkflow --dry-run # 只看会改什么
+```
 
-### 3.4 迁移触发条件
+脚本行为：
+1. 对 `project/` 做 hash 快照；
+2. 老项目若 profile 仍在旧位置（`.ai/project-profile.yml` 等），先迁入 `project/`（可 `--no-migrate-legacy` 关闭）；
+3. 把 `project/` 挪到临时目录 → 整块替换 `.ai/` → 挪回；
+4. 校验 `project/` hash 未变，变了就报错退出；
+5. 提示重跑 `gen_bridges.py`。
 
-满足任一条件时，把某个 `project_owned` 文件物理迁入 `.ai/project/` 并批量改引用：
+脚本本身是 stdlib-only，随模板区升级。
 
-- 该文件因模板升级被覆盖过一次（说明清单不足以保护）。
-- 新增同类的第 3 个项目特有文件（Rule of Three）。
-- 引用该文件的路径数降到 20 以下（迁移成本可接受）。
+## 4. 兼容层
 
-## 4. 后果
+升级后老项目可能还没迁走画像，因此：
 
-**正面**：归属机器可判、升级不冲掉项目事实、新增项目内容有明确落点、无需一次性重排上百处引用。
+- `gen_bridges.py`：`PROFILE_FILE = .ai/project/project-profile.yml`，不存在时 fallback `.ai/project-profile.yml`；
+- `model_sync.py`：同样对新旧 `model-profile.yml` 做双路径读取。
 
-**代价**：多一份清单需要维护；平铺目录在过渡期仍混合两类内容，靠清单而非目录名区分——因此第 3.3 节第 3 条（新文件进 `.ai/project/`）必须严格执行，否则过渡期会无限延长。
+这保证"先升级模板、后迁移项目文件"的顺序也安全。
 
-## 5. 未采纳方案
+## 5. 后果
+
+**正面**：升级变成一条命令、零判断、零认知负担；执行者是 AI agent 也安全；项目事实不会再被 `cp -a` 冲掉。
+
+**代价**：一次性迁移 14 个文件 + 约 100 处路径引用（已用脚本批量替换并验证）；`content-ownership.yml` 退场，归属由目录表达；模板默认的项目事实（如 `architecture.md`）若需更新，得手工同步到各项目——但这类文件本就是"项目事实"，不应被模板自动覆盖。
+
+## 6. 未采纳方案
 
 | 方案 | 否决理由 |
 | --- | --- |
-| 按项目类型分叉多套模板 | 已被 `full-stack-composable-workflow.md` 否决，且会放大同一问题 N 倍 |
-| 一次性把 8 个事实文件移入 `.ai/project/` | 107 处引用同时变化，风险大于收益 |
-| 只靠文件名前缀（如 `project.*`）区分 | 无法覆盖已有文件，也无法表达"同一文件两类内容"的情况 |
-| 不区分，靠 AI 读的时候自己判断 | 升级覆盖与事实漂移仍会发生，正是要解决的问题 |
+| 归属清单软隔离（上一版） | 依赖执行者读清单；AI agent 直接 `cp -a` 就失效 |
+| 无隔离 | 项目事实会被覆盖 |
+| 平铺式 project/ | 15 个异质文件混一层，新增内容无明确落点 |
+| 把项目内容移出 `.ai/` | 破坏"`.ai/` 唯一复制单元"的架构约束 |
+| 一次性改模板默认事实并推给所有项目 | 违反项目事实每项目一份的原则 |
 
 ## 相关文件
 
+- `.ai/scripts/upgrade.py` — 升级器
+- `.ai/references/enforcement-layer.md` — 哪些检查项进项目侧
 - `.ai/references/packs.md` — 内核 / 能力包边界
-- `.ai/references/enforcement-layer.md` — 哪层进入项目侧执行
 - `.ai/docs/proposals/consolidate-into-ai-directory.md` — `.ai/` 单一复制单元的由来

@@ -7,11 +7,11 @@ AIWorkflow role-based skills by role.
 Loading model (see .ai/references/packs.md):
   - KERNEL `.ai/skills/kernel/*`                -> always generated (any project).
   - PACKS  `.ai/skills/packs/<stack>/*`         -> generated only for the stacks
-            listed in `.ai/project-profile.yml` (`stacks:`).
+            listed in `.ai/project/project-profile.yml` (`stacks:`).
   - If the profile is absent, fall back to generating every pack found on disk
     (legacy behavior) and print a note.
 
-Tool model (`tools:` in `.ai/project-profile.yml`):
+Tool model (`tools:` in `.ai/project/project-profile.yml`):
   - Only bridges for the tools the project actually uses are generated, so a
     project's root stays as clean as possible.
   - Omitted `tools:`  -> every tool (backward compatible / showcase mode).
@@ -53,7 +53,9 @@ ROOT = Path(__file__).resolve().parent.parent.parent  # .../10_Projects/AIWorkfl
 KERNEL_DIR = ".ai/skills/kernel"
 PACKS_DIR = ".ai/skills/packs"                 # 约定：<PACKS_DIR>/<stack>/<skill>/SKILL.md
 ANDROID_DIR = ".ai/skills/packs/android"
-PROFILE_FILE = ".ai/project-profile.yml"
+PROFILE_FILE = ".ai/project/project-profile.yml"
+# 兼容老项目：升级脚本未迁移画像时，仍从旧位置读取（新位置优先）。
+LEGACY_PROFILE_FILE = ".ai/project-profile.yml"
 MANIFEST = ".ai/bridges-manifest.json"
 BRIDGE_SRC = ".ai/bridges"                     # 手写桥接源（复制型桥接的真源）
 
@@ -152,7 +154,7 @@ CREATED = []
 # --------------------------------------------------------------------------- #
 
 def parse_profile(text: str) -> dict:
-    """Parse the minimal YAML subset used by .ai/project-profile.yml.
+    """Parse the minimal YAML subset used by .ai/project/project-profile.yml.
 
     Supported: `key: value`, `key: [a, b]`, and one level of `key:` + indented
     `sub: value`. Comments (`#`) and blank lines are ignored. Anything richer
@@ -187,6 +189,11 @@ def parse_profile(text: str) -> dict:
 
 def read_profile() -> dict:
     path = ROOT / PROFILE_FILE
+    if not path.exists():
+        legacy = ROOT / LEGACY_PROFILE_FILE
+        if legacy.exists():
+            print(f"note: {PROFILE_FILE} not found, falling back to {LEGACY_PROFILE_FILE}")
+            path = legacy
     if not path.exists():
         return {}
     return parse_profile(path.read_text(encoding="utf-8", errors="ignore"))
@@ -612,7 +619,7 @@ def aider_conf(android_enabled: bool, packs: dict) -> str:
 #   编排 orchestrator   -> {ANDROID_DIR}/android-orchestrator/SKILL.md"""
     else:
         android_block = """# 未启用 android 能力包，角色技能以内核为准（见下方内核技能映射）。
-# 若要启用其它能力包，把 stack 写进 .ai/project-profile.yml 的 stacks 后重跑 gen_bridges.py。"""
+# 若要启用其它能力包，把 stack 写进 .ai/project/project-profile.yml 的 stacks 后重跑 gen_bridges.py。"""
 
     extra = ""
     other = [(s, d) for s, d in packs.items() if s != "android"]
@@ -627,7 +634,7 @@ def aider_conf(android_enabled: bool, packs: dict) -> str:
 read:
   - AGENTS.md
   - .ai/rules/common-rules.md
-  - .ai/rules/project-rules.md
+  - .ai/project/rules/project-rules.md
   - .ai/references/task-router.md
   - .ai/references/verification-standard.md
 

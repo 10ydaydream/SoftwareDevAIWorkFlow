@@ -121,7 +121,7 @@
   B2 PRD §2.1 与 Flow-6 对游客路径的说法矛盾，以哪个为准？
 
 【Assumption】可按以下默认实现，但完成后必须由人复核。
-  A1 错误态复用现有 ErrorView，不新建（依据：.ai/references/conventions.md 错误态约定）
+  A1 错误态复用现有 ErrorView，不新建（依据：.ai/project/references/conventions.md 错误态约定）
   A2 列表不分页，一次加载全部（依据：本次预估数据量 <50）
   A3 超时按 10s 处理（依据：项目现有 OkHttp 配置）
 ```

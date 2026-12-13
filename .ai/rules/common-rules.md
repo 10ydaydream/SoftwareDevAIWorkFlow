@@ -15,7 +15,7 @@
 
 ## Package Structure
 
-代码组织统一使用 Package By Feature (PBF)。完整规则见 `.ai/references/package-structure.md`，本节是必须遵守的硬约束摘要。
+代码组织统一使用 Package By Feature (PBF)。完整规则见 `.ai/project/references/package-structure.md`，本节是必须遵守的硬约束摘要。
 
 - 顶层按 business feature 分包，layer 结构只存在于 feature 内部。禁止在根包直接放 `ui/`、`viewmodel/`、`model/`、`repository/` 这类 layer-first 目录。
 - 一个 feature 的 UI、state holder、domain、data、navigation、DI 全部收敛在同一个 feature root 内。feature 内的 `domain/` 和 `data/` 是该 feature 私有的，不等于全局层。
@@ -66,7 +66,7 @@
 
 ## Obfuscation / 混淆安全
 
-完整规范见 `.ai/references/obfuscation.md`。生成或修改代码时，以下为必须遵守的硬约束（项目开启 R8/ProGuard 时生效）：
+完整规范见 `.ai/project/references/obfuscation.md`。生成或修改代码时，以下为必须遵守的硬约束（项目开启 R8/ProGuard 时生效）：
 
 - 任何通过反射、序列化（JSON/XML）、Intent/Bundle、AndroidManifest 组件、DI 容器、JNI、WebView JS Bridge 按名称访问的类/方法/字段，必须保证混淆后仍可访问：加 `@Keep` 注解，或在该模块 `proguard-rules.pro` 加 `-keep`。优先 `@Keep`。
 - 数据模型（DTO/Entity/SDK/UI Model）用于序列化时，必须使用显式命名注解：`@SerializedName`、`@SerialName`、`@JsonClass(generateAdapter = true)`，不得依赖字段原始名。

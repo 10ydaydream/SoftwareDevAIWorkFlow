@@ -14,12 +14,12 @@ signals and prints a verdict on stdout:
 followed by the evidence (file:line + signal label). When no Kotlin sources are found,
 or when both paradigms appear with no clear winner, the verdict is `ambiguous` and a
 note reminds the caller that the project policy defaults greenfield projects to MVI
-(see `.ai/references/architecture.md` -> Architecture Auto-Detection).
+(see `.ai/project/references/architecture.md` -> Architecture Auto-Detection).
 
 This script is referenced by:
-    - .ai/references/architecture.md  (Architecture Auto-Detection)
-    - .ai/rules/project-rules.md     (Architecture Style)
-    - .ai/prompts/project.prompt.md  (Context Loading Order)
+    - .ai/project/references/architecture.md  (Architecture Auto-Detection)
+    - .ai/project/rules/project-rules.md     (Architecture Style)
+    - .ai/project/prompts/project.prompt.md  (Context Loading Order)
 
 Keep it dependency-free (standard library only) so it runs in any environment.
 """

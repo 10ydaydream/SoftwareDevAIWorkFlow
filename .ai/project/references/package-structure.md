@@ -169,7 +169,7 @@ feature/order/
 > └── component/                internal  仅本屏使用的组件
 > ```
 >
-> 选择哪种拆分由 `.ai/rules/project-rules.md` 的 `Architecture style` 决定（见 `architecture.md` 的 Architecture Auto-Detection）。复杂度超阈值的 MVVM 屏可就地升级为上述 MVI 拆分，不改模块结构。
+> 选择哪种拆分由 `.ai/project/rules/project-rules.md` 的 `Architecture style` 决定（见 `architecture.md` 的 Architecture Auto-Detection）。复杂度超阈值的 MVVM 屏可就地升级为上述 MVI 拆分，不改模块结构。
 
 规则：
 

@@ -27,9 +27,9 @@ Signal policy:
     bridge output dirs `.workbuddy/` / `.claude/` / `.cursor/`) are excluded from
     scanning.
 
-This script is READ-ONLY: it never writes `.ai/project-profile.yml`. It only produces a
+This script is READ-ONLY: it never writes `.ai/project/project-profile.yml`. It only produces a
 suggestion for a human to confirm, then the confirmed result is written into
-`.ai/project-profile.yml` (`stacks`) with an updated `last_verified`.
+`.ai/project/project-profile.yml` (`stacks`) with an updated `last_verified`.
 
 Why human confirmation is required: guessing the stack from signals alone can be wrong
 (e.g. a repo with `package.json` may be a backend service, a web app, or both). The
@@ -39,7 +39,7 @@ be an explicit declaration - never inferred at runtime.
 Referenced by:
     - .ai/references/packs.md         (Kernel & Packs)
     - .ai/references/task-router.md   (Step 0: read project profile)
-    - .ai/project-profile.yml         (stacks field)
+    - .ai/project/project-profile.yml         (stacks field)
 
 Keep it dependency-free (standard library only) so it runs in any environment.
 Mirrors the design of .ai/scripts/detect_arch.py.
@@ -242,11 +242,11 @@ def main() -> None:
         print("suggested profile (low confidence - weak signals only):")
         print("  stacks: [%s]   # confirm before enabling" % ", ".join(candidates.keys()))
     else:
-        print("note: no known stack signal found. Fill `stacks` in .ai/project-profile.yml")
+        print("note: no known stack signal found. Fill `stacks` in .ai/project/project-profile.yml")
         print("      manually, or add a new capability pack if this is a new stack.")
 
     print("note: this script is read-only. Confirm the result, then write `stacks` into")
-    print("      .ai/project-profile.yml and update `last_verified` (see .ai/references/packs.md).")
+    print("      .ai/project/project-profile.yml and update `last_verified` (see .ai/references/packs.md).")
 
 
 if __name__ == "__main__":

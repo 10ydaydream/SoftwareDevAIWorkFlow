@@ -8,8 +8,8 @@ role: dev
 
 
 ## 工作流
-1. 阅读 `AGENTS.md`、`.ai/rules/`、`.ai/references/package-structure.md`、其他相关 references、目标源码和既有测试。
-1.5 **先确认架构范式**：读取 `.ai/rules/project-rules.md` 的 `Architecture style`；若为 `TBD`/未落档，运行 `.ai/scripts/detect_arch.py` 或扫描源码信号，落档 `detected:MVI`/`detected:MVVM`（绿地默认 MVI）。后续文件生成按对应契约。
+1. 阅读 `AGENTS.md`、`.ai/rules/`、`.ai/project/references/package-structure.md`、其他相关 references、目标源码和既有测试。
+1.5 **先确认架构范式**：读取 `.ai/project/rules/project-rules.md` 的 `Architecture style`；若为 `TBD`/未落档，运行 `.ai/scripts/detect_arch.py` 或扫描源码信号，落档 `detected:MVI`/`detected:MVVM`（绿地默认 MVI）。后续文件生成按对应契约。
 2. 确认目标模块、归属、入口、导航路由、现有组件和测试模式。
 3. **编码前先声明 feature root 路径**，所有新文件必须落在其中。
 4. 复述验收标准并列出未知点。
@@ -42,7 +42,7 @@ role: dev
 - 涉及异步数据时，UI 覆盖 loading、empty、error、success 状态。
 - 事件明确且可测试。
 - Domain/Data 模型结构不一致时使用显式 mapping。
-- 模块依赖遵循 `.ai/references/module-map.md`。
+- 模块依赖遵循 `.ai/project/references/module-map.md`。
 - 所有新文件位于同一 feature root，层次和可见性正确。
 - 未经确认没有新增 public 符号、跨 feature 依赖或 `:core:*` 文件。
 - 删除该功能仍等于删除一个目录加移除一处注册。

@@ -11,14 +11,14 @@ AI 生成或修改 Android 代码后，必须用本清单自查。
 
 ## Architecture
 
-- Module dependencies 是否符合 `.ai/references/module-map.md`？
+- Module dependencies 是否符合 `.ai/project/references/module-map.md`？
 - UI 是否仍然不包含 business rules 和 direct data source calls？
 - Repository、mapper boundaries 是否保持清晰？
 - 是否避免 unrelated refactor？
 
 ## Package Structure
 
-对照 `.ai/references/package-structure.md` 自查。
+对照 `.ai/project/references/package-structure.md` 自查。
 
 - 本次所有新增文件是否都落在同一个 feature root 内？
 - 是否有文件被放进 layer-first 顶层目录，而不是 feature 内部？
@@ -48,7 +48,7 @@ AI 生成或修改 Android 代码后，必须用本清单自查。
 
 ## Obfuscation / 混淆安全
 
-对照 `.ai/references/obfuscation.md` 自查（项目开启 `minifyEnabled` 时必查）：
+对照 `.ai/project/references/obfuscation.md` 自查（项目开启 `minifyEnabled` 时必查）：
 
 - 新增/修改的序列化模型（DTO/Entity/SDK/UI Model）是否都有显式命名注解（`@SerializedName` / `@SerialName` / `@JsonClass`）？
 - 通过反射、序列化、Intent/Bundle、manifest 组件、DI 容器、JNI、WebView 按名访问的类/方法/字段，是否加了 `@Keep` 或 `-keep`？

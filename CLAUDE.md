@@ -1,7 +1,7 @@
 # Claude Code 指令
 
 规则总入口是 `AGENTS.md`（本文件只做索引，不重复规则）。斜杠命令由
-`.ai/scripts/gen_bridges.py` 依据 `.ai/project-profile.yml` 生成于 `.claude/commands/`。
+`.ai/scripts/gen_bridges.py` 依据 `.ai/project/project-profile.yml` 生成于 `.claude/commands/`。
 
 ## 能力包 android 的角色命令
 

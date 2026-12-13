@@ -1,8 +1,8 @@
 # AIWorkflow 架构决策记录：MVI 设为默认范式 + 架构自动检测（已落地）
 
 > 本文是 AIWorkflow 的**架构决策记录（ADR）**，记录"模块化 + MVI + 极致单一职责"目标的体检结论、决策与落地映射。
-> 体检依据：实测读取了 `AIWorkflow` 的 `AGENTS.md`、`.ai/references/{architecture,package-structure,module-map,conventions,key-classes,orchestration-contract}.md`、`.ai/prompts/project.prompt.md`、`.ai/skills/packs/android/{android-architecture,android-feature-dev,android-ui-platform}/SKILL.md` 及 WorkBuddy 薄壳。
-> 落地状态：本决策已落地至 `.ai/references/*`、`.ai/rules/project-rules.md`、`.ai/prompts/project.prompt.md`、`.ai/skills/packs/android/*` 及其 WorkBuddy 薄壳，并新增自动检测脚本 `.ai/scripts/detect_arch.py`。
+> 体检依据：实测读取了 `AIWorkflow` 的 `AGENTS.md`、`.ai/references/{architecture,package-structure,module-map,conventions,key-classes,orchestration-contract}.md`、`.ai/project/prompts/project.prompt.md`、`.ai/skills/packs/android/{android-architecture,android-feature-dev,android-ui-platform}/SKILL.md` 及 WorkBuddy 薄壳。
+> 落地状态：本决策已落地至 `.ai/references/*`、`.ai/project/rules/project-rules.md`、`.ai/project/prompts/project.prompt.md`、`.ai/skills/packs/android/*` 及其 WorkBuddy 薄壳，并新增自动检测脚本 `.ai/scripts/detect_arch.py`。
 
 ---
 
@@ -86,11 +86,11 @@
 ### 4.3 对现有系统的落点（确认后实施）
 | 文件 | 改造 |
 | --- | --- |
-| `.ai/references/architecture.md` | 默认从 "MVVM + UDF" 改为 "MVI 首选 / MVVM 兜底"；更新 Pattern Selection 表；新增 "Architecture Auto-Detection" 小节 + MVI 契约骨架 |
-| `.ai/references/package-structure.md` | "Feature 内部结构" 增加 MVI 屏内文件清单（Contract / Intent / Processor / Reducer / Effect） |
-| `.ai/references/conventions.md` | 增加 MVI 契约示例（Processor / Reducer / Effect）；新增反模式："胖 ViewModel 同时做业务与副作用" |
-| `.ai/rules/project-rules.md` | 增加 `Architecture style = detected:...` 字段与检测约定；切换架构模式需确认（stop condition） |
-| `.ai/prompts/project.prompt.md` | `Architecture style` 由 TBD 改为 `auto-detected (MVVM\|MVI)` + 检测说明 |
+| `.ai/project/references/architecture.md` | 默认从 "MVVM + UDF" 改为 "MVI 首选 / MVVM 兜底"；更新 Pattern Selection 表；新增 "Architecture Auto-Detection" 小节 + MVI 契约骨架 |
+| `.ai/project/references/package-structure.md` | "Feature 内部结构" 增加 MVI 屏内文件清单（Contract / Intent / Processor / Reducer / Effect） |
+| `.ai/project/references/conventions.md` | 增加 MVI 契约示例（Processor / Reducer / Effect）；新增反模式："胖 ViewModel 同时做业务与副作用" |
+| `.ai/project/rules/project-rules.md` | 增加 `Architecture style = detected:...` 字段与检测约定；切换架构模式需确认（stop condition） |
+| `.ai/project/prompts/project.prompt.md` | `Architecture style` 由 TBD 改为 `auto-detected (MVVM\|MVI)` + 检测说明 |
 | `.ai/skills/packs/android/android-architecture/SKILL.md` + 薄壳 | 顶部加"先检测架构模式"；MVI 契约生成规则；MVVM 兜底规则 |
 | `.ai/skills/packs/android/android-feature-dev/SKILL.md` + 薄壳 | 新建文件决策树增加"用哪种契约？（Intent/Processor/Reducer vs StateFlow+onEvent）" |
 | `.ai/skills/packs/android/android-ui-platform/SKILL.md` | 增加 MVI 屏内 UI 只 collect State + 发 Intent、Effect 处理约定 |
@@ -147,6 +147,6 @@ feature/auth/ui/login/
 3. **落点范围**：参考与规则文件 + `.ai/skills/packs/android/*`（含 WorkBuddy 薄壳）全部落地。
 4. **检测脚本**：已新增 `.ai/scripts/detect_arch.py`，输出 `detected:MVI|MVVM|ambiguous` + 信号命中清单，经 4 组 fixture 验证通过。
 
-落地文件清单：`.ai/references/{architecture,package-structure,conventions}.md`、`.ai/rules/project-rules.md`、`.ai/prompts/project.prompt.md`、`.ai/skills/packs/android/{android-architecture,android-feature-dev,android-ui-platform}/SKILL.md` 及其 WorkBuddy 薄壳、`.ai/scripts/detect_arch.py`。
+落地文件清单：`.ai/references/{architecture,package-structure,conventions}.md`、`.ai/project/rules/project-rules.md`、`.ai/project/prompts/project.prompt.md`、`.ai/skills/packs/android/{android-architecture,android-feature-dev,android-ui-platform}/SKILL.md` 及其 WorkBuddy 薄壳、`.ai/scripts/detect_arch.py`。
 
 后续会话的读取链路：`project-rules.md` 的 `Architecture style = detected:...` 优先；未落档则跑 `detect_arch.py` 落档后再生成代码，已落档范式不被静默切换（切换需先确认）。

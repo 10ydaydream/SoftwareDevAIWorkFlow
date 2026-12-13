@@ -133,5 +133,5 @@ Native / NDK 场景补充：`Crash → tombstone → backtrace → symbols → .
 - `.ai/references/goal-brief.md` — 目标描述七字段与四类场景模板（填 `{task}` 的依据）。
 - `.ai/references/task-router.md` — 分流维度与输出 schema。
 - `.ai/references/verification-standard.md` — 汇报模板与 DoD。
-- `.ai/prompts/common.prompt.md` / `.ai/prompts/project.prompt.md` — 项目级 prompt 基线。
+- `.ai/prompts/common.prompt.md` / `.ai/project/prompts/project.prompt.md` — 项目级 prompt 基线。
 - `.ai/references/orchestration-contract.md` — Complex 车道契约。

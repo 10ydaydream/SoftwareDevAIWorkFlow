@@ -13,11 +13,11 @@ Before editing Android code, also read these files when they exist.
 修改 Android 代码前，如果存在，也请阅读这些文件。
 
 - `.ai/rules/common-rules.md`
-- `.ai/rules/project-rules.md`
-- `.ai/references/architecture.md`
-- `.ai/references/module-map.md`
-- `.ai/references/conventions.md`
-- `.ai/references/api-contracts.md`
+- `.ai/project/rules/project-rules.md`
+- `.ai/project/references/architecture.md`
+- `.ai/project/references/module-map.md`
+- `.ai/project/references/conventions.md`
+- `.ai/project/references/api-contracts.md`
 - `.ai/skills/packs/android/**/SKILL.md`
 
 Key defaults / 核心默认规则：

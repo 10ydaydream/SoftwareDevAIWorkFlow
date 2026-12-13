@@ -8,12 +8,12 @@
 | 工件 | 作用 |
 | --- | --- |
 | `.ai/references/model-capability.md` | 本文件：口径与规则 |
-| `.ai/model-profile.yml` | **本地真源**：声明 agent、六轴评级、探测证据、incidents |
+| `.ai/project/model-profile.yml` | **本地真源**：声明 agent、六轴评级、探测证据、incidents |
 | `.ai/model-sources.yml` | 公开榜单源登记 + 榜单指标 → 能力轴折算表 |
 | `.ai/scripts/model_sync.py` | 同步榜单，产出外部先验目录 |
 | `.ai/model-catalog.yml` | **自动生成**：外部先验目录（非结论） |
 
-Task Router 的第 0B 步读取本机制（第 0A 步是读 `.ai/project-profile.yml` 选能力包）。
+Task Router 的第 0B 步读取本机制（第 0A 步是读 `.ai/project/project-profile.yml` 选能力包）。
 
 ---
 
@@ -79,7 +79,7 @@ Task Router 的第 0B 步读取本机制（第 0A 步是读 `.ai/project-profile
 ④ default_trust（未登记 / 未匹配）         ← low
 ```
 
-由 `.ai/model-profile.yml` 每个 agent 块的 `rating_source` 声明当前用的是哪一级：
+由 `.ai/project/model-profile.yml` 每个 agent 块的 `rating_source` 声明当前用的是哪一级：
 `probe` / `declaration` / `none`（`none` = 走 ③，无匹配则 ④）。
 
 **禁止的路径**：模型自述"我能胜任" → 直接当作 ② 以上。自述不属于任何一级。
@@ -183,10 +183,10 @@ percentile ≥ 0.35  → medium
 `model_sync.py` 对每个源做**失败隔离**：某源抓不到只影响该源，其余照常；
 失败如实写进 `catalog.sources[].status / reason`，**绝不伪造数据**。
 若全部源失败，脚本返回退出码 1 并保留上一次的 catalog（不覆盖），
-由自动化报出，人类决定是否手工补 `.ai/model-benchmarks.local.yml`。
+由自动化报出，人类决定是否手工补 `.ai/project/model-benchmarks.local.yml`。
 
 > 内网 / 离线环境：用 `--offline`，只用 `kind: local_file` 的源
-> （`.ai/model-benchmarks.local.yml`）。
+> （`.ai/project/model-benchmarks.local.yml`）。
 
 ---
 
@@ -216,7 +216,7 @@ percentile ≥ 0.35  → medium
 ### 6.3 记录
 
 结果写入 `.ai/docs/probes/<date>-<agent-id>.md`，含每个任务的：命令、观察、结论、证据路径。
-然后在 `.ai/model-profile.yml` 对应 agent 块更新轴评级、`rating_source: probe`、
+然后在 `.ai/project/model-profile.yml` 对应 agent 块更新轴评级、`rating_source: probe`、
 `probe_run`、`probe_evidence`、`last_verified`。
 
 **探测本身也要遵守证据纪律**：结论必须附可复现的命令与输出。
@@ -247,7 +247,7 @@ percentile ≥ 0.35  → medium
 降级是自动的；恢复需人类显式提升 + 新探测证据
 ```
 
-记录格式（`.ai/model-profile.yml` 的 `incidents`，一行一条）：
+记录格式（`.ai/project/model-profile.yml` 的 `incidents`，一行一条）：
 
 ```text
 "YYYY-MM-DD | 轴 | 任务 | 发生了什么 | 证据"
@@ -257,7 +257,7 @@ percentile ≥ 0.35  → medium
 
 ---
 
-## 8. `.ai/model-profile.yml` 字段
+## 8. `.ai/project/model-profile.yml` 字段
 
 | 字段 | 说明 |
 | --- | --- |
@@ -292,7 +292,7 @@ percentile ≥ 0.35  → medium
 
 ## 10. 与其它机制的关系
 
-- **Task Router**：本机制是其第 0B 步（0A 读 `.ai/project-profile.yml` 选能力包）。
+- **Task Router**：本机制是其第 0B 步（0A 读 `.ai/project/project-profile.yml` 选能力包）。
   产出写进 `task_router` YAML 的 `trust` / `oversight` / `stressed_axes` / `human_gates`。
   **不新开第二个入口**——"动手前只有一次决策"这个性质必须保住。
 - **verification-standard**：`verification_level` 决定验证**强度**，`oversight` 决定人工**介入方式**。
@@ -300,7 +300,7 @@ percentile ≥ 0.35  → medium
 - **anti-patterns**：硬地板引用其人工审批清单；本文件的反模式与其并列。
 - **packs**：本机制属**内核**（与栈无关）。pack 只能提供"本栈的校准任务样例"，
   不得自定义监督级别规则。
-- **knowledge gate**：`.ai/model-profile.yml` 的 `last_verified` 与 `module-map.md` 的
+- **knowledge gate**：`.ai/project/model-profile.yml` 的 `last_verified` 与 `module-map.md` 的
   `last verified` 同构——事实变化后必须更新。
 
 ## 相关文件
@@ -310,5 +310,5 @@ percentile ≥ 0.35  → medium
 - `.ai/references/anti-patterns.md` — 人工审批清单与 Git 安全。
 - `.ai/references/packs.md` — 内核 / 能力包边界。
 - `.ai/scripts/model_sync.py` — 榜单同步与先验生成。
-- `.ai/model-sources.yml` / `.ai/model-profile.yml` / `.ai/model-catalog.yml`。
+- `.ai/model-sources.yml` / `.ai/project/model-profile.yml` / `.ai/model-catalog.yml`。
 - `.ai/skills/kernel/task-router/SKILL.md` — 本规范的可触发技能形态。

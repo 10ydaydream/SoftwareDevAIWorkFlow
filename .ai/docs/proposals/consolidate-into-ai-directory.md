@@ -39,8 +39,8 @@
 | `.agent/skills-generic/` | `.ai/skills/kernel/` |
 | `.agent/skills/`（android） | `.ai/skills/packs/android/` |
 | `.agent/skills-<stack>/` | `.ai/skills/packs/<stack>/` |
-| `project-profile.yml` | `.ai/project-profile.yml` |
-| `model-profile.yml` | `.ai/model-profile.yml` |
+| `project-profile.yml` | `.ai/project/project-profile.yml` |
+| `model-profile.yml` | `.ai/project/model-profile.yml` |
 | `docs/proposals/` | `.ai/docs/proposals/` |
 | `openspec/template/` | `.ai/openspec/template/` |
 | `使用教程.md` | `.ai/docs/使用教程.md` |
@@ -64,7 +64,7 @@
 
 ### 2.3 画像新增 `tools` 开关
 
-`.ai/project-profile.yml` 增加 `tools: [...]`（可用 id：`workbuddy` / `cursor` / `claude` / `codex` / `windsurf` / `aider` / `copilot` / `gemini`）。`gen_bridges.py` 只生成启用工具在启用 pack 上的桥接；缺省（不写该字段）＝全开，保持向后兼容，供模板仓库自身演示。
+`.ai/project/project-profile.yml` 增加 `tools: [...]`（可用 id：`workbuddy` / `cursor` / `claude` / `codex` / `windsurf` / `aider` / `copilot` / `gemini`）。`gen_bridges.py` 只生成启用工具在启用 pack 上的桥接；缺省（不写该字段）＝全开，保持向后兼容，供模板仓库自身演示。
 
 因为工具配置只能在项目根固定路径生效，"让项目根干净"的手段**不是搬运而是少生成**：
 
@@ -81,8 +81,8 @@
 ### 2.5 配套改动
 
 - `gen_bridges.py`：路径常量更新；新增工具开关；新增 `CLAUDE.md` / `GEMINI.md` / `.github/copilot-instructions.md` 生成（原先手写且内容写死 android，对非 Android 项目是错的）；新增复制型桥接；剪枝后**自底向上清理空目录**（`.workbuddy/skills/<skill>/` 这类一层层空目录不先删，上层就删不掉）；写文件统一 CRLF（含脚本产出的 `model-catalog.yml`、manifest）。
-- `detect_stack.py`：忽略目录去掉已不存在的 `.agent`；`project-profile.yml` 表述改为 `.ai/project-profile.yml`。
-- `model_sync.py`：`PROFILE_FILE` 指向 `.ai/model-profile.yml`；产出 catalog 里对 profile 的引用同步更新。
+- `detect_stack.py`：忽略目录去掉已不存在的 `.agent`；`project-profile.yml` 表述改为 `.ai/project/project-profile.yml`。
+- `model_sync.py`：`PROFILE_FILE` 指向 `.ai/project/model-profile.yml`；产出 catalog 里对 profile 的引用同步更新。
 - `task-router`（内核技能 + 薄壳 + `.ai/references/task-router.md`）：第 0A 步从"只读 `stacks`"扩展为"读 `stacks` + `tools`"，`task_router` YAML 增加 `tools` 字段。
 - `AGENTS.md`：加载范围章补"`.ai/` 是唯一复制单元"与工具范围；硬约束补"改画像后必须重跑 `gen_bridges.py`"。
 - `packs.md`：目录约定、画像字段、加载机制、新增 pack 步骤（八步 → 九步，新增"加触发域"）、坑从四个变五个（新增"直接编辑根目录桥接产物"）。
@@ -106,7 +106,7 @@ python .ai/scripts/gen_bridges.py
 python .ai/scripts/gen_bridges.py
 
 # 工具开关端到端（实测数据见下表）
-#   改 .ai/project-profile.yml 的 tools → 重跑 → 看根目录
+#   改 .ai/project/project-profile.yml 的 tools → 重跑 → 看根目录
 
 # 技术栈探测（模板仓库自身应输出 detected:unknown —— .ai/ 已被排除）
 python .ai/scripts/detect_stack.py .
@@ -159,6 +159,6 @@ python -m py_compile .ai/scripts/detect_stack.py .ai/scripts/gen_bridges.py .ai/
 
 ### 6.3 连带影响
 
-- 规格随 `.ai/` 一起复制：新项目从模板复制 `.ai/` 时，会带上模板仓库自己的 `.ai/specs/<feature>/`。这是**已知副作用**，与 `.ai/model-profile.yml`（执行者档案同样是项目级状态）一致——接入后按需清理即可，不做自动化。
+- 规格随 `.ai/` 一起复制：新项目从模板复制 `.ai/` 时，会带上模板仓库自己的 `.ai/specs/<feature>/`。这是**已知副作用**，与 `.ai/project/model-profile.yml`（执行者档案同样是项目级状态）一致——接入后按需清理即可，不做自动化。
 - 涉及文件：技能真源 `kernel/openspec`、`kernel/learning`、`packs/android/{android-requirements,android-orchestrator,android-e2e-acceptance,android-performance}`；参考层 `task-router`、`orchestration-contract`、`role-first-example`、`handoff-template`、`prompt-templates`、`verification-standard`、`openspec/template/context`；入口 `AGENTS.md`、`README.md`、`.ai/README.md`、`.ai/docs/**`。
 

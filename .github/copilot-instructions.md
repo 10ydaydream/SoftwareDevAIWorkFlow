@@ -3,7 +3,7 @@
 规则总入口是 `AGENTS.md`；本文件只做技能索引。Copilot 编排能力较弱，请按角色顺序
 单 agent 扮演，且**不得省略** Test sign-off / Security / Performance 门禁自检。
 
-## 能力包（按 `.ai/project-profile.yml` 的 `stacks` 加载）
+## 能力包（按 `.ai/project/project-profile.yml` 的 `stacks` 加载）
 
 - android 能力包（`.ai/skills/packs/android/`）：product android-requirements；architecture android-architecture；dev android-feature-dev / android-ui-platform / android-data-network / android-refactor / android-bugfix；test android-test-gen / android-e2e-acceptance；release android-quality-release；security android-security；performance android-performance；编排 android-orchestrator
 

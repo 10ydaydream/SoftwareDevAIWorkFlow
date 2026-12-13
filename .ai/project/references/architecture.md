@@ -8,7 +8,7 @@
 UI -> ViewModel/Store -> Domain/UseCase optional -> Repository -> DataSource/API/DB/SDK
 ```
 
-默认采用 **MVI 首选 / MVVM 兜底** 的单向数据流架构（UDF + Repository）。新项目、中大型项目、复杂交互页默认使用 MVI（Intent/Processor/Reducer/Effect）；已固化为 MVVM 或使用 View 体系的存量项目沿用 MVVM + UDF。具体选型由「Architecture Auto-Detection」按项目事实决定，结果写入 `.ai/rules/project-rules.md` 的 `Architecture style` 字段。
+默认采用 **MVI 首选 / MVVM 兜底** 的单向数据流架构（UDF + Repository）。新项目、中大型项目、复杂交互页默认使用 MVI（Intent/Processor/Reducer/Effect）；已固化为 MVVM 或使用 View 体系的存量项目沿用 MVVM + UDF。具体选型由「Architecture Auto-Detection」按项目事实决定，结果写入 `.ai/project/rules/project-rules.md` 的 `Architecture style` 字段。
 
 两种范式都要求**极致单一职责**：每个类只有一个变更理由。MVI 用 `Intent`（意图）、`Processor`/`Reducer`（纯函数状态变换）、`Effect`（一次性副作用）围成的契约承载；MVVM 用 `StateFlow`/`LiveData` 暴露状态、`onEvent`/`UiEvent` 接收事件。
 
@@ -81,12 +81,12 @@ Avoid:
 
 AI 不靠猜，而是按以下优先级确定本项目（或当前 feature）采用 MVI 还是 MVVM：
 
-1. **显式声明优先**：若 `.ai/rules/project-rules.md` 的 `Architecture style` 已为 `detected:MVI` / `detected:MVVM` / 显式 `MVVM` / `MVI`，直接采用，不再扫描。
+1. **显式声明优先**：若 `.ai/project/rules/project-rules.md` 的 `Architecture style` 已为 `detected:MVI` / `detected:MVVM` / 显式 `MVVM` / `MVI`，直接采用，不再扫描。
 2. **源码信号扫描**：否则运行 `.ai/scripts/detect_arch.py`，扫描约定目录（默认 `app/src`、`feature/`、`**/ui/`、`src/main/kotlin`、`src/main/java` 等）识别信号：
    - **MVI 信号**：`sealed interface ...Intent` / `...Effect`、`reduce(`、`MviViewModel` / `MviStore` / `Store<`、Orbit / MVIKotlin / Uniflow / Freeletics-Reduce 等库 import。
    - **MVVM 信号**：`StateFlow` / `LiveData` + `onEvent` / `handleEvent`、典型 `UiState` + `UiEvent` 但无 `reduce`、ViewModel 直接持有 `Job`/协程发起网络。
 3. **绿地默认 MVI**：未声明且扫描 ambiguous 时，默认 `MVI`，并在 `project-rules.md` 记录 `Architecture style = detected:MVI` 与命中理由。
-4. **落档**：检测结果写入 `.ai/rules/project-rules.md` 的 `Architecture style` 字段，后续会话直接读取，避免重复扫描与漂移。
+4. **落档**：检测结果写入 `.ai/project/rules/project-rules.md` 的 `Architecture style` 字段，后续会话直接读取，避免重复扫描与漂移。
 
 > **切换需确认（stop condition）**：一旦 `Architecture style` 已落档，AI 不得在未与用户确认的情况下切换范式。若发现项目事实与落档值冲突，先停止并说明，请用户确认是否更新落档值。
 

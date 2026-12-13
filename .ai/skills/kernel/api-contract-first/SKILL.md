@@ -18,15 +18,15 @@ role: architecture
 
 ## 工作流
 
-0. **声明 scope**：先读 `.ai/project-profile.yml`，列出本任务涉及的栈 `scope: [android, backend, web]`。若涉及未声明的栈，**停止并上报人类**改画像（同时更新 `last_verified`），不要临时跨界。
-1. **契约先行**：动手前先定位/创建契约工件。已有项目事实见 `.ai/references/api-contracts.md`（HTTP / Database / SDK / Analytics / Deep Links 五类）；没有则在该文件补齐条目。契约工件随规格一起版本化，路径用 `.ai/specs/<feature>/contract.md` 或 OpenSpec 等价路径。
+0. **声明 scope**：先读 `.ai/project/project-profile.yml`，列出本任务涉及的栈 `scope: [android, backend, web]`。若涉及未声明的栈，**停止并上报人类**改画像（同时更新 `last_verified`），不要临时跨界。
+1. **契约先行**：动手前先定位/创建契约工件。已有项目事实见 `.ai/project/references/api-contracts.md`（HTTP / Database / SDK / Analytics / Deep Links 五类）；没有则在该文件补齐条目。契约工件随规格一起版本化，路径用 `.ai/specs/<feature>/contract.md` 或 OpenSpec 等价路径。
 2. **契约评审**：由产品/架构角色确认三件事——字段与错误码语义、版本策略（兼容 / breaking）、双方的验收口径。契约未签收前，禁止进入两端实现。
 3. **两阶段 commit**：
    - 阶段 A：只提交契约 + 可编译的骨架/mock（客户端用 fake response，服务端用 stub handler）。**先让两端对同一份契约绿起来**。
    - 阶段 B：各端按契约独立实现，契约文件本身不得在阶段 B 被某一端单独改写。
 4. **契约测试**：必须有可执行证据——consumer-driven contract（如 Pact 类工具）或 schema 校验 + mock server 测试。口头约定、截图、"我记得对方改了"都不算证据。证据写入验证记录并挂到本次 PR 的检查项。
 5. **变更闸门**：任一端需要改契约（加字段、改类型、改必填性、改错误码）时，**先改契约文件并重新走第 2 步**，再同步两端实现；禁止"悄悄改字段"让另一端在运行时才发现。
-6. **回写事实**：契约稳定后更新 `.ai/references/api-contracts.md` 与画像 `last_verified`；若新增模块/类映射，一并更新 `.ai/references/module-map.md` / `key-classes.md`。
+6. **回写事实**：契约稳定后更新 `.ai/project/references/api-contracts.md` 与画像 `last_verified`；若新增模块/类映射，一并更新 `.ai/project/references/module-map.md` / `key-classes.md`。
 
 ## 硬约束
 
@@ -38,7 +38,7 @@ role: architecture
 
 ## 相关文件
 
-- `.ai/references/api-contracts.md` — 契约模板（项目事实）
+- `.ai/project/references/api-contracts.md` — 契约模板（项目事实）
 - `.ai/references/task-router.md` — 第 0 步 scope 声明与多栈分流
 - `.ai/references/verification-standard.md` — 证据层级与 DoD
 - `.ai/references/orchestration-contract.md` — 子任务 brief / deliverable / signoff

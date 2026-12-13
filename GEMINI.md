@@ -2,7 +2,7 @@
 
 规则总入口是 `AGENTS.md`（先读它，再按需读下列技能真源）。
 
-## 能力包（按 `.ai/project-profile.yml` 的 `stacks` 加载）
+## 能力包（按 `.ai/project/project-profile.yml` 的 `stacks` 加载）
 
 - android 能力包（`.ai/skills/packs/android/`）：product android-requirements；architecture android-architecture；dev android-feature-dev / android-ui-platform / android-data-network / android-refactor / android-bugfix；test android-test-gen / android-e2e-acceptance；release android-quality-release；security android-security；performance android-performance；编排 android-orchestrator
 

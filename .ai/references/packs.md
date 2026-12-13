@@ -6,8 +6,8 @@
 
 | 工件 | 作用 |
 | --- | --- |
-| `.ai/project-profile.yml` | 项目画像：声明启用哪些技术栈（加载哪些 pack）与哪些 AI 工具（生成哪些桥接） |
-| `.ai/model-profile.yml` | 模型能力档案：声明执行者（工具 + 模型 + harness）的六轴评级、探测证据与 incidents |
+| `.ai/project/project-profile.yml` | 项目画像：声明启用哪些技术栈（加载哪些 pack）与哪些 AI 工具（生成哪些桥接） |
+| `.ai/project/model-profile.yml` | 模型能力档案：声明执行者（工具 + 模型 + harness）的六轴评级、探测证据与 incidents |
 | `.ai/model-catalog.yml` | 外部榜单先验目录（由 `.ai/scripts/model_sync.py` 按 7 天周期生成） |
 | `.ai/scripts/detect_stack.py` | 探测技术栈信号，产出画像建议（人类确认后写回） |
 | `.ai/skills/kernel/` | 内核技能真源（全栈共享） |
@@ -121,7 +121,7 @@
 
 ---
 
-## 6. 项目画像 `.ai/project-profile.yml`
+## 6. 项目画像 `.ai/project/project-profile.yml`
 
 放在 `.ai/` 内（随 `.ai/` 一起复制），随项目版本管理。它回答两个问题：**加载哪些能力包**（`stacks`）与**给哪些工具生成桥接**（`tools`）。
 
@@ -201,7 +201,7 @@ last_verified: 2026-09-28
 1. **判据自检**：确认要写的内容"只服务 web 栈"（否则应进内核）。
 2. **建目录**：`.ai/skills/packs/web/<skill-name>/SKILL.md`，frontmatter 含 `name` / `description` / `role`。
 3. **只写差异**：pack 技能写"web 专属判据 + 门禁执行方式 + 事实模板"，不要复述内核的技能链。
-4. **挂画像**：在 `.ai/project-profile.yml` 的 `stacks` 加入 `web`。
+4. **挂画像**：在 `.ai/project/project-profile.yml` 的 `stacks` 加入 `web`。
 5. **刷桥接**：重跑 `.ai/scripts/gen_bridges.py`（会自动发现 `.ai/skills/packs/web/`）。
 6. **补薄壳**：如需在 WorkBuddy 触发，在 `.ai/bridges/workbuddy/` 加同名薄壳（指向 `.ai/skills/packs/web/`），再重跑脚本把它复制到 `.workbuddy/skills/`。
 7. **加触发域**：若该栈需要新的文件类型触发域，在 `gen_bridges.py` 的 `PACK_GLOBS` 补一项。

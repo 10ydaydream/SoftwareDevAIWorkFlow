@@ -18,7 +18,7 @@ scope:
   modules: [":feature:auth:impl", ":feature:auth:api"]
   feature_root: "feature/auth"
   files_to_read:
-    - .ai/references/module-map.md
+    - .ai/project/references/module-map.md
     - feature/auth/api/AuthApi.kt
 acceptance_criteria:           # 优先 EARS；见 android-requirements
   - "WHEN 用户输入正确凭据并点击登录, THE SYSTEM SHALL 进入主页"

@@ -2,7 +2,7 @@
 
 - 状态：已落地
 - 日期：2026-09-28
-- 相关：`.ai/references/model-capability.md`、`.ai/references/task-router.md`、`.ai/model-profile.yml`、`.ai/model-sources.yml`、`.ai/scripts/model_sync.py`
+- 相关：`.ai/references/model-capability.md`、`.ai/references/task-router.md`、`.ai/project/model-profile.yml`、`.ai/model-sources.yml`、`.ai/scripts/model_sync.py`
 
 ## 1. 背景
 
@@ -55,7 +55,7 @@ percentile ≥ 0.35 → medium
 
 ### 4.3 只抽取关注模型，不整表入库
 
-脚本按 `.ai/model-profile.yml` 的 `watchlist` 抽取，当前产出 22 个模型条目而非 271 个。榜单数据量不是价值，可读性才是。
+脚本按 `.ai/project/model-profile.yml` 的 `watchlist` 抽取，当前产出 22 个模型条目而非 271 个。榜单数据量不是价值，可读性才是。
 
 ### 4.4 源失败隔离 + 过期保守
 
@@ -99,9 +99,9 @@ percentile ≥ 0.35 → medium
 | 工件 | 作用 |
 | --- | --- |
 | `.ai/references/model-capability.md` | 口径与规则（六轴、算法、矩阵、棘轮、探测协议） |
-| `.ai/model-profile.yml` | 本地真源：agent 声明、轴评级、探测证据、incidents |
+| `.ai/project/model-profile.yml` | 本地真源：agent 声明、轴评级、探测证据、incidents |
 | `.ai/model-sources.yml` | 榜单源登记 + 指标 → 轴折算表 |
-| `.ai/model-benchmarks.local.yml` | 离线 / 手工覆盖（永远可用） |
+| `.ai/project/model-benchmarks.local.yml` | 离线 / 手工覆盖（永远可用） |
 | `.ai/scripts/model_sync.py` | stdlib-only 同步脚本（`--offline` / `--check` / `--json`） |
 | `.ai/model-catalog.yml` | 自动生成的外部先验目录 |
 
@@ -137,7 +137,7 @@ percentile ≥ 0.35 → medium
 
 **影响**：
 
-- 新增 `.ai/model-profile.yml` 与 `model-sources.yml` 两份需人工维护的声明文件。
+- 新增 `.ai/project/model-profile.yml` 与 `model-sources.yml` 两份需人工维护的声明文件。
 - 7 天周期需一个自动化跑 `model_sync.py`；不跑则 catalog 过期（`stale`），机制退化为"仅选型参考"，不会产生错误结论——**降级方向是安全的**。
 - 探测是引入成本最高的一环（7 个校准任务 / 每个新模型）。但它是唯一能把 trust 提到 `high` 的路径，也是这套机制真正产生收益的地方。
 

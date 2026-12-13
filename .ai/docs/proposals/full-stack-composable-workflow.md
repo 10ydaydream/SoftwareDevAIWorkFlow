@@ -2,7 +2,7 @@
 
 > 本文是 AIWorkflow 的**架构决策记录（ADR）**，记录"把 AIWorkflow 扩展成覆盖多技术栈（全栈）的工作流"这一决策的选项对比、结论与落地映射。
 > 背景：Task Router 与验证纪律落地后，AIWorkflow 已具备跨栈的内核；下一步是让它能服务 Android 之外的栈。
-> 落地状态：已落地至 `.ai/project-profile.yml`、`.ai/references/packs.md`、`.ai/scripts/detect_stack.py`、`.ai/scripts/gen_bridges.py`（改为按画像条件生成 + 剪除残留）、`.ai/references/task-router.md`（新增第 0 步）、`.ai/skills/kernel/task-router/SKILL.md`、`AGENTS.md`、`README.md`、`.ai/docs/使用教程.md` 第 17 节。
+> 落地状态：已落地至 `.ai/project/project-profile.yml`、`.ai/references/packs.md`、`.ai/scripts/detect_stack.py`、`.ai/scripts/gen_bridges.py`（改为按画像条件生成 + 剪除残留）、`.ai/references/task-router.md`（新增第 0 步）、`.ai/skills/kernel/task-router/SKILL.md`、`AGENTS.md`、`README.md`、`.ai/docs/使用教程.md` 第 17 节。
 
 ---
 
@@ -33,8 +33,8 @@
 | 层 | 内容 | 加载策略 |
 | --- | --- | --- |
 | **内核 Kernel** | `.ai/rules/`、`.ai/references/`、`.ai/skills/kernel/`、`AGENTS.md`、`.ai/checklists/` | 始终加载 |
-| **能力包 Packs** | `.ai/skills/packs/android/`（android）、`.ai/skills/packs/<stack>/` | 仅加载 `.ai/project-profile.yml` 的 `stacks` 中声明的 |
-| **项目画像 Profile** | `.ai/project-profile.yml` + `AGENTS.md` Project Overlay + `.ai/references/` 项目事实 | 每个项目一份，薄 |
+| **能力包 Packs** | `.ai/skills/packs/android/`（android）、`.ai/skills/packs/<stack>/` | 仅加载 `.ai/project/project-profile.yml` 的 `stacks` 中声明的 |
+| **项目画像 Profile** | `.ai/project/project-profile.yml` + `AGENTS.md` Project Overlay + `.ai/references/` 项目事实 | 每个项目一份，薄 |
 
 > 注意区分：**"每个项目需要不同的文件"这部分是对的**（画像与项目事实天然每项目一份），但它**不是**"模板按类型分叉"——模板本身保持单源。
 
@@ -55,7 +55,7 @@
 
 不靠 AI 自觉判断项目类型（一定会漏加载或全加载），改为：
 
-1. **显式声明**：`.ai/project-profile.yml` 的 `stacks` 是唯一开关，Task Router 第 0 步先读它。
+1. **显式声明**：`.ai/project/project-profile.yml` 的 `stacks` 是唯一开关，Task Router 第 0 步先读它。
 2. **脚本剪枝**：`gen_bridges.py` 只按 `stacks` 生成桥接，并**剪除**已停用 pack 的残留桥接。
 3. **文件类型限定**：各桥接自带触发域（Cursor `.mdc` 的 `globs`），即便生成也只在相关文件上生效。
 
@@ -74,7 +74,7 @@
 
 | 工件 | 作用 |
 | --- | --- |
-| `.ai/project-profile.yml` | 项目画像：`stacks` / `kernel_skills_dir` / `pack_dirs` / `last_verified` |
+| `.ai/project/project-profile.yml` | 项目画像：`stacks` / `kernel_skills_dir` / `pack_dirs` / `last_verified` |
 | `.ai/references/packs.md` | 边界判据、内核与 pack 清单、目录约定、画像 schema、加载机制、四个坑、新增 pack 步骤、何时分叉 |
 | `.ai/scripts/detect_stack.py` | 探测技术栈（强信号定 `stacks`，弱信号只出 `candidates`），只读、不写画像 |
 | `.ai/scripts/gen_bridges.py` | 改为按画像条件生成；新增 `.ai/bridges-manifest.json` 记录并剪除残留桥接 |
@@ -103,7 +103,7 @@
 
 **正面**：新增技术栈的成本从"复制整套流程"降为"写一个只含差异的 pack"；多栈项目可直接声明组合；未启用 pack 的桥接在物理上不存在，杜绝误加载。
 
-**代价**：新增两个坐标（`.ai/project-profile.yml`、`.ai/bridges-manifest.json`）与一次脚本复杂度提升；画像的 `last_verified` 纳入知识沉淀门禁。
+**代价**：新增两个坐标（`.ai/project/project-profile.yml`、`.ai/bridges-manifest.json`）与一次脚本复杂度提升；画像的 `last_verified` 纳入知识沉淀门禁。
 
 **下一个 pack**：`skills-web`（组件边界、状态管理、a11y、i18n、bundle 预算、Playwright E2E）——按第 17.5 节的九步落地，落地时应同步本文件的"下一个 pack"与 README 计数。
 

@@ -22,7 +22,7 @@ role: dev
 - 在不改变渲染行为的前提下简化 UI State。
 - 用项目已有 helper 替代重复的本地 helper。
 - 无外部调用方时将 `public` 收紧为 `internal` 或 `private`。
-- 按 `.ai/references/package-structure.md` 把文件移动到正确的 feature root 或层。
+- 按 `.ai/project/references/package-structure.md` 把文件移动到正确的 feature root 或层。
 ## 分包重构
 
 1. 分包迁移与行为改动分开提交。

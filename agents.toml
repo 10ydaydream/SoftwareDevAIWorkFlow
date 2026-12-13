@@ -1,7 +1,7 @@
 # Codex Multi-Agent v2 — AIWorkflow agents (kernel + enabled packs)
 # 把本文件放在仓库根（agents.toml）或并入你的 codex 配置。
 # 每个 agent 会读取对应的 SKILL.md（内核 .ai/skills/kernel/，能力包 .ai/skills/packs/<stack>/）。
-# 生成范围由 .ai/project-profile.yml 的 `stacks` / `tools` 决定；改画像后重跑 gen_bridges.py。
+# 生成范围由 .ai/project/project-profile.yml 的 `stacks` / `tools` 决定；改画像后重跑 gen_bridges.py。
 # 注意：codex 各版本 TOML 字段名可能不同，请以官方文档为准；此处为可启动骨架。
 
 [agents.product]

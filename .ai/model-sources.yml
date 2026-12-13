@@ -74,7 +74,7 @@ source_aider:
 
 source_manual:
   kind: local_file
-  url: .ai/model-benchmarks.local.yml
+  url: .ai/project/model-benchmarks.local.yml
   label: 手工 / 离线覆盖
   benchmarks: "*"
   authority: manual

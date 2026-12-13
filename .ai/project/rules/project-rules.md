@@ -42,7 +42,7 @@ If this file is copied into an existing project that already has project rules, 
 
 Hard rules:
 
-- Feature modules must not depend on sibling feature modules unless explicitly documented in `.ai/references/module-map.md`.
+- Feature modules must not depend on sibling feature modules unless explicitly documented in `.ai/project/references/module-map.md`.
 - UI code must not directly call Retrofit, Room DAO, SDK clients, raw data sources, or blocking I/O.
 - Domain code must not depend on Android UI framework types.
 - Shared abstractions move into `core` only when there are real multiple callers or a clear platform boundary.
@@ -69,7 +69,7 @@ Hard rules:
 
 ## Package Structure Overlay
 
-分包策略统一为 Package By Feature (PBF)，通用规则见 `.ai/references/package-structure.md`。本节只记录项目特化事实，未知项保留 `TBD`，由 AI 在任务开始前读取仓库确认后回填。
+分包策略统一为 Package By Feature (PBF)，通用规则见 `.ai/project/references/package-structure.md`。本节只记录项目特化事实，未知项保留 `TBD`，由 AI 在任务开始前读取仓库确认后回填。
 
 - Packaging strategy: `Package By Feature`（不可改为 layer-first）
 - Modularization stage: `TBD`（`single-module PBF` / `multi-module` / `multi-module with api-impl split`）

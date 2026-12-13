@@ -16,7 +16,7 @@ cp /path/to/your-project/.ai/AGENTS.generic-template.md /path/to/your-project/AG
 
 # 3) 探测技术栈，人工确认后写入画像
 python .ai/scripts/detect_stack.py .        # 输出 detected:... + 证据
-#    编辑 .ai/project-profile.yml 的 stacks 与 tools，并更新 last_verified
+#    编辑 .ai/project/project-profile.yml 的 stacks 与 tools，并更新 last_verified
 
 # 4) 生成桥接（只生成 tools 里声明的工具；自动剪除出范围的残留）
 python .ai/scripts/gen_bridges.py
@@ -34,21 +34,24 @@ python .ai/scripts/gen_bridges.py
 
 ```text
 .ai/
-├── content-ownership.yml   # ★ 归属清单：模板初始(template_owned) vs 项目特有(project_owned)
-├── project-profile.yml     # ★ 项目画像：声明 stacks（加载哪些能力包）与 tools（生成哪些桥接）
-├── model-profile.yml       # ★ 执行者能力档案：六轴评级 / 探测证据 / incidents（决定人工介入深度）
+├── project/                # ★★ 硬隔离区：升级永不触碰（新增项目内容一律写这里）
+│   ├── project-profile.yml # 项目画像：stacks（加载哪些能力包）+ tools（生成哪些桥接）
+│   ├── model-profile.yml   # 执行者能力档案：六轴评级 / 探测证据 / incidents
+│   ├── model-benchmarks.local.yml  # 离线 / 内网手工基准覆盖
+│   ├── rules/project-rules.md      # 项目规则与事实
+│   ├── prompts/project.prompt.md   # 项目 Overlay
+│   ├── references/         # 事实层：architecture.md package-structure.md module-map.md
+│   │                       #   key-classes.md api-contracts.md conventions.md
+│   │                       #   obfuscation.md android-kotlin-defaults.md role-first-example.md
+│   └── specs/<feature>/    # 运行时生成的规格（android-requirements）
 ├── AGENTS.generic-template.md  # 非 Android 项目的 AGENTS.md 填空模板（改名即用）
-├── rules/                  # 约束层：common-rules（内核） + project-rules（项目特化）
-├── references/             # 事实参考层 + 内核规范
+├── rules/                  # common-rules.md（内核，升级可覆盖）
+├── references/             # 内核规范（12 个，跨项目稳定，升级可覆盖）
 │   ├── goal-brief.md spec-inputs.md task-router.md verification-standard.md anti-patterns.md
 │   ├── handoff-template.md prompt-templates.md orchestration-contract.md
-│   ├── model-capability.md packs.md tool-compatibility.md enforcement-layer.md
-│   ├── ← 以上 template_owned（升级可覆盖）；以下 project_owned（升级保留）→
-│   └── architecture.md package-structure.md module-map.md key-classes.md
-│       api-contracts.md conventions.md obfuscation.md android-kotlin-defaults.md …
-│       （归属以 content-ownership.yml 为准；新增项目事实请写入 .ai/project/）
+│   └── model-capability.md packs.md tool-compatibility.md enforcement-layer.md
 ├── checklists/             # self-review / pr-review
-├── prompts/                # common.prompt.md / project.prompt.md
+├── prompts/                # common.prompt.md（project.prompt.md 已移入 project/）
 ├── skills/                 # ★ 技能真源（唯一）
 │   ├── kernel/             # 内核技能（11 个，跨项目，始终加载）
 │   └── packs/<stack>/      # 能力包技能（android 13 个；新栈按约定新增）
@@ -80,7 +83,7 @@ python .ai/scripts/gen_bridges.py
 | GitHub Copilot | `.github/copilot-instructions.md` |
 | Gemini | `GEMINI.md` |
 
-所以"让项目根干净"的正确手段**不是搬运，而是少生成**——把 `.ai/project-profile.yml` 的 `tools` 收窄到实际使用的工具。
+所以"让项目根干净"的正确手段**不是搬运，而是少生成**——把 `.ai/project/project-profile.yml` 的 `tools` 收窄到实际使用的工具。
 
 ## 4. 改动纪律（别踩的坑）
 
@@ -89,7 +92,7 @@ python .ai/scripts/gen_bridges.py
 3. **改完必刷桥接**：动了技能、`stacks` 或 `tools` 后重跑 `python .ai/scripts/gen_bridges.py`。首行应显示正确的 `profile: stacks = [...]` 与 `tools: [...]`。
 4. **画像与事实对齐**：`stacks` 是显式声明，不靠 AI 猜。事实变化后更新 `last_verified`。
 5. **新增技术栈＝加一个能力包**（`.ai/skills/packs/<stack>/`），**不是**复制第二份工作流模板。判据见 `.ai/references/packs.md`。
-6. **模板内容 vs 项目内容**：归属以 `.ai/content-ownership.yml` 为准；升级只覆盖 `template_owned`，项目事实（`project_owned`）必须保留。新增项目特有文件写入 `.ai/project/`。判据见 `.ai/docs/proposals/template-vs-project-content.md`。
+6. **模板内容 vs 项目内容**：`.ai/project/` 是硬隔离区，升级永不触碰；新增项目特有文件一律写入该目录。用 `python .ai/scripts/upgrade.py <模板路径>` 安全升级。判据见 `.ai/docs/proposals/template-vs-project-content.md`。
 7. **换行符**：本仓库入库文本统一 **CRLF**（含脚本产出）。手写新文件后确认一次。
 
 ## 5. 与旧版布局的差异
@@ -102,4 +105,4 @@ python .ai/scripts/gen_bridges.py
 - [`references/packs.md`](references/packs.md) — 内核/能力包边界、`tools` 与根目录收敛、新增 pack 步骤。
 - [`references/tool-compatibility.md`](references/tool-compatibility.md) — 各工具接入方式与触发域。
 - [`references/enforcement-layer.md`](references/enforcement-layer.md) — rules 软 / hooks+CI 硬的检查点定义。
-- [`content-ownership.yml`](content-ownership.yml) — 模板初始 / 项目特有内容归属清单。
+- [`scripts/upgrade.py`](scripts/upgrade.py) — 安全升级器（只更新模板区，保留 project/）。

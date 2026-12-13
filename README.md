@@ -21,13 +21,13 @@ AIWorkflow 是一套可跨 AI 工具复用的软件工程工作流模板（以 A
 ```bash
 cp -a .ai /path/to/your-project/.ai                   # 1) 复制工作流包
 cp .ai/AGENTS.generic-template.md /path/to/AGENTS.md   # 2) 建规则入口（Android 项目可用本仓库 AGENTS.md 起步）
-python .ai/scripts/detect_stack.py .                   # 3) 探测技术栈 → 人工确认后写入 .ai/project-profile.yml
+python .ai/scripts/detect_stack.py .                   # 3) 探测技术栈 → 人工确认后写入 .ai/project/project-profile.yml
 python .ai/scripts/gen_bridges.py                      # 4) 按画像生成桥接
 ```
 
 流程上以 **Task Router 分流为先**：动手前先判 Simple / Normal / Complex，再决定是否需要规格与用多强的验证；只有 Complex 车道才进入七角色编排。见[任务分流](#任务分流先定流程强度再动手--task-router)。
 
-代码组织层面统一采用 **Package By Feature (PBF)**：顶层按业务功能切分，层次结构存在于 feature 内部，配合 `internal` 可见性与 api/impl 模块拆分，让功能模块在编译期就相互隔离。规则见 [`.ai/references/package-structure.md`](.ai/references/package-structure.md)。
+代码组织层面统一采用 **Package By Feature (PBF)**：顶层按业务功能切分，层次结构存在于 feature 内部，配合 `internal` 可见性与 api/impl 模块拆分，让功能模块在编译期就相互隔离。规则见 [`.ai/project/references/package-structure.md`](.ai/project/references/package-structure.md)。
 
 实操步骤（复制 → 校准画像 → 用 AI 补 TBD → 跑需求 → 进入编排）见 [`.ai/docs/使用教程.md`](.ai/docs/使用教程.md)。
 
@@ -182,7 +182,7 @@ task-router → requirement-analysis → openspec → task-breakdown → impleme
 | --- | --- | --- |
 | **内核** | `.ai/skills/kernel/`、`.ai/rules/`、`.ai/references/`、`AGENTS.md` | 始终加载 |
 | **能力包** | `.ai/skills/packs/android/`（android）、`.ai/skills/packs/<stack>/`（新） | 仅加载 `stacks` 中声明的 |
-| **项目画像** | `.ai/project-profile.yml` + `AGENTS.md` 的 Project Overlay + `.ai/references/` 事实 | 每个项目一份，薄 |
+| **项目画像** | `.ai/project/project-profile.yml` + `AGENTS.md` 的 Project Overlay + `.ai/references/` 事实 | 每个项目一份，薄 |
 
 **唯一判据**：能被 ≥2 个技术栈用到、且与框架/语言无关 → 进内核；只服务一个栈 → 做能力包。
 
@@ -193,13 +193,13 @@ task-router → requirement-analysis → openspec → task-breakdown → impleme
 ```bash
 # 1) 目标项目（或模板仓库）先探测技术栈
 python .ai/scripts/detect_stack.py .        # 输出 detected:android,native + 证据
-# 2) 人工确认后写入 .ai/project-profile.yml 的 stacks，并更新 last_verified
+# 2) 人工确认后写入 .ai/project/project-profile.yml 的 stacks，并更新 last_verified
 # 3) 按画像生成桥接（内核 + 已启用 pack + 已启用 tools；自动剪除出范围的残留）
 python .ai/scripts/gen_bridges.py
 ```
 
 - 边界判据、目录约定、`tools` 与根目录收敛、新增 pack 步骤、五个坑：`.ai/references/packs.md`
-- 画像字段与最小 YAML 子集：`.ai/project-profile.yml` 注释 + `packs.md` 第 6 节
+- 画像字段与最小 YAML 子集：`.ai/project/project-profile.yml` 注释 + `packs.md` 第 6 节
 - Task Router 第 0 步即"读画像 → 定 pack / 定工具范围"：`.ai/references/task-router.md`
 - 完整教程：`.ai/docs/使用教程.md` 第 17 节
 
@@ -236,7 +236,7 @@ python .ai/scripts/gen_bridges.py
 | Aider | `.aider.conf.yml` 的 `read:` + 对话中 `@` 引用 | `aider` |
 | Qoder / 企业内部模型网关 | 读 `AGENTS.md`；按该工具机制映射 `.ai/skills/**`，无需生成桥接 | —（不填） |
 
-> 七类资深角色模型写在 `AGENTS.md`，各工具的"生效范围"与接桥方式见 [`.ai/references/tool-compatibility.md`](.ai/references/tool-compatibility.md)：规则层全工具通用；**按角色触发技能**靠 `AGENTS.md` 路由表 + 各工具原生接桥，仅"运行时自动 spawn 子 agent"因工具而异；门禁（`role_signoff`）为契约约束，任意读 AGENTS.md 的工具都应遵循。role-first 落地样例见 [`.ai/references/role-first-example.md`](.ai/references/role-first-example.md)。
+> 七类资深角色模型写在 `AGENTS.md`，各工具的"生效范围"与接桥方式见 [`.ai/references/tool-compatibility.md`](.ai/references/tool-compatibility.md)：规则层全工具通用；**按角色触发技能**靠 `AGENTS.md` 路由表 + 各工具原生接桥，仅"运行时自动 spawn 子 agent"因工具而异；门禁（`role_signoff`）为契约约束，任意读 AGENTS.md 的工具都应遵循。role-first 落地样例见 [`.ai/project/references/role-first-example.md`](.ai/project/references/role-first-example.md)。
 
 ### 已生成的桥接文件 / Generated Bridge Files
 
@@ -281,13 +281,13 @@ python .ai/scripts/gen_bridges.py
 
 1. **复制工作流包**：`cp -a .ai <目标项目>/.ai`（在本仓库根目录执行）。只要带上 `.ai/`，规则层、技能真源、画像、脚本、文档、规格模板就都在了。
 2. **建规则入口**：`cp .ai/AGENTS.generic-template.md AGENTS.md`（Android 项目可直接用本仓库 `AGENTS.md` 作起点），把 `[TBD]` / 项目事实改成本仓库真实情况。
-3. **定画像**：跑 `python .ai/scripts/detect_stack.py .` 探测技术栈，人工确认后写入 `.ai/project-profile.yml` 的 `stacks`；再按实际使用的工具填 `tools`（**别全开**）。
+3. **定画像**：跑 `python .ai/scripts/detect_stack.py .` 探测技术栈，人工确认后写入 `.ai/project/project-profile.yml` 的 `stacks`；再按实际使用的工具填 `tools`（**别全开**）。
 4. **已生成桥接时合并**：若目标项目已有 `AGENTS.md`、`.cursor/rules/`、`.claude/` 等配置，不要直接覆盖，先对比后增量合并。
 5. **保持内核稳定**：`.ai/rules/common-rules.md`、`.ai/prompts/common.prompt.md`、`.ai/skills/kernel/**` 是跨项目通用的，通常不需要为单个项目修改。
-6. **特化项目层**：补齐 `.ai/prompts/project.prompt.md` 与 `.ai/rules/project-rules.md` 的 `Project Overlay` / `Project Facts`；未知项保留 `TBD`，让 AI 通过仓库事实确认后更新。
-7. **补齐参考层**：在 `.ai/references/module-map.md` 维护模块职责与 Public Surface Registry；在 `.ai/references/api-contracts.md` 维护接口 / 数据库 / SDK / 埋点 / Deep Link 契约；在 `.ai/references/package-structure.md` 确认分包骨架与现状一致。
+6. **特化项目层**：补齐 `.ai/project/prompts/project.prompt.md` 与 `.ai/project/rules/project-rules.md` 的 `Project Overlay` / `Project Facts`；未知项保留 `TBD`，让 AI 通过仓库事实确认后更新。
+7. **补齐参考层**：在 `.ai/project/references/module-map.md` 维护模块职责与 Public Surface Registry；在 `.ai/project/references/api-contracts.md` 维护接口 / 数据库 / SDK / 埋点 / Deep Link 契约；在 `.ai/project/references/package-structure.md` 确认分包骨架与现状一致。
 8. **生成桥接**：`python .ai/scripts/gen_bridges.py`，确认首行显示预期的 `profile: stacks = [...]` 与 `tools: [...]`。
-9. **建立更新闭环**：在 PR 模板或 Code Review 清单里增加一项——项目事实变化必须更新 `.ai/references/` 或 `.ai/rules/project-rules.md`。
+9. **建立更新闭环**：在 PR 模板或 Code Review 清单里增加一项——项目事实变化必须更新 `.ai/references/` 或 `.ai/project/rules/project-rules.md`。
 
 ### 复制清单
 
@@ -308,12 +308,12 @@ python .ai/scripts/gen_bridges.py
 
 复制到一个新 Android 项目后，最少只需要改这些内容即可开始使用：
 
-- `.ai/project-profile.yml`：`stacks`（技术栈）与 `tools`（实际使用的 AI 工具）。
-- `.ai/prompts/project.prompt.md`：项目名、仓库路径、业务背景、主要入口、常用验证命令。
-- `.ai/rules/project-rules.md`：包名、技术栈、核心模块边界、依赖管理方式、不可违反的项目约束。
-- `.ai/references/module-map.md`：根据 `settings.gradle(.kts)` 与模块 `build.gradle(.kts)` 记录模块职责。
-- `.ai/references/conventions.md`：项目已有命名、资源、测试、日志、异常处理约定。
-- `.ai/rules/project-rules.md` 的 `Package Structure Overlay`：当前模块化阶段、feature 清单、跨 feature 通信机制、分包校验手段。
+- `.ai/project/project-profile.yml`：`stacks`（技术栈）与 `tools`（实际使用的 AI 工具）。
+- `.ai/project/prompts/project.prompt.md`：项目名、仓库路径、业务背景、主要入口、常用验证命令。
+- `.ai/project/rules/project-rules.md`：包名、技术栈、核心模块边界、依赖管理方式、不可违反的项目约束。
+- `.ai/project/references/module-map.md`：根据 `settings.gradle(.kts)` 与模块 `build.gradle(.kts)` 记录模块职责。
+- `.ai/project/references/conventions.md`：项目已有命名、资源、测试、日志、异常处理约定。
+- `.ai/project/rules/project-rules.md` 的 `Package Structure Overlay`：当前模块化阶段、feature 清单、跨 feature 通信机制、分包校验手段。
 
 对于类似 AndroidToolkit 这类已经存在 `project-rules.md` 的项目，建议把 AIWorkflow 的 `project-rules.md` 当作"检查清单"和"缺口补全来源"，只合并缺少的章节，不覆盖原有真实项目规则。
 
@@ -322,7 +322,7 @@ python .ai/scripts/gen_bridges.py
 若目标仓库不是 Android 项目（后端 / 前端 / iOS / 数据 / 基础设施等），**内核照旧加载**，改用对应**能力包**而非 android 包：
 
 - 复制 `.ai/AGENTS.generic-template.md` 并改名为 `AGENTS.md`，把 `[TBD]` 替换为项目真实信息（技术栈、构建、测试、部署、架构规则）。
-- 把 `.ai/project-profile.yml` 的 `stacks` 改为目标栈（如 `[backend]`），`tools` 填实际使用的工具。
+- 把 `.ai/project/project-profile.yml` 的 `stacks` 改为目标栈（如 `[backend]`），`tools` 填实际使用的工具。
 - 规格以 `.ai/openspec/template/` 为模板就地实例化到 `.ai/openspec/<feature>/`（内核路径）或 `.ai/specs/<feature>/`（android 路径），**不再需要往项目根复制规格目录**。
 - 桥接由 `gen_bridges.py` 按新画像重新生成，无需手工搬运。
 - 推荐技能链：`task-router → requirement-analysis → openspec → task-breakdown → implementation → testing → review → release → learning`。
@@ -334,8 +334,8 @@ python .ai/scripts/gen_bridges.py
 
 | 轴 | 回答的问题 | 工件 | 输出 |
 | --- | --- | --- | --- |
-| **任务暴露度** | 这个任务值得多强的流程 | `.ai/project-profile.yml` + `.ai/references/task-router.md` | 车道（Simple / Normal / Complex）+ `verification_level` |
-| **执行者可信度** | 这个执行者值得多强的信任，人工必须介入多深 | `.ai/model-profile.yml` + `.ai/references/model-capability.md` | `trust` + `oversight`（OV0–OV3+）+ `human_gates` |
+| **任务暴露度** | 这个任务值得多强的流程 | `.ai/project/project-profile.yml` + `.ai/references/task-router.md` | 车道（Simple / Normal / Complex）+ `verification_level` |
+| **执行者可信度** | 这个执行者值得多强的信任，人工必须介入多深 | `.ai/project/model-profile.yml` + `.ai/references/model-capability.md` | `trust` + `oversight`（OV0–OV3+）+ `human_gates` |
 
 两轴相乘得监督级别。**Strict 验证 + OV0 是可能的**（高风险任务 + 已探测可信的执行者，仍需人工在完成后审 diff）——验证强度与人工介入方式是两个独立变量。
 
@@ -350,7 +350,7 @@ python .ai/scripts/gen_bridges.py
 ```bash
 python .ai/scripts/model_sync.py            # 抓榜单 → 生成 .ai/model-catalog.yml（建议 7 天一次）
 python .ai/scripts/model_sync.py --check    # 只看摘要，不写文件
-python .ai/scripts/model_sync.py --offline  # 内网 / 离线：只用 .ai/model-benchmarks.local.yml
+python .ai/scripts/model_sync.py --offline  # 内网 / 离线：只用 .ai/project/model-benchmarks.local.yml
 ```
 
 榜单只覆盖 `stack_correctness` / `long_context_topology` / `tool_loop` 三条轴，且多为自报，因此**只能是先验**。完整口径见 `.ai/references/model-capability.md`，实操见 `.ai/docs/使用教程.md` 第 18 节。

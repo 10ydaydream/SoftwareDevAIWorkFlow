@@ -16,7 +16,7 @@ Use this skill whenever a change touches secrets, authentication, networking, st
 - 发布前安全门禁（Phase 5 或按需）。
 
 ## 工作流
-1. **Scope.** 读 `AGENTS.md`、`.ai/references/obfuscation.md`、本次 diff/模块。明确检查范围（代码 / 配置 / 依赖 / 隐私）。
+1. **Scope.** 读 `AGENTS.md`、`.ai/project/references/obfuscation.md`、本次 diff/模块。明确检查范围（代码 / 配置 / 依赖 / 隐私）。
 2. **Secret & credential scan.** 运行 gitleaks / trufflehog / detect-secrets（或项目等价工具）于改动与历史；报告命中，禁止把密钥/令牌写入源码、资源、截图、测试夹具。
 3. **Dependency CVE scan.** 用 OWASP Dependency-Check / Snyk / OSV-Scanner / Dependabot 检查传递依赖，列出高危与修复建议。
 4. **Static & config review.** 对照 OWASP MASVS 关键控制项：
@@ -42,5 +42,5 @@ recommendations:
 
 ## 参考
 - `AGENTS.md` Security and Privacy 章节、Hard Constraints（禁止泄露密钥/隐私数据）。
-- `.ai/references/obfuscation.md` — 混淆与 `@Keep` 规范。
+- `.ai/project/references/obfuscation.md` — 混淆与 `@Keep` 规范。
 - MASTG、OWASP Mobile Top 10、Play 数据安全（Data safety）。

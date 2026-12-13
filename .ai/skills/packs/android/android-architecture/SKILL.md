@@ -16,7 +16,7 @@ role: architecture
 - 目标模块构建文件和现有依赖
 - 附近源码和测试
 ## 架构默认规则
-- 优先遵循项目已落档的架构范式（`.ai/rules/project-rules.md` 的 `Architecture style`）。
+- 优先遵循项目已落档的架构范式（`.ai/project/rules/project-rules.md` 的 `Architecture style`）。
 - 默认 **MVI 首选 / MVVM 兜底**：新项目、中大型、复杂交互页优先 MVI（Intent/Processor/Reducer/Effect）；已固化 MVVM 的存量项目沿用 MVVM + UDF。
 - 进入架构任务前先确认范式：读取 `project-rules.md` 的 `Architecture style`；若为 `TBD`/未落档，运行 `.ai/scripts/detect_arch.py` 或人工扫描源码信号后落档，绿地默认 MVI。
 - 常见 Android 分层为 UI、ViewModel/Store、可选 Domain/UseCase、Repository、DataSource/API/DB/SDK。
@@ -25,7 +25,7 @@ role: architecture
 - 通过 Repository 隐藏数据源细节；DTO/Entity/SDK 对象与 Domain Model 结构不同时显式 mapper。
 - 显式建模 loading、empty、error、content 状态；导航、snackbar、权限弹窗、外部 intent 为一次性 Effect。
 ## 模块规则
-- 遵循 `.ai/references/module-map.md` 中记录的依赖方向。
+- 遵循 `.ai/project/references/module-map.md` 中记录的依赖方向。
 - 除非架构、归属和构建影响清晰，不新增模块。
 - 除非明确记录，不新增跨 feature 依赖。
 - 只有至少两个真实调用方存在，或平台边界要求时，才移动共享代码。
@@ -69,7 +69,7 @@ role: architecture
 ## 架构模式自动检测（MVI / MVVM）
 
 不靠猜，按优先级确定范式：
-1. 显式声明优先：读取 `.ai/rules/project-rules.md` 的 `Architecture style`（`detected:MVI`/`detected:MVVM`/显式值），已落档直接采用。
+1. 显式声明优先：读取 `.ai/project/rules/project-rules.md` 的 `Architecture style`（`detected:MVI`/`detected:MVVM`/显式值），已落档直接采用。
 2. 源码信号扫描：否则运行 `.ai/scripts/detect_arch.py`，识别 MVI 信号（sealed `...Intent`/`...Effect`、`reduce(`、`Mvi*`/`Store<`、Orbit/MVIKotlin 等）或 MVVM 信号（`StateFlow`/`LiveData` + `onEvent`）。
 3. 绿地默认 MVI，并落档 `Architecture style = detected:MVI`。
 4. 落档后后续会话直接读取，避免重复扫描。
