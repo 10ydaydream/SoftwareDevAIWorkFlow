@@ -19,7 +19,7 @@ AIWorkflow 是一套可跨 AI 工具复用的软件工程工作流模板（以 A
 完整说明：**[`.ai/README.md`](.ai/README.md)**。
 
 ```bash
-cp -a AIWorkflow/.ai /path/to/your-project/.ai          # 1) 复制工作流包
+cp -a .ai /path/to/your-project/.ai                   # 1) 复制工作流包
 cp .ai/AGENTS.generic-template.md /path/to/AGENTS.md   # 2) 建规则入口（Android 项目可用本仓库 AGENTS.md 起步）
 python .ai/scripts/detect_stack.py .                   # 3) 探测技术栈 → 人工确认后写入 .ai/project-profile.yml
 python .ai/scripts/gen_bridges.py                      # 4) 按画像生成桥接
@@ -279,7 +279,7 @@ python .ai/scripts/gen_bridges.py
 
 推荐把本项目当成"可直接复制的基线工作流包 + 项目特化叠加层"使用。
 
-1. **复制工作流包**：`cp -a AIWorkflow/.ai <目标项目>/.ai`。只要带上 `.ai/`，规则层、技能真源、画像、脚本、文档、规格模板就都在了。
+1. **复制工作流包**：`cp -a .ai <目标项目>/.ai`（在本仓库根目录执行）。只要带上 `.ai/`，规则层、技能真源、画像、脚本、文档、规格模板就都在了。
 2. **建规则入口**：`cp .ai/AGENTS.generic-template.md AGENTS.md`（Android 项目可直接用本仓库 `AGENTS.md` 作起点），把 `[TBD]` / 项目事实改成本仓库真实情况。
 3. **定画像**：跑 `python .ai/scripts/detect_stack.py .` 探测技术栈，人工确认后写入 `.ai/project-profile.yml` 的 `stacks`；再按实际使用的工具填 `tools`（**别全开**）。
 4. **已生成桥接时合并**：若目标项目已有 `AGENTS.md`、`.cursor/rules/`、`.claude/` 等配置，不要直接覆盖，先对比后增量合并。
