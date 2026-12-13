@@ -86,13 +86,15 @@ def upgrade(target_root: Path, template_root: Path, dry_run: bool,
 
     project_dir = dst_ai / TEMPLATE_SUBDIR
 
-    # 升级前后对 project/ 做 hash 快照，结束时校验未被触碰
-    before = dir_digest(project_dir) if project_dir.is_dir() else {}
-
+    # 先迁移老项目散落的文件，再对 project/ 做快照。
+    # 顺序不能反：老项目升级前没有 project/，迁移后才形成完整的隔离区，
+    # 若迁移前取快照会得到空集，真实升级后的校验必然误报 digest changed。
     if not no_migrate_legacy:
         moves = migrate_legacy(dst_ai, dry_run)
         for m in moves:
             print(m)
+
+    before = dir_digest(project_dir) if project_dir.is_dir() else {}
 
     if dry_run:
         # 列出模板区将会被替换/新增的文件
@@ -111,7 +113,12 @@ def upgrade(target_root: Path, template_root: Path, dry_run: bool,
         print(f"\n[dry-run] {len(changes)} template file(s) would be updated:")
         for c in sorted(changes):
             print("  ", c)
-        print(f"[dry-run] {len(before)} project-owned file(s) would stay untouched")
+        # dry-run 不真的迁移，统计要加上"散落待迁移"的文件数
+        pending = len([m for m in LEGACY_MOVES
+                       if (dst_ai / m).exists() and not (dst_ai / LEGACY_MOVES[m]).exists()]) \
+            if not no_migrate_legacy else 0
+        print(f"[dry-run] {len(before) + pending} project-owned file(s) would be preserved "
+              f"({len(before)} already in project/, {pending} to migrate)")
         return 0
 
     # 真实升级：把 project/ 挪到临时目录，整块替换 .ai/，再挪回来
@@ -143,6 +150,10 @@ def upgrade(target_root: Path, template_root: Path, dry_run: bool,
     after = dir_digest(restored) if restored.is_dir() else {}
     if before != after:
         print("error: project/ digest changed during upgrade!", file=sys.stderr)
+        for k in sorted(set(before) | set(after)):
+            if before.get(k) != after.get(k):
+                print(f"  {k}: {before.get(k, 'MISSING')[:12]} -> {after.get(k, 'MISSING')[:12]}",
+                      file=sys.stderr)
         return 2
 
     # 清掉模板带入的旧位置项目文件（若模板仓库自身还留着）
